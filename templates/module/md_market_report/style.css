@@ -1,0 +1,39 @@
+.lofty-market-report-page .lofty-market-report-title {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 40px;
+}
+.lofty-market-report-page .lofty-market-report-title .page-title {
+  font-family: "font-play-bold";
+  font-size: 34px;
+  line-height: 51px;
+  font-weight: 700;
+}
+.lofty-market-report-page .lofty-market-report-title span.last-time {
+  font-size: 18px;
+  color: #505050;
+}
+
+.lofty-market-report-page.is-short-code {
+  padding: 0;
+}
+
+@media (max-width: 600px) {
+  .lofty-market-report-page {
+    width: 100%;
+  }
+  .lofty-market-report-page .lofty-market-report-title {
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+  }
+  .lofty-market-report-page .lofty-market-report-title .page-title {
+    width: 100%;
+    font-size: 24px;
+  }
+  .lofty-market-report-page .lofty-market-report-title span.last-time {
+    font-size: 14px;
+  }
+}
+
+/*# sourceMappingURL=style.css.map */

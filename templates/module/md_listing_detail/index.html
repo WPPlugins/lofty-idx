@@ -1,0 +1,42 @@
+{{ css('../../style/iconfont.css') }}
+{{ css('../../style/common.css') }}
+{{ css('./detail.css') }}
+
+{{ vite_js('src/module/listing-detail/index.js', ['jquery']) }}
+
+{{ render_styles() }}
+{{ get_header() }}
+
+{% set previewPics = data.info.previewPictures ?: [] %}
+
+<div id='{{ moduleId }}' class='lofty-listing-detail-page'>
+
+    <div class="lofty-listing-detail">
+        <div id="lofty-listing-pictures" class="swiper">
+            <div class="swiper-wrapper">
+                {% if previewPics | length > 0 %}
+                    {% for img in previewPics %}
+                        <div class="swiper-slide">
+                            <img src="{{ img }}" alt="">
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="swiper-slide">
+                        <img src="{{ static('public/img/empty-listing.png') }}" alt="">
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% include 'module/md_listing_detail/detail_info.html' with {'info': data.info, 'collectStatus': data.collectStatus} %}
+
+    <div class="lofty-detail-info">
+        {% include 'module/md_listing_detail/detail_mls.html' %}
+    </div>
+
+    <input id='lofty-data' value='{{ json_data }}' type='hidden'/>
+</div>
+
+{{ render_scripts()}}
+{{ get_footer() }}

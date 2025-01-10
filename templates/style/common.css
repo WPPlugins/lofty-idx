@@ -1,0 +1,227 @@
+@font-face {
+  font-family: "font-light";
+  font-display: block;
+  src: url("./fonts/SF-UI-Text/300.ttf") format("truetype");
+}
+@font-face {
+  font-family: "font-regular";
+  font-display: block;
+  src: url("./fonts/SF-UI-Text/400.ttf") format("truetype");
+}
+@font-face {
+  font-family: "font-medium";
+  font-display: block;
+  src: url("./fonts/SF-UI-Text/500.ttf") format("truetype");
+}
+@font-face {
+  font-family: "font-bold";
+  font-display: block;
+  src: url("./fonts/SF-UI-Text/600.ttf") format("truetype");
+}
+@font-face {
+  font-family: "font-play-bold";
+  font-display: block;
+  src: url("./fonts/Playfair-Display/700.ttf") format("truetype");
+}
+@font-face {
+  font-family: "font-play-medium";
+  font-display: block;
+  src: url("./fonts/Playfair-Display/500.ttf") format("truetype");
+}
+@font-face {
+  font-family: "font-serif-regular";
+  font-display: block;
+  src: url("./fonts/DM-Serif-Display/400.ttf") format("truetype");
+}
+*[class^=lofty-] {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  font-family: "font-regular";
+}
+
+p,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: currentColor;
+  text-decoration: none;
+}
+
+.lofty-listing-page {
+  padding: 40px 50px;
+  width: 100%;
+}
+
+.lofty-listing-page.is-short-code {
+  padding: 40px 0;
+}
+
+@media (min-width: 1800px) {
+  .lofty-listing-page {
+    min-width: 1800px;
+  }
+}
+@media (max-width: 600px) {
+  .lofty-listing-page {
+    padding: 30px 0 0;
+  }
+  #lofty-listing-search, #lofty_filter_container, .lofty-disclaimer-list {
+    padding: 0 15px;
+  }
+  #lofty_pagination_container {
+    width: 100%;
+    left: 0;
+  }
+}
+.lofty-mobile-btn {
+  background: #111111;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 40px;
+  color: #fff;
+  border: 0;
+  text-align: center;
+}
+
+.lofty-overflow-hidden {
+  overflow: hidden;
+  height: 100vh;
+}
+.lofty-overflow-hidden:before {
+  content: "";
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: transparent;
+  position: fixed;
+  z-index: 10010;
+  transform: translateZ(10010px);
+}
+
+.dropdown-menu {
+  background-color: #fff;
+}
+
+.lofty-tooltip {
+  background: #202437;
+  color: #c6c8d1;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  border-radius: 4px;
+  max-width: fit-content;
+}
+.lofty-tooltip .tooltip-arrow {
+  color: #202437;
+}
+
+.lofty-toast {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 5px;
+  animation: slideInDown 0.5s, slideOutUp 0.5s 2.5s forwards;
+}
+
+.lofty-line-through {
+  text-decoration: line-through;
+}
+
+.lofty-page-padding {
+  padding: 0 40px;
+}
+
+@media (max-width: 600px) {
+  .lofty-page-padding {
+    padding: 0 15px;
+  }
+}
+@keyframes slideInDown {
+  0% {
+    transform: translate(-50%, 0);
+  }
+  100% {
+    transform: translate(-50%, -50%);
+  }
+}
+@keyframes slideOutUp {
+  0% {
+    transform: translate(-50%, 0);
+  }
+  100% {
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+}
+.lofty-status-tag {
+  background: #348cff;
+  border-radius: 2px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 22px;
+  text-align: center;
+}
+.lofty-status-tag.hot {
+  background: #f05252;
+}
+.lofty-status-tag.open-house {
+  background: #45adff;
+}
+.lofty-status-tag.new {
+  background: #00C768;
+}
+.lofty-status-tag.price-reduced {
+  background: #ff973b;
+}
+.lofty-status-tag.pending {
+  background: #FFA600;
+}
+.lofty-status-tag.active {
+  background: #bb40ef;
+}
+.lofty-status-tag.sold {
+  background: #505050;
+}
+.lofty-status-tag.exclusive {
+  background: #2cd781;
+}
+
+.lofty-no-listing {
+  text-align: center;
+}
+.lofty-no-listing .lofty_iconfont {
+  font-size: 64px;
+  color: #DADADA;
+}
+.lofty-no-listing .no-listing-text {
+  color: #A8A8A8;
+  font-size: 18px;
+  margin-top: 30px;
+}
+
+@media (max-width: 600px) {
+  .lofty-no-listing .lofty_iconfont {
+    font-size: 36px;
+  }
+  .lofty-no-listing .no-listing-text {
+    margin-top: 10px;
+    font-size: 16px;
+  }
+}
+
+/*# sourceMappingURL=common.css.map */

@@ -1,0 +1,1 @@
+function o(t){return{id:t,$:n=>document.getElementById(t).querySelector(n),$all:n=>document.getElementById(t).querySelectorAll(n),getModuleData(){const e=document.getElementById(t).querySelector("input#lofty-data");let r={};if(e&&e.value)try{r=JSON.parse(e.value)}catch{return{}}return r}}}export{o as c};

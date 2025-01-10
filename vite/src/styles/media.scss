@@ -1,0 +1,11 @@
+@mixin media-600 {
+    @media (max-width: 600px) {
+        @content;
+    }
+}
+
+@mixin media-min-600 {
+    @media (min-width: 601px) {
+        @content;
+    }
+}

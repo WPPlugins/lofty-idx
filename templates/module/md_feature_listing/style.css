@@ -1,0 +1,24 @@
+.lofty-feature-listing-page .lofty-house-base span + span:before {
+  content: "|";
+  color: #fff;
+  margin: 0 6px;
+  position: relative;
+  bottom: 1px;
+}
+
+@media (max-width: 600px) {
+  #lofty-feature-listing-container.slider .lofty-feature-address {
+    font-size: 20px !important;
+    width: 70vw;
+    word-break: break-word;
+  }
+  #lofty-feature-listing-container.slider .lofty-house-price {
+    font-size: 18px !important;
+  }
+  #lofty-feature-listing-container.slider .lofty-mls-text {
+    width: 70vw;
+    word-break: break-word;
+  }
+}
+
+/*# sourceMappingURL=style.css.map */

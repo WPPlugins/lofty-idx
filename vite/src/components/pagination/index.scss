@@ -1,0 +1,48 @@
+@use '@/styles/media' as *;
+.comp-pagination {
+    margin-top: 40px;
+    @include media-600 {
+        margin-top: 20px;
+    }
+    display: flex;
+    position: relative;
+    justify-content: center;
+    overflow: visible;
+    .page {
+        display: flex;
+        align-items: center;
+        .page-num + .page-num {
+            margin-left: 3px;
+        }
+    }
+}
+
+.pagination-popper {
+    overflow-y: auto;
+    max-height: 200px;
+    width: 44px;
+    box-shadow: 0 2px 5px 0 rgba(0, 10, 30, 0.1);
+    border: solid 1px #ebecf1;
+    background-color: #ffffff;
+    cursor: pointer;
+    font-size: 14px;
+    &::-webkit-scrollbar {
+        width: 4px;
+    }
+    &::-webkit-scrollbar-thumb {
+        display: block;
+        background-color: #202437;
+        border-radius: 6px;
+        border: none;
+        outline: none;
+    }
+    li {
+        text-align: center;
+        display: block;
+        height: 40px;
+        line-height: 40px;
+        &:hover {
+            background-color: #f5f6fa;
+        }
+    }
+}

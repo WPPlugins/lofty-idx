@@ -1,0 +1,50 @@
+<?php
+
+/**
+ * Plugin Name: Lofty IDX
+ * Description: A powerful WordPress plugin that integrates IDX/MLS property listings.
+ * Author: loftylisting, sunnywx
+ * Version: 1.2.0
+ * License: GPLv2 or later
+ * License URI: http://www.gnu.org/licenses/gpl-2.0.html
+ */
+
+defined('ABSPATH') || exit;
+
+// load composer autoloader
+require_once __DIR__ . '/vendor/autoload.php';
+
+use LoftyIDX\includes\LoftyIDX;
+use Dotenv\Dotenv;
+
+// error_reporting(E_ERROR);
+
+// load env file
+$dotenv=Dotenv::createImmutable(__DIR__);
+$dotenv->safeLoad();
+
+define('LOFTY_IDX_FILE', __FILE__);
+
+// frontend cdn
+define('LOFTY_API_PROXY', isset($_ENV['LOFTY_API_PROXY']) ? sanitize_url($_ENV['LOFTY_API_PROXY']) : 'https://lofty.com/wp-api/wp-plugin/');
+define('LOFTY_API_REFERRER', isset($_ENV['LOFTY_API_REFERRER']) ? sanitize_url($_ENV['LOFTY_API_REFERRER']) : '');
+define('LOFTY_BUILD_ID', isset($_ENV['LOFTY_BUILD_ID']) ? sanitize_text_field($_ENV['LOFTY_BUILD_ID']) : '1736502141983');
+
+define('LOFTY_IDX_VERSION', '1.2.0');
+
+define('LOFTY_IDX_PATH', plugin_dir_path(__FILE__));
+define('LOFTY_IDX_URL', plugin_dir_url(__FILE__));
+
+// Template cache - read from environment, default to true if not set
+define('LOFTY_ENABLE_TEMPLATE_CACHE', 
+    isset($_ENV['LOFTY_ENABLE_TEMPLATE_CACHE']) 
+        ? filter_var($_ENV['LOFTY_ENABLE_TEMPLATE_CACHE'], FILTER_VALIDATE_BOOLEAN) 
+        : true
+);
+
+// Customization env
+define('LOFTY_DISABLE_CUSTOMIZATION', filter_var('true', FILTER_VALIDATE_BOOLEAN));
+
+$loftyIDX = LoftyIDX::get_instance();
+
+$loftyIDX->register();

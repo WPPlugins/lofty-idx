@@ -1,0 +1,17 @@
+{# css('./style.css') #}
+<div class="lofty-disclaimer-list">
+    {% for item in mls_list %}
+        <div class="lofty-mls-info">
+            {% if item.logo %}
+                <p class="lofty-mls-logo">
+                    <img src="{{ item.logo }}" alt="">
+                </p>
+            {% endif %}
+            {% if item.declaimer %}
+                <p class="lofty-mls-disclaimer">
+                    {{ item.declaimer }}
+                </p>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>

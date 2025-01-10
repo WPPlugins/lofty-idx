@@ -1,0 +1,44 @@
+
+{{ css('../../style/iconfont.css') }}
+{{ css('../../style/common.css') }}
+{{ css('./style.css') }}
+{{ css('../md_house_card/style.css') }}
+{{ css('../md_disclaimer/style.css') }}
+
+{{ vite_js('src/module/listing/index.js', ['jquery']) }}
+
+{{ render_styles() }}
+
+
+<div id='{{ moduleId }}' class='lofty-listing-page {{ compliance_class }} {{ shortcode_class }}'>
+    <div id="lofty-listing-search"></div>
+    <div id="lofty_filter_container"></div>
+    {% if hasMap %}
+        <div class="lofty-result-listing has-map">
+            <div id="lofty-map-container"></div>
+    {% else %}
+        <div class="lofty-result-listing">
+    {% endif %}
+        <div id="lofty-listing-container">
+            <div class="lofty-listing">
+                {% for house in list %}
+                    {% include 'module/md_house_card/index.html' with house %}
+                {% endfor %}
+                {% if list is empty %}
+                    <div class="lofty-empty-status">
+                        <i class="lofty_iconfont icon-house_02 no-listing-icon"></i>
+                        <p class="lofty-empty-status-text">No Listing Found</p>
+                    </div>
+                {% endif %}
+            </div>
+            <div id="lofty_pagination_container"></div>
+        </div>
+    </div>
+  
+
+{% include 'module/md_disclaimer/index.html' %}
+<input id='lofty-data' value='{{ data }}' type='hidden'/>
+
+</div>
+
+{{ render_scripts()}}

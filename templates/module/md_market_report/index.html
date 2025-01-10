@@ -1,0 +1,25 @@
+{{ css('../../style/iconfont.css') }}
+{{ css('../../style/common.css') }}
+{{ css('./style.css') }}
+
+{{ vite_js('src/module/market-report/index.js', ['jquery']) }}
+
+{{ render_styles() }}
+
+<div id='{{ moduleId }}' class='lofty-market-report-page'>
+    <div class="lofty-market-report-title lofty-page-padding">
+        <p class="page-title">{{ config.title }}</p>
+        <span class="last-time">Last 30 Days</span>
+    </div>
+    <div id="market-report-three-data" class="lofty-page-padding"></div>
+
+    <div id="market-report-new-listings"></div>
+
+    <div id="market-report-pending-listings" class="lofty-page-padding"></div>
+
+    <div id="market-report-sold-listings" class="lofty-page-padding"></div>
+
+    <input id='lofty-data' value='{{ data }}' type='hidden'/>
+</div>
+
+{{ render_scripts()}}

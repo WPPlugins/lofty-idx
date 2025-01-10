@@ -1,0 +1,36 @@
+<div class="lofty-feature-listing-house" style="visibility: hidden">
+    <div class="lofty-house-img">
+        <a target="_blank" href="{{ house.detailUrl }}">
+            {% if house.previewPicture %}
+                <img src="{{ house.previewPicture }}" loading="lazy" alt="{{ house.address }}">
+            {% else %}
+                <img src="{{ static('public/img/empty-listing.png') }}" loading="lazy" alt="{{ house.address }}">
+            {% endif %}
+        </a>
+    </div>
+    <div class="lofty-house-info">
+        <p class="lofty-feature-address">
+            <a target="_blank" href="{{ house.detailUrl }}">{{house.address}}</a>
+        </p>
+        <p class="lofty-house-price">${{ house.price | number_format(0, '.', ',')}}</p>
+        <p class="lofty-house-base">
+            {% if house.bedrooms > 0 %}
+                <span>{{ house.bedrooms }} {{ house.bedrooms == 1 ? 'Bed':'Beds' }}</span>
+            {% endif %}
+            {% if house.bathrooms > 0 %}
+                <span>{{ house.bathrooms }} {{ house.bathrooms == 1 ? 'Bath':'Baths' }}</span>
+            {% endif %}
+            {% if house.area > 0 %}
+                <span>{{ house.area | number_format(house.decimal, '.', ',')}} {{ house.unit }}</span>
+            {% endif %}
+        </p>
+    </div>
+    <div class="lofty-mls-info">
+        <p class="lofty-mls-text">
+            {{ house.mlsOrg.cardTemplate | raw }}
+        </p>
+        {% if house.mlsOrg.logo %}
+            <div class="lofty-mls-logo"> <img src="{{ house.mlsOrg.logo }}" alt="{{ house.mlsOrg.name ?? house.mlsOrg.id }}"></div>
+        {% endif %}
+    </div>
+</div>

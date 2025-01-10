@@ -1,0 +1,97 @@
+body,
+p,
+ul,
+input {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+.flex-center {
+  display: flex;
+  align-items: center;
+}
+.p-10 {
+  padding: 10px;
+}
+.font-12 {
+  font-size: 12px;
+}
+.font-16 {
+  font-size: 16px;
+}
+.w-100 {
+  width: 100%;
+}
+.h-100 {
+  height: 100%;
+}
+.text-center {
+  text-align: center;
+}
+.lofty-overflow-hidden {
+  overflow: hidden;
+  height: 100vh;
+}
+.lofty-btn {
+  background: #111111 !important;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 40px !important;
+  color: #fff !important;
+  border: 0 !important;
+  text-align: center !important;
+  cursor: pointer !important;
+  padding: 0!important;
+  border: none!important;
+}
+.lofty-hidden {
+  display: none;
+}
+
+.form-wrap p,
+p.description,
+p.help,
+span.description {
+  font-size: 13px;
+  font-style: normal;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+}
+::-webkit-scrollbar-track-piece {
+  background-color: transparent;
+  border-radius: 0;
+}
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+  &:hover {
+    &::-webkit-scrollbar-thumb {
+      background: #999;
+    }
+  }
+}
+::-webkit-scrollbar-thumb {
+  height: 50px;
+  background-color: rgba(32, 36, 55, 0.2);
+  border-radius: 6px;
+}
+
+#wpbody-content {
+  padding-bottom: 0;
+  float: none;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 80px);
+  .update-nag {
+    width: fit-content;
+  }
+  #app {
+    flex: 1;
+    height: 100%;
+    overflow: hidden;
+  }
+}

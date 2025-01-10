@@ -1,0 +1,56 @@
+<div class="lofty-house-item">
+    <div class="lofty-house-img">
+        <a target="_blank" href="{{ house.detailUrl }}">
+            {% if house.previewPicture %}
+                <img src="{{ house.previewPicture }}" loading="lazy" alt="{{ house.address }}">
+            {% else %}
+                <img src="{{ static('public/img/empty-listing.png') }}" loading="lazy" alt="{{ house.address }}">
+            {% endif %}
+        </a>
+        {% for tag in house.listingTags  %}
+            <div class="lofty-status-tag {{ tag.style.className }}">{{ tag.value }}</div>
+        {% endfor %}
+        <div class="lofty-img-counts">
+            <i class="lofty_iconfont icon-pic"></i>
+            <span class="lofty-count-number">{{ house.picturesNum }}</span>
+        </div>
+    </div>
+    {% if house.soldDate %}
+        <p class="lofty-item-price">
+            <span>${{ house.soldPrice | number_format(0, '.', ',')}}</span>
+            <span class="lofty-house-initial-price lofty-line-through">${{ house.price | number_format(0, '.', ',')}}</span>
+            {% if house.priceChange %}
+                <span class="lofty-trend-rate lofty-{{ house.priceTrend }}-color">
+                    {% if house.priceTrend == 'up'%}
+                    <i class="lofty_iconfont icon-arrow_03_{{ house.priceTrend }}"></i>
+                    {% else %}
+                    <i class="lofty_iconfont icon-arrow_04_{{ house.priceTrend }}"></i>
+                    {% endif %}
+                    {{ (house.priceChangePercent * 100) | abs | number_format(1) ~ '%' }}
+                </span>
+            {% endif %}
+        </p>
+    {% else %}
+        <p class="lofty-item-price">${{ house.price | number_format(0, '.', ',')}}</p>
+    {% endif %}
+    <p class="lofty-item-detail">
+        {% if house.bedrooms > 0 %}
+            <span>{{ house.bedrooms }} {{ house.bedrooms == 1 ? 'Bed':'Beds' }}</span>
+        {% endif %}
+        {% if house.bathrooms > 0 %}
+            <span>{{ house.bathrooms }} {{ house.bedrooms == 1 ? 'Bath':'Baths' }}</span>
+        {% endif %}
+        {% if house.area > 0 %}
+            <span>{{ house.area | number_format(house.decimal, '.', ',')}} {{ house.unit }}</span>
+        {% endif %}
+    </p>
+    <p class="lofty-item-address"><a target="_blank" href="{{ house.detailUrl }}">{{house.address}}</a></p>
+    <div class="lofty-mls-info">
+        <div class="lofty-text">
+            <p class="lofty-house-tag">{{ house.mlsOrg.cardTemplate | raw }}</p>
+        </div>
+        {% if house.mlsOrg.logo %}
+        <div class="lofty-mls-logo"> <img src="{{ house.mlsOrg.logo }}" alt="{{ house.mlsOrg.name ?? house.mlsOrg.id }}"></div>
+        {% endif %}
+    </div>
+</div>

@@ -1,0 +1,14 @@
+<p class="lofty-detail-content">
+    {% if data.info.mlsLogo is not empty %}
+        <img src="{{ data.info.mlsLogo }}" class="lofty-detail-mls-logo" alt=""/><br/>
+    {% endif %}
+    {% if isActiveMls %}
+        <span>{{ data.replaceAfterCopyRight }}</span>
+    {% endif %}
+</p>
+<div class="lofty-line"></div>
+<p class="lofty-mls-desc">
+    {% if isActiveMls %}
+        <span>{{ data.replaceAfterDeclaimer }}</span>
+    {% endif %}
+</p>

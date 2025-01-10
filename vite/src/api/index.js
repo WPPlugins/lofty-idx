@@ -1,0 +1,67 @@
+import axios from "axios";
+
+export default {
+  get(url, options = {}) {
+    const action = options.action || "lofty_idx";
+    options.data = options.data || {};
+    let data = {
+      action: action,
+      path: url,
+      _ajax_nonce: LoftyIdxUtils.ajax_nonce || Date.now(),
+      ...options.data,
+    };
+    let header = options.headers || {};
+    header["Content-Type"] = "application/x-www-form-urlencoded;charset=UTF-8";
+    return new Promise(function (resolve, reject) {
+      axios({
+        method: "GET",
+        // don't hardcode admin ajax endpoint
+        url: LoftyIdxUtils.ajax_url,
+        data: data,
+        params: data,
+        headers: header,
+        cancelToken: options.cancelToken
+      })
+        .then((response) => {
+          if (typeof response === "string") {
+            response = JSON.parse(response);
+          }
+          resolve(response.data);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  },
+  post(url, options) {
+    const action = options.action || "lofty_idx";
+    let header = {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    };
+    const data = {
+      ...(options.data || {}),
+      _ajax_nonce: LoftyIdxUtils.ajax_nonce || Date.now(),
+    };
+    return new Promise(function (resolve, reject) {
+      axios({
+        method: "POST",
+        url: `${
+          LoftyIdxUtils.ajax_url
+        }?action=${action}&path=${encodeURIComponent(url)}`,
+        data,
+        headers: header,
+        cancelToken: options.cancelToken,
+      })
+        .then((response) => {
+          if (typeof response === "string") {
+            response = JSON.parse(response);
+          }
+          resolve(response.data);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  },
+};
