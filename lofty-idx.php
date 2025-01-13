@@ -4,7 +4,7 @@
  * Plugin Name: Lofty IDX
  * Description: A powerful WordPress plugin that integrates IDX/MLS property listings.
  * Author: loftylisting, sunnywx
- * Version: 1.2.0
+ * Version: 1.2.1
  * License: GPLv2 or later
  * License URI: http://www.gnu.org/licenses/gpl-2.0.html
  */
@@ -28,9 +28,9 @@ define('LOFTY_IDX_FILE', __FILE__);
 // frontend cdn
 define('LOFTY_API_PROXY', isset($_ENV['LOFTY_API_PROXY']) ? sanitize_url($_ENV['LOFTY_API_PROXY']) : 'https://lofty.com/wp-api/wp-plugin/');
 define('LOFTY_API_REFERRER', isset($_ENV['LOFTY_API_REFERRER']) ? sanitize_url($_ENV['LOFTY_API_REFERRER']) : '');
-define('LOFTY_BUILD_ID', isset($_ENV['LOFTY_BUILD_ID']) ? sanitize_text_field($_ENV['LOFTY_BUILD_ID']) : '1736502141983');
+define('LOFTY_BUILD_ID', isset($_ENV['LOFTY_BUILD_ID']) ? sanitize_text_field($_ENV['LOFTY_BUILD_ID']) : '1736504907689');
 
-define('LOFTY_IDX_VERSION', '1.2.0');
+define('LOFTY_IDX_VERSION', '1.2.1');
 
 define('LOFTY_IDX_PATH', plugin_dir_path(__FILE__));
 define('LOFTY_IDX_URL', plugin_dir_url(__FILE__));
