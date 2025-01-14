@@ -387,7 +387,8 @@ class LoftyIDXHouseHelper
 
         $data['priceChange'] = $data['soldPrice'] !== $data['price'];
         $data['priceTrend'] = (($data['soldPrice'] ?? 0) - ($data['price'] ?? 0)) > 0 ? 'up' : 'down';
-        $data['priceChangePercent'] = (($data['soldPrice'] ?? 0) - ($data['price'] ?? 0)) / ($data['price'] ?? 1);
+        $price = $data['price'] ?? 0;
+        $data['priceChangePercent'] = $price > 0 ? (($data['soldPrice'] ?? 0) - $price) / $price : 0;
         // Calculate the house area and unit
         $area = $data['sqft'] ?? 0;
         $unit = 'SqFt';

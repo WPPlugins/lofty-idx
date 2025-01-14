@@ -1,11 +1,11 @@
 === Lofty IDX ===
 Author: Lofty Inc.
 Contributors: loftylisting
-Author URL: https://lofty.com/
+Author URL: https://lofty.com
 Tags: Listing Search, Property Search, Lofty Platform, IDX, MLS
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -93,3 +93,7 @@ Yes, the plugin integrates seamlessly with Lofty CRM. Leads are automatically im
 
 = 1.2.1 =
 * Update readme
+
+= 1.2.2 =
+* Update readme author name and url
+* Fix format_house_card priceChangePercent price=0 case
