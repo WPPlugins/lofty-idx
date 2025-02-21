@@ -298,7 +298,9 @@ class LoftyIDXHouseHelper
         ];
     }
 
-
+    /**
+     * listing detail page data format
+     */
     public static function format_house($data, $mls_list = null)
     {
         $mlsOrgHas74 = $data['mlsOrg']['mlsOrgHas74'];
@@ -379,6 +381,9 @@ class LoftyIDXHouseHelper
         return $formatted;
     }
 
+    /**
+     * listing card data format
+     */
     public static function format_house_card(&$data) {
         $data['mlsOrg']['cardTemplate'] = preg_replace_callback('/#\{(.*?)}#/', function ($matches) use ($data) {
             $key = $matches[1];

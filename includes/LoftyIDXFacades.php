@@ -6,7 +6,7 @@ defined('ABSPATH') || exit;
 
 class LoftyIDXFacades
 {
-  private static $valid_ext=['.html', '.twig'];
+  private static $valid_ext=['html', 'twig'];
 
   public static function view($view_file, $variables = [], $return=false)
   {
@@ -27,10 +27,16 @@ class LoftyIDXFacades
     $variables['current_template'] = $view_file;
 
     if($return){
+      $custom_output = apply_filters('lofty_idx_inject_custom_html_body', []) ?? '';
+      if(!empty($custom_output)){
+        return $custom_output . $template->render($variables);
+      }
       return $template->render($variables);
     }
 
     ob_start();
+
+    do_action('lofty_idx_inject_custom_html_body');
 
     $template->display($variables);
 

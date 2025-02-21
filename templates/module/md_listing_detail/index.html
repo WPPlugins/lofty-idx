@@ -5,7 +5,6 @@
 {{ vite_js('src/module/listing-detail/index.js', ['jquery']) }}
 
 {{ render_styles() }}
-{{ get_header() }}
 
 {% set previewPics = data.info.previewPictures ?: [] %}
 
@@ -25,11 +24,36 @@
                         <img src="{{ static('public/img/empty-listing.png') }}" alt="">
                     </div>
                 {% endif %}
+            </div>           
+        </div>
+
+        <div class="lofty-detail-btns"></div>
+
+        <div class="lofty-tour-btns">
+            {% if data.info.tourLink %}
+            <div class="lofty-btn-item">
+                <a href="{{ data.info.tourLink }}" target="_blank">
+                    <i class="lofty_iconfont lofty-icon-Virtual"></i>
+                    <span>Virtual Tour</span>
+                </a>
             </div>
+            {% endif %}
+            {% if data.info.chimeVideoLink %}
+            <div class="lofty-btn-item">
+                <a href="{{ data.info.chimeVideoLink }}" target="_blank">
+                    <i class="lofty_iconfont lofty-icon-video"></i>
+                    <span>Video Tour</span>
+                </a>
+            </div>
+            {% endif %}
         </div>
     </div>
 
     {% include 'module/md_listing_detail/detail_info.html' with {'info': data.info, 'collectStatus': data.collectStatus} %}
+
+    <div id="lofty-detail-map-container" class="lofty-detail-info"></div>
+
+    <div id="lofty-detail-similar-listings" class="lofty-detail-info"></div>
 
     <div class="lofty-detail-info">
         {% include 'module/md_listing_detail/detail_mls.html' %}
@@ -39,4 +63,3 @@
 </div>
 
 {{ render_scripts()}}
-{{ get_footer() }}

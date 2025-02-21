@@ -242,10 +242,6 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
 
   public function render_global_customization_page() 
   {
-    ?>
-    <div class="wrap">
-        <h1>Global Customization</h1>
-    </div>
-    <?php
+    LoftyIDXFacades::view('admin/customization/index');
   }
 }

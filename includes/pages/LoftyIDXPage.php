@@ -2,6 +2,7 @@
 namespace LoftyIDX\includes\pages;
 
 use LoftyIDX\includes\LoftyIDXFacades;
+use LoftyIDX\includes\common\LoftyIDXCustomizationHelper;
 
 defined('ABSPATH') || exit;
 
@@ -9,16 +10,21 @@ abstract class LoftyIDXPage
 {
   protected $template = ''; // entry template path
 
-  protected $moduleId = ''; // module id to inject vue components
+  protected $moduleId = ''; // module id to inject frontend components
 
   protected $options=[];  // page options
+
+  protected $customizationHelper=null;
 
   public function __construct($template='', $options=[])
   {
     $this->template=$template;
-    // $this->moduleId=$moduleId ?: 'module'.random_int(1, 99999);
     $this->moduleId='module'.random_int(1, 99999);
     $this->options=$options;
+
+    $this->customizationHelper=new LoftyIDXCustomizationHelper();
+
+    $this->handleCustomization();
   }
 
   public function getContextData()
@@ -26,37 +32,59 @@ abstract class LoftyIDXPage
     return [];
   }
 
-  public function render($return_output=false)
+  public function render($return_output=false, $inject_meta_tags=false)
   {
     if(!$return_output){
-      if(method_exists($this, 'beforeRender')){
-        call_user_func([$this, 'beforeRender'], []);
-      }
+      // init ctx data as early as possible
+      // when call get_header will trigger `get_header`, `wp_head`
+      // and sometime some data not prepared when fired wp_head action
+      $ctx_data = $this->getContextData();
 
       if (isset($this->options['enable_header']) && $this->options['enable_header'] === true) {
         // render wp built-in header
         get_header();
         // trigger wp_head action, custom styles/scripts can be insert into page
-        wp_head();
+        // wp native template file already called wp_head(), no need call again here
+        // wp_head();
       }
   
-      LoftyIDXFacades::view($this->template, $this->getContextData());
+      LoftyIDXFacades::view($this->template, $ctx_data);
   
       if(isset($this->options['enable_footer']) && $this->options['enable_footer'] === true){
         // render wp built-in footer
         get_footer();
       }
-  
-      if(method_exists($this, 'afterRender')){
-        call_user_func([$this, 'afterRender'], []);
-      }
     } else {
       // when return output, should enable output buffer, which used in shortcode
       ob_start();
+
+      $meta_tags = '';
+      if(method_exists($this, 'injectMetaTags') && $inject_meta_tags){
+        $meta_tags = $this->injectMetaTags();
+      }
+
       $output = LoftyIDXFacades::view($this->template, $this->getContextData(), true);
 
       ob_end_clean();
-      return $output;
+
+      return $meta_tags . $output;
     }
+  }
+
+  public function handleCustomization()
+  {
+    if(is_admin()){
+      return;
+    }
+    // only apply to all frontend pages
+    $data=LoftyIDXCustomizationHelper::getCustomData();
+
+    // inject custom css/js
+    add_action('wp_head', function () use ($data){
+      $this->customizationHelper->injectCustomData($data);
+    }, 500);
+
+    // inject custom html, move to functions.php
+    $this->customizationHelper->injectCustomHtml($data);
   }
 }

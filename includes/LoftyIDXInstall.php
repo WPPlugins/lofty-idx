@@ -52,6 +52,11 @@ class LoftyIDXInstall
     add_option('lofty_idx_sold_detail_page_id', '', '', false);
 
     add_option('lofty_idx_db_version', LOFTY_IDX_VERSION, '', false);
+
+    // global customization options
+    add_option('lofty_idx_custom_css', '', '');
+    add_option('lofty_idx_custom_js', '', '');
+    add_option('lofty_idx_custom_html', '', '');
   }
 
 }

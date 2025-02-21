@@ -75,7 +75,7 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         'enable_footer'=> false,
         'shortcode_config'=> array_merge($page_attrs, $extra_params)
       ]);
-      $output = $page->render(true);
+      $output = $page->render(true, true);
       return $output;
     }
 
@@ -101,7 +101,7 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         'enable_footer'=> false,
         'shortcode_config'=> array_merge($page_attrs, ['layout_config'=> $layout_config])
       ]);
-      $output = $page->render(true);
+      $output = $page->render(true, true);
       return $output;
     }
 
@@ -118,7 +118,7 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         'shortcode_config'=> array_merge($page_attrs),
         'is_sold_page'=> true
       ]);
-      $output = $page->render(true);
+      $output = $page->render(true, true);
       return $output;
     }
 
@@ -149,7 +149,7 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
           $layout_config
         ),
       ]);
-      $output = $page->render(true);
+      $output = $page->render(true, true);
       return $output;
     }
 }

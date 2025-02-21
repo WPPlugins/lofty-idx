@@ -27,19 +27,20 @@ class LoftyIDXListingPage extends LoftyIDXPage
 
   public function parseSiteConfig()
   {
-    $parsed_url = wp_parse_url(sanitize_url(wp_unslash($_SERVER['REQUEST_URI'] ?? '')));
-    if (isset($parsed_url['path']) && str_contains($parsed_url['path'], 'sold-listing')) {
-        $this->sold = true;
-    }
     if ($this->options['is_sold_page'] === true) {
         $this->sold = true;
     }
     $this->siteConfig=LoftyIDXListingHelper::getSiteConfig($this->sold);
     if (isset($this->siteConfig['data']['pluginPage']) && !empty($this->siteConfig)) {
-      $site_info=$this->siteConfig['data']['pluginPage'];
+      $site_info = $this->siteConfig['data']['pluginPage'];
       $tags = $site_info['metaTag'] ?? '';
-      $this->metaTags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($tags));
       $this->siteInfo = $site_info;
+      // handle seo params
+      $seo_params = $this->siteConfig['data']['seoParamMap'] ?? [];
+      $result = preg_replace_callback('/\{\{([^}]+)\}\}/', function ($matches) use ($seo_params) {
+        return $seo_params[$matches[1]] ?? $matches[0];
+      }, $tags);
+      $this->metaTags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
     }
   }
 
@@ -93,8 +94,6 @@ class LoftyIDXListingPage extends LoftyIDXPage
       'mapCenter' => $mapCenter,
     ]);
 
-    // $module = esc_url(LoftyIDXHelpers::loftyVites("src/module/listing/index.js"));
-    // $inline_script = "import('$module').then(module => {console.log('mod: ', module); module.default('$this->moduleId')})";
     return [
       'moduleId'=> $this->moduleId,
       'compliance_class'=> $compliance_class,
@@ -102,14 +101,13 @@ class LoftyIDXListingPage extends LoftyIDXPage
       'mls_list'=> $mls_list,
       'data'=> $data,
       'site_config'=> $this->siteInfo,
-      'hasMap'=> $layout === 'map-grid',
+      'hasMap'=> $layout === 'map-grid' || $layout === '',
       'shortcode_class' => $shortcode_class
-      // 'inline_js_content'=> $inline_script
     ];
   }
 
   public function injectMetaTags()
   {
-    echo wp_kses($this->metaTags, ['meta'=> ['name'=> [], 'content'=> []], 'title'=> []]);
+     echo wp_kses($this->metaTags, ['meta'=> ['name'=> [], 'content'=> []], 'title'=> []]);
   }
 }

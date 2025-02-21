@@ -101,6 +101,27 @@
   font-weight: 400;
   text-align: left;
 }
+.lofty-house-item .lofty-house-img .collect-heart {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  cursor: pointer;
+  font-size: 24px;
+}
+.lofty-house-item .lofty-house-img .lofty-icon-heart-fill {
+  color: rgb(240, 69, 76);
+}
+.lofty-house-item .lofty-house-img .lofty-icon-heart {
+  color: #fff;
+}
+.lofty-house-item .lofty-house-img .lofty-icon-heart-mask {
+  color: rgba(25, 25, 25, 0.4) !important;
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  cursor: pointer;
+  font-size: 24px;
+}
 .lofty-house-item .lofty-house-img img {
   width: 100%;
   height: 100% !important;

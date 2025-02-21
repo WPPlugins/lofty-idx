@@ -59,10 +59,9 @@ class LoftyIDX
     }
   }
 
-
   private function init_hooks()
   {
     register_activation_hook(LOFTY_IDX_FILE, array(LoftyIDXInstall::class, 'install'));
-    register_activation_hook(LOFTY_IDX_FILE, array(LoftyIDXInstall::class, 'uninstall'));
+    register_deactivation_hook(LOFTY_IDX_FILE, array(LoftyIDXInstall::class, 'uninstall'));
   }
 }

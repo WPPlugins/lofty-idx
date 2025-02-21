@@ -4,6 +4,7 @@ namespace LoftyIDX\includes\providers;
 
 use LoftyIDX\includes\LoftyIDXHelpers;
 use LoftyIDX\apis\LoftyIDXListingApi;
+use LoftyIDX\includes\common\LoftyIDXCustomizationHelper;
 
 defined('ABSPATH') || exit;
 
@@ -38,11 +39,47 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         add_action('wp_ajax_lofty_idx_api', [$this, 'api_request_proxy']);
 
         add_action('wp_ajax_nopriv_lofty_idx_api', [$this, 'api_request_proxy']);
+
+        add_action('wp_ajax_lofty_idx_customization', [$this, 'handle_customization_data']);
     }
 
     public function api_request_proxy()
     {
         LoftyIDXListingApi::index();
+    }
+
+    public function handle_customization_data()
+    {
+        try{
+            $params = LoftyIDXHelpers::get_request_param();
+            $path = ltrim($params['path'], '/');
+            $method = strtolower(sanitize_key(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET'));
+    
+            if (empty($path)) {
+                return $this->fail('Missing path parameter');
+            }
+            if ($method === 'get' && $path === 'get-custom-data') {
+                return $this->success(LoftyIDXCustomizationHelper::getCustomData());
+            }
+            if ($method === 'post' && $path === 'set-custom-data') {
+                $config=$params['config'];  // stdClass
+                $custom_css=$config->custom_css;
+                $custom_js=$config->custom_js;
+                $custom_html=$config->custom_html;
+
+                // todo: validate and cleanup custom data
+                LoftyIDXCustomizationHelper::setCustomData([
+                    'css' => $custom_css,
+                    'js'=> $custom_js,
+                    'html'=> $custom_html
+                ]);
+
+                return $this->success(true);
+            }
+        } catch(\Exception $e){
+            return $this->fail($e->getMessage());
+        }
+        wp_die();
     }
 
     public function handle_request()
@@ -51,6 +88,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
             $params = LoftyIDXHelpers::get_request_param();
             $default_headers = $this->set_default_headers();
             $path = $params['path'];
+            $request_method = strtolower(sanitize_key(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET'));
 
             if (empty($path)) {
                 return $this->fail('Missing path parameter');
@@ -73,12 +111,37 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
                 ]);
             }
 
+            if($request_method === 'get' && trim($path, '/') === 'update-routes'){
+                do_action('lofty_idx_uninstall_rewrite_rules');
+                do_action('lofty_idx_flush_rewrite_rules');
+                return $this->success(true);
+            }
+
+            if ($request_method === 'get' && trim($path, '/') === 'get-current-version') {
+                global $wp_filesystem;
+                if (empty($wp_filesystem)) {
+                    require_once(ABSPATH . 'wp-admin/includes/file.php');
+                    WP_Filesystem();
+                }
+                $readme_content = $wp_filesystem->get_contents(LOFTY_IDX_PATH . 'readme.txt');
+                if (preg_match('/Stable tag:\s*([0-9]+\.[0-9]+\.[0-9]+)/', $readme_content, $matches)) {
+                    return $this->success($matches[1]);
+                }
+                return $this->success(null);
+            }
+
+            // handle website logout, not wp logout
+            if($request_method === 'get' && trim($path, '/') === 'logout'){
+                setcookie('lofty_idx_lead_id', '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN);
+                // wp_logout();
+                return $this->success(true);
+            }
+
             if(str_ends_with($this->api_url, 'wp-plugin/') && str_starts_with($path, '/wp-plugin')){
                 $path = ltrim(str_replace('/wp-plugin', '', $path), '/');
             }
             $path=ltrim($path, '/');
             $url = $this->api_url . $path;
-            $request_method = strtolower(sanitize_key(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET'));
             // $args = LoftyIDXHelpers::get_request_param();
             $args = array_replace_recursive([], $params);
             unset($args['path']);
@@ -88,14 +151,14 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
                 $url = add_query_arg($args, $url);
                 $response = wp_remote_get($url, [
                     'headers' => $default_headers,
-                    'timeout' => 10, // Set the timeout to 10 seconds
+                    'timeout' => 30,
                 ]);
                 return $this->handle_response($response);
             } elseif ($request_method === 'post') {
                 $response = wp_remote_post($url, [
                     'headers' => $default_headers, 
                     'body' => wp_json_encode($args),
-                    'timeout' => 10, // Set the timeout to 10 seconds
+                    'timeout' => 30,
 
                 ]);
                 return $this->handle_response($response);
@@ -115,10 +178,15 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         $path=ltrim($path, '/');
 
         $url = $this->api_url . $path;
-        $default_headers = $this->set_default_headers();
+
+        $settings = get_option('lofty_idx_settings');
+        if ($path !== 'admin/common/page/router' ||
+            (!empty($settings) && isset($settings['lofty_idx_api_key']))) {
+            $default_headers = $this->set_default_headers();
+        }
         unset($args['path']);
         $url = add_query_arg($args, $url);
-        $response = wp_remote_get($url, ['headers' => $default_headers, 'timeout'=> 10]);
+        $response = wp_remote_get($url, ['headers' => $default_headers, 'timeout'=> 30]);
 
         // var_dump(wp_json_encode($response));die;
         if (is_wp_error($response) || $response['response']['code'] != 200) {

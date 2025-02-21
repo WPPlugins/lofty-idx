@@ -6,6 +6,7 @@ use LoftyIDX\includes\LoftyIDX;
 use LoftyIDX\includes\LoftyIDXRouter;
 use LoftyIDX\includes\common\LoftyIDXHouseHelper;
 use LoftyIDX\includes\LoftyIDXHelpers;
+use LoftyIDX\includes\LoftyIDXFacades;
 
 defined('ABSPATH') || exit;
 
@@ -77,12 +78,28 @@ class LoftyIDXListingHelper
         return $listing;
     }
 
+    public static function getSaveSearchTags($params = null, $extra_params=null)
+    {
+        $forwarder = LoftyIDX::get_instance()->services['proxy'];
+
+        if (empty($params)) {
+            $params = LoftyIDXHelpers::get_request_param();
+        }
+        $options = [];
+        if(!empty($extra_params)){
+            $options=array_merge($options, $extra_params);
+        }
+        $options = self::mergeSearchOptions($options, $params);
+        $result = $forwarder->get_data(
+            'save-search/tags',
+            $options
+        );
+        return $result;
+    }
+
     public static function render_listing_empty()
     {
-        return  '<div class="lofty-empty-status">
-        <i class="lofty_iconfont icon-house_02 no-listing-icon"></i>
-        <p class="lofty-empty-status-text">No Listing Found</p>
-      </div>';
+        return LoftyIDXFacades::view('module/empty-listing', [], true);
     }
 
     public static function render_listing_list($listing, $mls_list, $sold_listing = false)
@@ -90,7 +107,8 @@ class LoftyIDXListingHelper
         $html  = '';
         if (isset($listing['listings']) && count($listing['listings']) > 0) {
             foreach ($listing["listings"] as $item) {
-                $html =  $html  . self::render_house_card($item, $sold_listing, $mls_list);
+                LoftyIDXHouseHelper::format_house_card($item);
+                $html .= LoftyIDXFacades::view('module/md_house_card/index.html', ['house'=> $item], true);
             }
             return $html;
         }
@@ -101,96 +119,6 @@ class LoftyIDXListingHelper
     {
         $parts = explode("/", $url);
         return array_pop($parts);
-    }
-
-    public static function render_house_card($item, $sold_listing = false, $mls_list = [])
-    {
-        $info = LoftyIDXHouseHelper::format_house($item, $mls_list);
-        extract($info);
-        $preview = LoftyIDXHouseHelper::modify_img_src($preview);
-        $previewImg = function () use ($preview, $address) {
-            if ($preview) {
-                // check if image is from wp media library
-                $attachment_id = attachment_url_to_postid($preview);
-                if($attachment_id){
-                    return wp_get_attachment_image($attachment_id, 'medium', false, [
-                        'alt' => esc_attr($address),
-                        'loading' => 'lazy'
-                    ]);
-                } else {
-                    return sprintf(
-                        '<img src="%s" loading="lazy" alt="%s" />',
-                        esc_url($preview),
-                        esc_attr($address)
-                    );
-                }
-            } else {
-                return sprintf(
-                    '<img src="%s" loading="lazy" alt="%s" />',
-                    esc_url(self::CDN_EMPTY_HOUSE_CARD_IMG),
-                    esc_attr($address)
-                );
-            }
-        };
-        $houseTag = function () use ($item) {
-            $tags = "";
-            foreach ($item['listingTags'] ?? [] as $tag) {
-                $tags .= '<div class="lofty-status-tag ' . $tag['style']['className'] . '">' . $tag['value'] . '</div>';
-            }
-            return $tags;
-        };
-        $mlsAlt = isset($item['mlsOrg']['name']) ? $item['mlsOrg']['name'] : $mlsid;
-        $price_html = function () use ($initialPrice, $soldPrice, $trend, $trendUp, $price) {
-            if (isset($soldPrice) && $soldPrice) {
-                $trend_rate = '';
-                if ($trend) {
-                    $icon_name = 'icon-arrow_04_down';
-                    $class_name = 'lofty-down-color';
-                    if ($trendUp) {
-                        $icon_name = ' icon-arrow_03_up';
-                        $class_name = 'lofty-up-color';
-                    }
-                    $trend_rate = "<span class='lofty-trend-rate $class_name'><i class='lofty_iconfont $icon_name'></i>$trend</span>";
-                }
-                $initial_price = '<span class="lofty-house-initial-price lofty-line-through">' . $initialPrice . '</span>';
-                $sold_price =  '<p class="lofty-item-price"><span class="sold-price">' . $soldPrice . '</span><span class="sold-info">' . $initial_price . $trend_rate . '</span></p>';
-               
-                return $sold_price;
-            } else {
-                return '<p class="lofty-item-price">' . $price . '</p>';
-            }
-        };
-
-        $url = isset($item["detailUrl"]) ? $item["detailUrl"] : '';
-
-        $detailUrl = LoftyIDXRouter::generate_url([
-            "name" =>  $sold_listing ? 'sold-listing-detail' : 'listing-detail',
-            "params" => [
-                'lofty_listing_id' => $item["id"],
-                'lofty_listing_address' => self::getBaseUrl($url)
-            ],
-        ]);
-        $id = $item["id"];
-        $html = '<div class="lofty-house-item" house-id="' . $id . '">
-                <div class="lofty-house-img">
-                    <a area-label="' . $address . '" target="_blank" href="' . $detailUrl . '">' .  $previewImg() . '</a>
-                    ' . $houseTag() . '
-                    ' . ($picturesNum > 1 ? '<div class="lofty-img-counts">
-                    <i class="lofty_iconfont icon-pic"></i>
-                    <span class="lofty-count-number">' . $picturesNum . '</span>
-                </div>' : '') . '
-                </div>
-               ' . $price_html() . '
-                <p class="lofty-item-detail">' . LoftyIDXHouseHelper::get_bed_bath_sqft_text($item) . '</p>
-                <p class="lofty-item-address"><a area-label="' . $address . '" target="_blank" href="' . $detailUrl . '">' . $address . '</a></p>
-                <div class="lofty-mls-info">
-                    <div class="lofty-text">
-                        <p class="lofty-house-tag">' . $provided . '</p>
-                    </div>
-                    ' . ($mlsLogo ? '<div class="lofty-mls-logo"> <img src="' . $mlsLogo . '" alt="' . $mlsAlt . '" /></div>' : '') . '
-                </div>
-            </div>';
-        return $html;
     }
 
     public static function get_is_mls_compliance()
@@ -228,11 +156,10 @@ class LoftyIDXListingHelper
     {
         $proxy = LoftyIDX::get_instance()->services['proxy'];
         if($is_sold){
-            $site_config=$proxy->get_data('/wp-plugin/admin/listing-search/sold-listing/init-info');
+            $site_config=$proxy->get_data('/wp-plugin/admin/sold-listing/init-info');
         } else {
             $site_config=$proxy->get_data('/wp-plugin/admin/listing-search/searchCondition/init-info');
         }
-        
         if($site_config === false){
             return [];
         }

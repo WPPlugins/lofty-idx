@@ -5,7 +5,7 @@ Author URL: https://lofty.com
 Tags: Listing Search, Property Search, Lofty Platform, IDX, MLS
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 1.2.2
+Stable tag: 1.3.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -21,15 +21,15 @@ Lofty IDX is a WordPress plugin that integrates IDX/MLS listings, enabling agent
 
 **PLUG-AND-PLAY**
 
-WordPress IDX Plugin will provide pre-set page groups and a corresponding set of Lofty Menu as well as demo MLS for trial use. After you install it on WordPress, you can preview all the beautiful pages. All you have to do is replace your MLS.
+Lofty IDX comes pre-configured with sample listings, a Lofty Menu, and page groups, allowing you to preview your site’s layout and perfect it before connecting your MLS feed. Simply install it on your WordPress site and start customizing.
 
 **ALL STANDARD MLS IDX PAGES WITH SEO**
 
-If you already have a live WordPress site, we offer affordable page migration—just update the URLs of the old and new pages. If you're building a website from scratch, we've made the process simple for you. Additionally, we provide dynamic variables for SEO across all IDX pages.
+If you already have a live WordPress site, change management is a breeze - all you have to do is update the URLS of your old and new pages. <keep everything after this>.
 
 **PERFECT INTEGRATION WITH LOFTY CRM**
 
-We integrate lead data from the WordPress site into Lofty’s CRM, allowing you to easily manage leads for various types of sites.
+When leads engage with content on your WordPress website, like viewing or saving listings, their activities will be tracked in the Lofty CRM. This means that you can see what listings the lead is looking at, saving, and searching on the WordPress site in the lead's timeline in Lofty.
 
 **SETUP GUIDE**
 
@@ -44,7 +44,7 @@ You can contact us through send us an email [wpidxsupport@lofty.com](mailto:wpid
 
 == Installation ==
 
-1. Install the Lofty IDX plugin via the WordPress. 
+1. Install the Lofty IDX plugin via the WordPress.
 2. Navigate to "WordPress > Plugins > Installed Plugins” to activate the Lofty IDX plugin.
 3. Send an email to [wpidxsupport@lofty.com](mailto:wpidxsupport@lofty.com) to request a unique API key for connecting your MLS data.
 4. Navigate to "WordPress > Settings > Lofty IDX Settings" to enter your API key.
@@ -86,7 +86,7 @@ Yes, the plugin integrates seamlessly with Lofty CRM. Leads are automatically im
 - For configuration errors, check [Help Center](https://help.lofty.com/hc/en-us/articles/26466256969371-WordPress-Website-Plugin-BETA) for guidance.
 - Contact [wpidxsupport@lofty.com](mailto:wpidxsupport@lofty.com) for assistance.
 
-== Changelog === 
+== Changelog ===
 
 = 1.2.0 =
 * Initial release.
@@ -97,3 +97,6 @@ Yes, the plugin integrates seamlessly with Lofty CRM. Leads are automatically im
 = 1.2.2 =
 * Update readme author name and url
 * Fix format_house_card priceChangePercent price=0 case
+
+= 1.3.1 =
+* Update: Add some functions: Home Report, lead engagement.

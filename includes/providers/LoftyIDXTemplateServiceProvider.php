@@ -68,18 +68,100 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
     {
         global $wp_query;
 
-        if (isset($wp_query->query_vars['lofty_page'])) {
-            $page = $wp_query->query_vars['lofty_page'];
+        if (!empty($wp_query->query_vars['lofty_page']) || !empty($wp_query->query_vars['name'])) {
+            // when page url dynamically changed, lofty_page maybe null, name param maybe not normalized
+            $page = $wp_query->query_vars['lofty_page'] ?? $wp_query->query_vars['name'];
+
             $routes = LoftyIDXRouter::getRoutes();
-            if (array_key_exists($page, $routes)) {
-                $template_file = LOFTY_IDX_PATH . 'templates/' .   $routes[$page]["template"];
+            
+            // if pageKey in query string, replace path and redirect url
+            $pageKey=isset($_GET['pageKey']) ? sanitize_key($_GET['pageKey']) : '';
+
+            $target_route=null;
+
+            if($pageKey && in_array($pageKey, LoftyIDXRouter::listingPageKeys)){
+                // when have page key, find target route rule
+                $targets=array_filter($routes, function($route, $key) use ($pageKey) {
+                    return isset($route['pageKey']) && ($route['pageKey'] === $pageKey);
+                }, ARRAY_FILTER_USE_BOTH);
+                if(count($targets) > 0){
+                    // $target is like: [key=> $route]
+                    $target_route=array_values($targets)[0];
+                    // check if url stale and should redirect
+                    $pattern=$target_route['pattern'];
+                    if (!preg_match("#$pattern#", $this->get_current_url_path())) {
+                        $this->replace_url($target_route['url']);
+                        return;
+                    }
+                 
+                }
+            } else {
+                if(array_key_exists($page, $routes)){
+                    $target_route=$routes[$page];
+                } else {
+                    $targets = array_filter($routes, function ($route, $key) use ($page) {
+                        // dynamic page url
+                        $pattern = $route['pattern'];
+                        return !!preg_match("#$pattern#", $page);
+                    }, ARRAY_FILTER_USE_BOTH);
+                    if(count($targets) > 0){
+                        $target_route=array_values($targets)[0];
+                    }
+                }
+            }
+
+            if(is_array($target_route)){
+                $template_file = LOFTY_IDX_PATH . 'templates/' .   $target_route["template"];
                 if (file_exists($template_file)) {
                     return $template_file;
                 }
             }
-        }
+        } 
 
         return $template;
+    }
+
+    public function get_current_url_path()
+    {
+         // current request url
+         $url = home_url(add_query_arg());
+         $parsed_url = wp_parse_url($url);
+         return trim($parsed_url['path'], '/');
+    }
+
+    public function replace_url($new_pathname = '', $redirect = true)
+    {
+        // current request url
+        $url = home_url(add_query_arg());
+
+        // Parse the URL into components
+        $parsed_url = wp_parse_url($url);
+
+        // Parse the query string into an array
+        parse_str($parsed_url['query'], $query_params);
+
+        // don't remove pageKey parameter
+        // unset($query_params['pageKey']);
+
+        // Build new query string
+        $new_query = http_build_query($query_params);
+
+        // Replace old pathname with new pathname in the path
+        $old_path=trim($parsed_url['path'], '/');
+        $new_path = str_replace("/$old_path/", "/$new_pathname/", $parsed_url['path']);
+
+        // Reconstruct the URL
+        $new_url = $parsed_url['scheme'] . '://' .
+            $parsed_url['host'] .
+            (isset($parsed_url['port']) ? ':' . $parsed_url['port'] : '') .
+            $new_path .
+            ($new_query ? '?' . $new_query : '');
+
+        if($redirect){
+            wp_safe_redirect($new_url);
+            exit;
+        }
+        return  $new_url;
     }
 
     public function add_custom_scripts()
@@ -103,55 +185,6 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
                 'ajax_nonce'=> wp_create_nonce('lofty-idx-ajax-nonce')
             ]
         );
-    }
-
-    public static function register_scripts()
-    {
-        $scripts = [
-          'lofty-idx' => [
-            'src' => 'data',
-            'deps' => ['ajaxUrl' => admin_url('admin-ajax.php')],
-            'version' => '1.0.0',
-            'strategy' => 'defer'
-          ]
-        ];
-
-        foreach ($scripts as $key => $script) {
-            wp_register_script($key, $script['src'], $script['deps'], $script['version'], ['strategy' => 'defer']);
-        }
-    }
-
-    public static function register_styles()
-    {
-        $styles = [
-          // 'bootstrap' => [
-          // 'src' => 'https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css',
-          // 'deps' => [],
-          // 'version' => '5.1.3',
-          // 'media' => 'all'
-          // ]
-        ];
-
-        foreach ($styles as $key => $style) {
-            wp_register_style($key, $style['src'], $style['deps'], $style['version'], $style['media']);
-        }
-    }
-
-    public static function load_scripts()
-    {
-        global $post;
-
-        self::register_scripts();
-        self::register_styles();
-
-        $pages = ['listing', 'listing_detail', 'sold_listing', 'sold_detail'];
-        foreach ($pages as $key) {
-            if (LoftyIDXHelpers::get_page_id($key) === $post->ID) {
-                wp_enqueue_script('bootstrap');
-                wp_enqueue_style('bootstrap');
-                return;
-            }
-        }
     }
 
     public function add_rewrite_rules()

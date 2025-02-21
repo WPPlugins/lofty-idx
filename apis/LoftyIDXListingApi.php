@@ -28,27 +28,28 @@ class LoftyIDXListingApi
                     $data = LoftyIDXListingHelper::getActiveListing($params);
                 }
                 if ($params['format'] == 'json') {
-                    echo  wp_json_encode($data);
+                    wp_send_json($data);
                     wp_die();
                     return;
                 }
 
                 $mls_list = isset($params['mls_list_id']) ? json_decode($params['mls_list_id'], true) : [];
-                $result["data"] =  $data;
-                $result["data"]["currentCount"] = count($result["data"]["listings"]);
-                $result["data"]["html"] = LoftyIDXListingHelper::render_listing_list($data, $mls_list, $params['listingType'] === 'sold-listing');
+                $data["currentCount"] = count($data["listings"]);
+                $data["html"] = LoftyIDXListingHelper::render_listing_list($data, $mls_list, $params['listingType'] === 'sold-listing');
+
+                $result['data'] = $data;
             } catch (\Exception $e) {
                 $result["status"] = [
                     'code' => 500,
                     'msg' => $e->getMessage(),
                 ];
             }
-
-            echo  wp_json_encode($result);
-            wp_die();
-            return;
         }
-        echo  wp_json_encode($result);
+        elseif ($params['path'] === urldecode('/save-search/tags')) {
+            $result['data'] = LoftyIDXListingHelper::getSaveSearchTags($params);
+        }
+
+        wp_send_json($result);
         wp_die();
     }
 }

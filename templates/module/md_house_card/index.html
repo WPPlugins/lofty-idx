@@ -1,4 +1,4 @@
-<div class="lofty-house-item">
+<div class="lofty-house-item" house-id="{{ house.id }}">
     <div class="lofty-house-img">
         <a target="_blank" href="{{ house.detailUrl }}">
             {% if house.previewPicture %}
@@ -11,9 +11,17 @@
             <div class="lofty-status-tag {{ tag.style.className }}">{{ tag.value }}</div>
         {% endfor %}
         <div class="lofty-img-counts">
-            <i class="lofty_iconfont icon-pic"></i>
+            <i class="lofty_iconfont lofty-icon-pic"></i>
             <span class="lofty-count-number">{{ house.picturesNum }}</span>
         </div>
+        {% if not house.soldDate %}
+        {% if house.collectStatus %}
+            <i class="lofty_iconfont lofty-icon-heart-fill collect-heart"></i>
+        {% else %}
+            <i class="lofty_iconfont lofty-icon-heart-fill lofty-icon-heart-mask"></i>
+            <i class="lofty_iconfont lofty-icon-heart collect-heart"></i>
+        {% endif %}
+        {% endif %}
     </div>
     {% if house.soldDate %}
         <p class="lofty-item-price">
@@ -22,9 +30,9 @@
             {% if house.priceChange %}
                 <span class="lofty-trend-rate lofty-{{ house.priceTrend }}-color">
                     {% if house.priceTrend == 'up'%}
-                    <i class="lofty_iconfont icon-arrow_03_{{ house.priceTrend }}"></i>
+                    <i class="lofty_iconfont lofty-icon-arrow_03_{{ house.priceTrend }}"></i>
                     {% else %}
-                    <i class="lofty_iconfont icon-arrow_04_{{ house.priceTrend }}"></i>
+                    <i class="lofty_iconfont lofty-icon-arrow_04_{{ house.priceTrend }}"></i>
                     {% endif %}
                     {{ (house.priceChangePercent * 100) | abs | number_format(1) ~ '%' }}
                 </span>

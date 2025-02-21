@@ -17,8 +17,6 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
     protected $configInfo = [];
     protected $featureListingName = '';
 
-    protected $layout = 'grid';
-
     public function __construct($template = '', $options = [])
     {
         parent::__construct($template, $options);
@@ -37,7 +35,13 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
             $this->configInfo = $this->siteConfig['data']['pageConfigMap'];
             // featureListingName use encoded listing filter params name, or fixed name
             $this->featureListingName = $this->options['shortcode_config']['listing_filters_name'] ?? $this->siteConfig['data']['featureListingName'] ?? '';
-            $this->metaTags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($this->siteInfo['metaTag'] ?? ''));
+             // handle seo params
+            $tags=$this->siteInfo['metaTag'] ?? '';
+            $seo_params = $this->siteConfig['data']['seoParamMap'] ?? [];
+            $result = preg_replace_callback('/\{\{([^}]+)\}\}/', function ($matches) use ($seo_params) {
+                return $seo_params[$matches[1]] ?? $matches[0];
+            }, $tags);
+            $this->metaTags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
         }
     }
 

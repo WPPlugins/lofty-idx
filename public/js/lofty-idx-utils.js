@@ -7,7 +7,7 @@ function static_url(path = '') {
   }
   if(dev_mode){
     // serve from vite dir
-    return LoftyIdxUtils.plugin_root_url + 'vite/' + path
+    return LoftyIdxUtils.plugin_root_url + path
   }
   return LoftyIdxUtils.plugin_root_url + 'assets/' + path
 }

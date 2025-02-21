@@ -1,11 +1,13 @@
 @mixin mobile {
-  @media (max-width: 767px) {
+  @media (max-width: 600px) {
     @content;
   }
 }
-
+.lofty-listing-detail {
+  position: relative;
+}
 .lofty-detail-info {
-  width: 870px;
+  width: 90%;
   margin: auto;
   .lofty-detail-address {
     font-size: 24px;
@@ -106,47 +108,6 @@
       }
     }
   }
-  .lofty-detail-btns {
-    display: flex;
-    margin-top: 20px;
-    .lofty-btn-item {
-      width: 280px;
-      line-height: 40px;
-      text-align: center;
-      border-radius: 35px;
-      font-size: 14px;
-      font-weight: 500;
-      margin-right: calc((100% - 840px) / 2);
-
-      & > .lofty-btn-item,
-      & > a {
-        text-decoration: none;
-        color: currentColor;
-        display: flex;
-        gap: 10px;
-        justify-content: center;
-        align-items: center;
-        font-size: 14px;
-      }
-      &:last-child {
-        margin-right: 0;
-      }
-      cursor: pointer;
-      &.lofty-save {
-        background: rgba($color: #f0454c, $alpha: 0.05);
-        color: #f0454c;
-      }
-      &.lofty-virtual-tour {
-        background: rgba($color: #20c472, $alpha: 0.05);
-        color: #20c472;
-      }
-      &.lofty-video-tour {
-        background-color: rgba($color: #3b6ef1, $alpha: 0.05);
-        color: #3b6ef1;
-      }
-    }
-  }
-
   .lofty-detail-wrapper {
     display: flex;
     margin-top: 15px;
@@ -193,7 +154,7 @@
   }
   @include mobile {
     width: 100%;
-    padding: 0 15px;
+    padding: 0 15px 0;
     .lofty-detail-address {
       margin-top: 20px;
       font-size: 18px;
@@ -219,21 +180,6 @@
     }
     .lofty-baseinfo-detail {
       margin-top: 10px;
-    }
-    .lofty-detail-btns {
-      .lofty-btn-item {
-        height: 40px;
-        margin-right: 8px;
-        width: fit-content;
-        & > .lofty-btn-item,
-        & > a {
-          width: fit-content;
-          padding: 0 20px;
-        }
-        &:last-child {
-          margin-right: 0;
-        }
-      }
     }
     .lofty-key-detail {
       .lofty-detail-wrapper {
@@ -265,7 +211,33 @@
     }
   }
 }
+.lofty-detail-info-content {
+  width: calc(100% - 400px);
+  @include mobile {
+    width: 100%;
+  }
+}
+.lofty-flex {
+  display: flex;
+  #lofty-request-tour {
+    width: 350px;
+    margin-left: auto;
+    @include mobile {
+      width: unset;
+      margin-left: unset;
+    }
+  }
+}
 .lofty-detail-title {
+  margin-top: 80px;
+  font-family: 'font-play-bold';
+  font-size: 34px;
+  @include mobile {
+    margin-top: 40px;
+    font-size: 20px;
+  }
+}
+.lofty-info-title{
   font-size: 16px;
   font-family: 'font-bold';
   line-height: 20px;
@@ -345,4 +317,66 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.lofty-detail-btns {
+  position: absolute;
+  width: max-content;
+  top: 20px;
+  right: 50px;
+  display: flex;
+  align-items: center;
+  column-gap: 10px;
+  z-index: 10000;
+
+  .lofty-btn-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    column-gap: 10px;
+    width: max-content;
+    padding: 10px 20px;
+    height: 37px;
+    border: 1px solid rgba(218, 218, 218, 0.5);
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    background-color: white;
+    color: #191919;
+    &.lofty-save {
+      .lofty-icon-heart-fill {
+        color: #f0454c;
+      }
+    }
+  }
+}
+.lofty-tour-btns {
+  position: absolute;
+  width: max-content;
+  left: 15px;
+  bottom: 15px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  column-gap: 10px;
+  .lofty-btn-item {
+    background: #191919;
+    color: #fff;
+    font-size: 12px;
+    height: 22px;
+    font-family: 'font-mon-bold';
+    border: none;
+    padding: 4px 8px;
+    line-height: 12px;
+    .lofty_iconfont {
+      font-size: 12px;
+    }
+  }
+}
+
+@include mobile {
+  .lofty-detail-btns {
+    right: 15px;
+  }
 }

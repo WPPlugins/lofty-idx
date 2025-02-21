@@ -1,5 +1,9 @@
+.lofty-listing-detail {
+  position: relative;
+}
+
 .lofty-detail-info {
-  width: 870px;
+  width: 90%;
   margin: auto;
 }
 .lofty-detail-info .lofty-detail-address {
@@ -49,7 +53,7 @@
   display: flex;
   gap: 15px;
 }
-@media (max-width: 767px) {
+@media (max-width: 600px) {
   .lofty-detail-info .lofty-price-box {
     margin-top: 20px;
   }
@@ -103,44 +107,6 @@
 .lofty-detail-info .lofty-baseinfo-detail span:last-child {
   border: none;
 }
-.lofty-detail-info .lofty-detail-btns {
-  display: flex;
-  margin-top: 20px;
-}
-.lofty-detail-info .lofty-detail-btns .lofty-btn-item {
-  width: 280px;
-  line-height: 40px;
-  text-align: center;
-  border-radius: 35px;
-  font-size: 14px;
-  font-weight: 500;
-  margin-right: calc((100% - 840px) / 2);
-  cursor: pointer;
-}
-.lofty-detail-info .lofty-detail-btns .lofty-btn-item > .lofty-btn-item, .lofty-detail-info .lofty-detail-btns .lofty-btn-item > a {
-  text-decoration: none;
-  color: currentColor;
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  align-items: center;
-  font-size: 14px;
-}
-.lofty-detail-info .lofty-detail-btns .lofty-btn-item:last-child {
-  margin-right: 0;
-}
-.lofty-detail-info .lofty-detail-btns .lofty-btn-item.lofty-save {
-  background: rgba(240, 69, 76, 0.05);
-  color: #f0454c;
-}
-.lofty-detail-info .lofty-detail-btns .lofty-btn-item.lofty-virtual-tour {
-  background: rgba(32, 196, 114, 0.05);
-  color: #20c472;
-}
-.lofty-detail-info .lofty-detail-btns .lofty-btn-item.lofty-video-tour {
-  background-color: rgba(59, 110, 241, 0.05);
-  color: #3b6ef1;
-}
 .lofty-detail-info .lofty-detail-wrapper {
   display: flex;
   margin-top: 15px;
@@ -185,10 +151,10 @@
   text-align: left;
   color: #aaaaaa;
 }
-@media (max-width: 767px) {
+@media (max-width: 600px) {
   .lofty-detail-info {
     width: 100%;
-    padding: 0 15px;
+    padding: 0 15px 0;
   }
   .lofty-detail-info .lofty-detail-address {
     margin-top: 20px;
@@ -215,18 +181,6 @@
   }
   .lofty-detail-info .lofty-baseinfo-detail {
     margin-top: 10px;
-  }
-  .lofty-detail-info .lofty-detail-btns .lofty-btn-item {
-    height: 40px;
-    margin-right: 8px;
-    width: fit-content;
-  }
-  .lofty-detail-info .lofty-detail-btns .lofty-btn-item > .lofty-btn-item, .lofty-detail-info .lofty-detail-btns .lofty-btn-item > a {
-    width: fit-content;
-    padding: 0 20px;
-  }
-  .lofty-detail-info .lofty-detail-btns .lofty-btn-item:last-child {
-    margin-right: 0;
   }
   .lofty-detail-info .lofty-key-detail .lofty-detail-wrapper {
     flex-wrap: wrap;
@@ -258,14 +212,49 @@
   }
 }
 
+.lofty-detail-info-content {
+  width: calc(100% - 400px);
+}
+@media (max-width: 600px) {
+  .lofty-detail-info-content {
+    width: 100%;
+  }
+}
+
+.lofty-flex {
+  display: flex;
+}
+.lofty-flex #lofty-request-tour {
+  width: 350px;
+  margin-left: auto;
+}
+@media (max-width: 600px) {
+  .lofty-flex #lofty-request-tour {
+    width: unset;
+    margin-left: unset;
+  }
+}
+
 .lofty-detail-title {
+  margin-top: 80px;
+  font-family: "font-play-bold";
+  font-size: 34px;
+}
+@media (max-width: 600px) {
+  .lofty-detail-title {
+    margin-top: 40px;
+    font-size: 20px;
+  }
+}
+
+.lofty-info-title {
   font-size: 16px;
   font-family: "font-bold";
   line-height: 20px;
   margin-top: 40px;
 }
-@media (max-width: 767px) {
-  .lofty-detail-title {
+@media (max-width: 600px) {
+  .lofty-info-title {
     margin-top: 20px;
   }
 }
@@ -292,7 +281,7 @@
 .lofty-open-other-fields:active {
   background: rgba(17, 17, 17, 0.0509803922);
 }
-@media (max-width: 767px) {
+@media (max-width: 600px) {
   .lofty-open-other-fields:hover, .lofty-open-other-fields:active {
     background: none;
   }
@@ -304,7 +293,7 @@
   height: 1px;
   background-color: rgba(17, 17, 17, 0.1);
 }
-@media (max-width: 767px) {
+@media (max-width: 600px) {
   .lofty-line {
     margin-top: 20px;
   }
@@ -347,6 +336,66 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.lofty-detail-btns {
+  position: absolute;
+  width: max-content;
+  top: 20px;
+  right: 50px;
+  display: flex;
+  align-items: center;
+  column-gap: 10px;
+  z-index: 10000;
+}
+.lofty-detail-btns .lofty-btn-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  column-gap: 10px;
+  width: max-content;
+  padding: 10px 20px;
+  height: 37px;
+  border: 1px solid rgba(218, 218, 218, 0.5);
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  background-color: white;
+  color: #191919;
+}
+.lofty-detail-btns .lofty-btn-item.lofty-save .lofty-icon-heart-fill {
+  color: #f0454c;
+}
+
+.lofty-tour-btns {
+  position: absolute;
+  width: max-content;
+  left: 15px;
+  bottom: 15px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  column-gap: 10px;
+}
+.lofty-tour-btns .lofty-btn-item {
+  background: #191919;
+  color: #fff;
+  font-size: 12px;
+  height: 22px;
+  font-family: "font-mon-bold";
+  border: none;
+  padding: 4px 8px;
+  line-height: 12px;
+}
+.lofty-tour-btns .lofty-btn-item .lofty_iconfont {
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .lofty-detail-btns {
+    right: 15px;
+  }
 }
 
 /*# sourceMappingURL=detail.css.map */

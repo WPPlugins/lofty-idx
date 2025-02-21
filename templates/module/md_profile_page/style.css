@@ -1,0 +1,28 @@
+.lofty-profile-page {
+  width: 100%;
+  padding: 40px 50px;
+}
+
+.lofty-detail-title {
+  margin-top: 40px;
+  font-family: "font-play-bold";
+  font-size: 34px;
+}
+@media (max-width: 600px) {
+  .lofty-detail-title {
+    margin-top: 15px;
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lofty-profile-page {
+    padding: 0;
+  }
+  #lofty-app {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+}
+
+/*# sourceMappingURL=style.css.map */
