@@ -5,12 +5,12 @@
     </div>
     <div class="flex-center lofty-input-range">
       <input :value="showMin" @input="inputFilter($event, false)" @blur="blur" @focus="focus('min')" type="text"
-             :placeholder="minPlaceholder" :style="inputPaddingStyle" :readonly="isDate">
+             :placeholder="minPlaceholder" :style="inputPaddingStyle" :readonly="isDate" inputmode="decimal">
       <span v-if="isMoney" class="lofty-unit-text" style="left: 5px">$</span>
       <span v-if="unit" class="lofty-unit-text" style="left: 37%;color: #aaa">{{ unit }}</span>
       <div class="lofty-line"></div>
       <input :value="showMax" @input="inputFilter($event, true)" @blur="blur" @focus="focus('max')" type="text"
-             :placeholder="maxPlaceholder" :style="inputPaddingStyle" :readonly="isDate">
+             :placeholder="maxPlaceholder" :style="inputPaddingStyle" :readonly="isDate" inputmode="decimal">
       <span v-if="isMoney" class="lofty-unit-text" style="right: calc(50% - 24px)">$</span>
       <span v-if="unit" class="lofty-unit-text" style="right: 5px; color: #aaa">{{ unit }}</span>
     </div>
@@ -48,11 +48,11 @@
       <ul v-if="option[optionType].length" class="lofty-suggestion-list">
         <li class="lofty-suggestion-item" @click="selectValue('')">
           <span>Any</span>
-          <i v-show="!optionValue" class="lofty_iconfont icon-checked"></i>
+          <i v-show="!optionValue" class="lofty_iconfont lofty-icon-checked"></i>
         </li>
         <li v-for="item in option[optionType]"  class="lofty-suggestion-item" @click="selectValue(item)">
           <span><span v-if="isMoney">$</span>{{formatCommaValue(item)}}</span>
-          <i v-show="optionValue===item" class="lofty_iconfont icon-checked"></i>
+          <i v-show="optionValue===item" class="lofty_iconfont lofty-icon-checked"></i>
         </li>
       </ul>
     </template>

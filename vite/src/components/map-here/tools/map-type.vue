@@ -1,7 +1,7 @@
 <template>
    <div v-if="isMobile" @click="handler" :class="['lofty_iconfont', icon]" style="right: 20px;bottom: 60px"></div>
     <div v-else @click="handler" :class="['map-type', status]" style="left: 20px;bottom: 20px;">
-          <span class="lofty_iconfont icon-resize"></span>
+          <span class="lofty_iconfont lofty-icon-resize"></span>
           <img :src="iconImg" alt=""/>
           <p>{{ text }}</p>
     </div>
@@ -23,7 +23,7 @@ export default {
     },
     computed: {
         icon() {
-            return this.status === 'hybrid' ? 'icon-satellite' : 'icon-hybrid';
+            return this.status === 'hybrid' ? 'lofty-icon-satellite' : 'lofty-icon-hybrid';
         },
         iconImg() {
             return this.status === 'hybrid' ? hybridImage : roadImage;

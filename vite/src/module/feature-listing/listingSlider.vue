@@ -18,10 +18,10 @@
     </swiper-container>
     <template v-if="list.length > 1 && !isMobile">
       <div v-if="layout!=='next'" class="listing-slider-prev-button" :class="{'sold-button': isCoverflow}">
-        <i class="lofty_iconfont icon-arrow_06_left"></i>
+        <i class="lofty_iconfont lofty-icon-arrow_06_left"></i>
       </div>
       <div class="listing-slider-next-button" :class="{'sold-button': isCoverflow, 'hide-prev': layout === 'next'}">
-        <i class="lofty_iconfont icon-arrow_06_right"></i>
+        <i class="lofty_iconfont lofty-icon-arrow_06_right"></i>
       </div>
     </template>
   </div>
@@ -254,10 +254,10 @@ const swiperRef = useTemplateRef('swiperRef')
   }
 }
 </style>
-<style>
+<style lang="scss">
 .swiper-slide-prev, .swiper-slide-next {
   .lofty-feature-listing-house {
-    .lofty-house-price, .lofty-mls-info, .lofty-house-info, .lofty-feature-address {
+    .lofty-house-price, .lofty-mls-info, .lofty-house-info, .lofty-feature-address, .collect {
       display: none;
     }
   }

@@ -1,112 +1,66 @@
 <template>
-  <div class="lofty-featuredListings-container">
-    <header>
-      <h1>Featured Listings</h1>
-      <p class="description">
-        Create and display a curated selection of featured properties on IDX
-        pages, enhancing property visibility and driving engagement to boost
-        lead generation.
-      </p>
-    </header>
-
-    <div class="header">
-      <h2>Configuration</h2>
-      <button
-        :class="['btn-save', { disable: disableSave }]"
-        @click.prevent="onSave"
-      >
+  <PageLayout title="Featured Listings"
+              description="Create and display a curated selection of featured properties on IDX
+              pages, enhancing property visibility and driving engagement to boost
+              lead generation.">
+    <template #button>
+      <button :class="['btn-save', { disable: disableSave }]" @click.prevent="onSave">
         {{ saving ? "Saving.." : "Save" }}
       </button>
-    </div>
+    </template>
 
-    <section class="configuration">
-      <div class="form-groups">
-        <div class="form-group">
-          <label>PAGE NAME</label>
-          <input
+    <div class="form-groups">
+      <div class="form-group">
+        <label>PAGE NAME</label>
+        <input
             type="text"
             placeholder="Type something..."
             v-model="pageConfig.pageName"
             class="page-name"
             maxlength="100"
             :readonly="readonlyMode"
-          />
-        </div>
-
-        <div class="form-group">
-          <label>PAGE URL</label>
-          <div class="url-input">
-            <div v-if="fetching">Loading page url..</div>
-            <template v-else>
-              <span class="domain">{{ domain }}</span>
-              <span class="separator">/</span>
-              <input
-                type="text"
-                :value="pageConfig.uri"
-                readonly
-                class="page-url-suffix"
-              />
-            </template>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>META TAGS</label>
-          <textarea
-            name="meta-tags"
-            rows="7"
-            maxlength="1000"
-            v-model="pageConfig.metaTag"
-            :placeholder="metaTagPlaceholder"
-            :readonly="readonlyMode"
-          ></textarea>
-        </div>
+        />
       </div>
 
-      <ListingFilter :site-config="pageConfig" />
-      <StyleConfig
-        :config="pageConfig.styleConfig"
-        @update="updateStyleConfig"
-      ></StyleConfig>
-      <Loading :loading="fetching" />
-    </section>
-  </div>
+      <div class="form-group">
+        <label>PAGE URL</label>
+        <PageUrl
+            v-model="pageConfig.uri"
+            :page-config="pageConfig"
+            :initial-val="initialUrl"
+            ref="page-url"
+        />
+      </div>
+
+      <MetaTags class="form-group" ref="metaTags" v-model="pageConfig.metaTagHtml" :readonly="readonlyMode"/>
+    </div>
+    <ListingFilter :site-config="pageConfig" />
+    <StyleConfig :config="pageConfig.styleConfig" @update="updateStyleConfig"/>
+    <Loading :loading="fetching" />
+  </PageLayout>
 </template>
 
 <script setup>
-import {
-  onMounted,
-  onBeforeMount,
-  ref,
-  watch,
-  watchEffect,
-  provide,
-  toRaw,
-  useTemplateRef,
-} from "vue";
+import { onBeforeMount, ref, provide, toRaw, useTemplateRef } from "vue";
 import http from "@/api";
 import ListingFilter from "@/admin/common/ListingFilter.vue";
+import PageLayout from "@/admin/common/PageLayout.vue";
 import StyleConfig from "./styleConfig.vue";
 import { v4 as uuid } from "uuid";
 import { mergeDefaults } from "@/admin/utils.js";
-import Select from "@/admin/common/components/singleSelect.vue";
 import Loading from "@/admin/ui/loading.vue";
 import { showToast } from "@/admin/ui/constant.js";
+import MetaTags from "@/admin/common/MetaTags.vue";
+import PageUrl from '@/admin/common/PageUrl.vue'
 
-const allConditions = ref([]); // [{gp-1-conds}, {gp-2-conds}]
+const allConditions = ref([]);
 provide("allConditions", allConditions);
 
 const pageInfo = ref({});
 const pageConfig = ref({});
 
-const domain = computed(() => {
-  if (pageConfig.value.domain?.startsWith("http"))
-    return pageConfig.value.domain;
-  return "https://" + (pageConfig.value.domain || "");
-});
-const metaTagPlaceholder = computed(
-  () => '<meta name="description" content="" />'
-);
+const initialUrl=ref('')
+const pageUrlRef=useTemplateRef('page-url')
 
 async function getInitialPageInfo() {
   const url = `/wp-plugin/admin/featured-listing/init-info`;
@@ -128,19 +82,19 @@ async function getInitialPageInfo() {
       pageName: "Featured Listings Page",
       uri: "feature-listing", // fixed value
       layout: "map-grid", // map, map-grid
-      metaTag: "",
+      metaTagHtml: "",
     };
-    const config = mergeDefaults(
-      {
-        ...pluginPage,
-        id: featureListingId,
-        name: featureListingName,
-        styleConfig: pageConfigMap,
-      },
-      defaultConfig,
-      { overrideEmpty: true }
+    pageConfig.value = mergeDefaults(
+        {
+          ...pluginPage,
+          id: featureListingId,
+          name: featureListingName,
+          styleConfig: pageConfigMap,
+        },
+        defaultConfig,
+        { overrideEmpty: true }
     );
-    pageConfig.value = config;
+    initialUrl.value = pageConfig.value.uri
 
     // initial listing values
     allConditions.value = featuredListingValue;
@@ -163,33 +117,33 @@ onBeforeMount(async () => {
   }
 });
 
-const saving = ref(false);
-const disableSave = computed(() => {
-  return !pageConfig.value?.id || !pageConfig.value?.pageName || saving.value;
-});
-const readonlyMode = computed(() => {
-  return fetching.value || saving.value;
-});
-
+const saving=ref(false)
+const disableSave=computed(()=> {
+  return !pageConfig.value?.id || !pageConfig.value?.pageName || saving.value || !pageConfig.value?.uri
+})
+const readonlyMode=computed(()=>fetching.value || saving.value)
+const metaTagsRef = useTemplateRef('metaTags')
 async function savePageConfig() {
-  const { pageName, metaTag, layout } = pageConfig.value;
+  const { pageName, metaTagHtml, layout, uri } = pageConfig.value;
   const response = await http.post(
     `/wp-plugin/admin/common/page/setting/update`,
     {
       data: {
         type: "featured_listing",
         pageName,
-        metaTag,
+        metaTag: metaTagsRef.value.getValueString(),
+        metaTagHtml,
         layout,
+        uri
       },
     }
   );
   if (response?.status?.code !== 0) {
     throw new Error(response?.status?.msg);
   }
-  // response.data is bool
   if (response.data) {
-    pageConfig.value = { ...pageConfig.value, pageName, metaTag, layout };
+    pageConfig.value = { ...pageConfig.value, pageName, metaTagHtml, layout,uri };
+    initialUrl.value = uri
   }
 }
 async function saveListingFilters() {
@@ -242,9 +196,12 @@ async function saveStyleConfig() {
     pageConfig.value.styleConfig = response.data?.pageConfigMap || {};
   }
 }
-
+async function flushUrlRewrite(){
+  await http.get('/update-routes')
+}
 async function onSave() {
   if (disableSave.value) return;
+  pageUrlRef.value.confirm()
   try {
     saving.value = true;
     let ps = [savePageConfig(), saveListingFilters()];
@@ -252,6 +209,7 @@ async function onSave() {
       ps.push(saveStyleConfig());
     }
     await Promise.all(ps);
+    await flushUrlRewrite()
     showToast("Saved Successfully");
   } catch (err) {
     console.error("Error save page:", err);
@@ -263,63 +221,8 @@ async function onSave() {
 </script>
 
 <style lang="scss" scoped>
-@use "@/styles/common/variables" as *;
-@use "@/styles/common/mixins" as *;
-.lofty-featuredListings-container {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  header {
-    margin-bottom: 14px;
-    > h1 {
-      @include heading-xl;
-      color: $gray-900;
-      margin-top: 0;
-    }
-    > p {
-      @include body-md;
-      color: $gray-700;
-    }
-  }
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 50px;
-    box-sizing: border-box;
-    padding: 13px 20px;
-    border-bottom: 1px solid $gray-300;
-    background: white;
-    h2 {
-      font-size: 16px;
-      color: $gray-900;
-    }
-    > button.btn-save {
-      padding: 7px 25px;
-      background-color: $color-theme;
-      color: $white;
-      border-radius: $radius-small;
-      outline: none;
-      border: none;
-      cursor: pointer;
-      &:hover {
-        background-color: $color-theme-darker-10;
-      }
-      &.disable {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-    }
-  }
-  .configuration {
-    background: white;
-    flex: 1;
-    overflow: auto;
-  }
-}
-
 .form-groups {
-  padding: 22px 20px 10px;
+  padding: 22px 20px 20px;
 }
 .form-group {
   display: flex;
@@ -338,8 +241,7 @@ async function onSave() {
   }
 }
 
-input[type="text"],
-select {
+input[type="text"] {
   width: 100%;
   height: 40px;
   padding: 5px 12px;
@@ -351,42 +253,5 @@ select {
   &:focus {
     border-color: $color-theme;
   }
-}
-
-.url-input {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.domain {
-  color: $gray-700;
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.separator {
-  color: #666;
-}
-
-.page-url-suffix {
-  cursor: not-allowed;
-  background-color: white;
-}
-
-textarea[name="meta-tags"] {
-  background-color: $gray-100;
-  color: $black;
-  border: 1px solid $gray-100;
-  padding: 12px;
-  &:hover {
-    border-color: $color-theme;
-  }
-}
-
-.layout-group {
-  width: 100%;
-  max-width: 100% !important;
-  padding: 5px 12px !important;
 }
 </style>

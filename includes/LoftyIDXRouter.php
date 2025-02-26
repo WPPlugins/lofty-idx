@@ -32,12 +32,6 @@ class LoftyIDXRouter
             'template' => 'listing-detail.php',
             'pageKey' => 'listing_detail'
         ],
-        'market-report' => [
-            'url' => '/market-report',
-            'pattern' => '^market-report$',
-            'match' => 'index.php?lofty_page=market-report',
-            'template' => 'market-report.php'
-        ],
         'sold-listing' => [
             'url' => '/sold-listing',
             'pattern' => '^sold-listing$',

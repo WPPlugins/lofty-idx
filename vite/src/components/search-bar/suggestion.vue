@@ -1,13 +1,13 @@
 <template>
   <div class="lofty-search-suggestion"  v-out-click="outClick">
-    <i class="lofty_iconfont icon-search"></i>
+    <i class="lofty_iconfont lofty-icon-search"></i>
     <div class="lofty-input-tags" ref="tagsDom" @click="clickInput">
       <label v-show="hideCount" class="lofty-suggestion-tag">
         <span class="lofty-tag-text">{{ hideCount }} More</span>
       </label>
       <label v-for="(tag, index) in tags" v-show="(index+1) > hideCount" class="lofty-suggestion-tag">
         <span class="lofty-tag-text">{{ tag.value}}</span>
-        <i class="lofty_iconfont icon-close" @click.stop="removeTag(tag)"></i>
+        <i class="lofty_iconfont lofty-icon-close" @click.stop="removeTag(tag)"></i>
       </label>
       <input v-show="showInput" v-model="searchWord" type="text" class="lofty-search-input" @input="getSuggestion"
              ref="inputDom" :placeholder="placeholder">
@@ -188,7 +188,7 @@ function closeSuggestion() {
   @include media-600 {
     min-height: 40px;
   }
-  .icon-search {
+  .lofty-icon-search {
     margin-left: 10px;
     color: #A8A8A8;
   }
@@ -281,7 +281,7 @@ function closeSuggestion() {
       max-width: 105px;
     }
   }
-  .icon-close {
+  .lofty-icon-close {
     width: 26px;
     height: 26px;
     color: #fff;

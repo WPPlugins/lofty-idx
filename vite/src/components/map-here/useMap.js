@@ -29,6 +29,7 @@ export function useMap(mapObj, Maps, mapbox) {
     }
 
     function drawPolygon(geometry) {
+        console.log('geometry', geometry)
         clearPolygon()
         const color = {
             strokeColor: 'rgb(25, 25, 25)',

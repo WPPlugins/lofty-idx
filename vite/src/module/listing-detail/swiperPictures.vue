@@ -12,10 +12,10 @@
   </swiper-container>
   <template v-if="hasCarouse">
       <div v-show="showPrevNext" class="listingDetail-prev-button">
-        <i class="lofty_iconfont icon-arrow_08_left"></i>
+        <i class="lofty_iconfont lofty-icon-arrow_08_left"></i>
       </div>
       <div v-show="showPrevNext" class="listingDetail-next-button">
-        <i class="lofty_iconfont icon-arrow_08_right"></i>
+        <i class="lofty_iconfont lofty-icon-arrow_08_right"></i>
       </div>
   </template>
   
@@ -26,7 +26,7 @@ import store from "./store.js";
 import { isMobile } from "@/util";
 import { register } from "swiper/element/bundle";
 import { onMounted, createApp } from "vue";
-import PreviewImgPop from "./previewImgPop.vue";
+import PreviewImgPop from "./components/previewImgPop.vue";
 
 register();
 

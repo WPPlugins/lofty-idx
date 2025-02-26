@@ -1,14 +1,14 @@
 <template>
     <div class="school">
         <div
-            class="btn"
+            class="school-btn"
             @click="handleClick"
             @mouseenter="handleMouseenter"
             @mouseleave="handleMouseleave"
             :class="{ unfold: isPop }"
         >
             <span class="btn-txt">School</span>
-            <span class="lofty_iconfont icon-arrow-down"></span>
+            <span class="lofty_iconfont lofty-icon-arrow-down"></span>
         </div>
 
         <div
@@ -20,7 +20,7 @@
             <div class="switch">
                 <label>
                     <input type="checkbox" name="switch" v-model="schoolChecked" @input="toggleSchool"/>
-                    <span class="lofty_iconfont icon-checked" :class="{mobile: isMobile}"></span>
+                    <span class="lofty_iconfont lofty-icon-checked" :class="{mobile: isMobile}"></span>
                     <span>Show Schools On Map</span>
                 </label>
             </div>
@@ -33,7 +33,7 @@
                         v-model="level[key].value"
                         :value="key"
                     />
-                    <span class="lofty_iconfont icon-checked" :class="{mobile: isMobile}"></span>
+                    <span class="lofty_iconfont lofty-icon-checked" :class="{mobile: isMobile}"></span>
                     {{ key }}
                 </label>
             </div>
@@ -161,7 +161,7 @@ export default {
     &:hover {
       border: solid 1px #111;
     }
-    .btn {
+    .school-btn {
         padding: 11px 12px;
         text-align: center;
         display: block;
@@ -206,7 +206,7 @@ export default {
         box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.2);
         input[type='checkbox'] {
             display: none;
-            + .icon-checked {
+            + .lofty-icon-checked {
                 position: relative;
                 width: 16px;
                 height: 16px;
@@ -227,7 +227,7 @@ export default {
                     transform: translate(-50%, -50%);
                 }
             }
-            &:checked + .icon-checked {
+            &:checked + .lofty-icon-checked {
                 color: #111;
             }
         }

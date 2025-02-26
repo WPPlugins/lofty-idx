@@ -27,7 +27,7 @@ function createStore(module) {
         },
         moreClick() {
             const a = document.createElement('a')
-            a.href = `/listing/?featureListingName=${data.featureListingName}`
+            a.href = `/listing/?featureListingName=${data.featureListingName}&pageKey=search`
             document.body.appendChild(a)
             a.click()
             document.body.removeChild(a)

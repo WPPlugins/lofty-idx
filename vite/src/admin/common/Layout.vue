@@ -10,7 +10,7 @@
       <img :src="item.img" alt="" />
       <span class="name">{{ item.label }}</span>
       <div class="selected-mark" v-if="model === item.value">
-        <i class="lofty_iconfont icon-checked_bold"></i>
+        <i class="lofty_iconfont lofty-icon-checked_bold"></i>
       </div>
     </div>
   </div>
@@ -64,6 +64,7 @@ function changeLayout(value) {
       right: 0;
       top: 0;
       text-align: center;
+      border-radius: 2px;
       background-image: linear-gradient(
         to right top,
         transparent 50%,
@@ -81,7 +82,7 @@ function changeLayout(value) {
     &.active,
     &:hover {
       img {
-        border-width: 2px;
+        border-width: 1px;
         border-color: $color-theme;
       }
     }

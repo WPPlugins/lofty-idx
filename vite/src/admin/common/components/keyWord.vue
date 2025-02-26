@@ -3,7 +3,7 @@
     <div class="lofty-keyWord-tags">
       <label class="lofty-keyWord-tag" v-for="(tag, index) in condition" :key="index">
         <span class="lofty-tag-text">{{ tag}}</span>
-        <i class="lofty_iconfont icon-close" @click.stop="removeTag(index)"></i>
+        <i class="lofty_iconfont lofty-icon-close" @click.stop="removeTag(index)"></i>
       </label>
       <input v-model="keyword" type="text" class="lofty-keyword-input" @blur="addTag" @keyup.enter.native="addTag">
     </div>
@@ -77,7 +77,7 @@ function removeTag(index) {
       .lofty-tag-text {
         line-height: 20px;
       }
-      .icon-close {
+      .lofty-icon-close {
         font-size: 10px;
         cursor: pointer;
       }

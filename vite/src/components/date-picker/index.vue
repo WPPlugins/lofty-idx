@@ -15,8 +15,8 @@
                         :placeholder="placeholder"
                         @keydown="onKeydown"
                     />
-                    <i class="lofty_iconfont icon-data" />
-                    <i v-show="showDate" class="lofty_iconfont icon-cancel_bold" @click.stop="clearDate"/>
+                    <i class="lofty_iconfont lofty-icon-data" />
+                    <i v-show="showDate" class="lofty_iconfont lofty-icon-cancel_bold" @click.stop="clearDate"/>
                 </div>
             </template>
             <template v-slot:default>
@@ -156,7 +156,7 @@ export default {
     min-width: 140px;
     .date-picker-input-wrapper {
         position: relative;
-        i.icon-data {
+        i.lofty-icon-data {
             position: absolute;
             height: 40px;
             line-height: 40px;
@@ -164,7 +164,7 @@ export default {
             top: 0;
             color: #c0c4cc;
         }
-        i.icon-cancel_bold {
+        i.lofty-icon-cancel_bold {
           position: absolute;
           line-height: 40px;
           right: 8px;

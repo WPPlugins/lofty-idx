@@ -7,7 +7,7 @@
       <div class="lofty-more-panel">
         <div class="lofty-more-filter-title">
           <div class="lofty-more-filter-count">{{ filterCount}} Filters Applied</div>
-          <div class="lofty-clear-filter" @click="clearParams"><i class="lofty_iconfont icon-reset"></i> Clear</div>
+          <div class="lofty-clear-filter" @click="clearParams"><i class="lofty_iconfont lofty-icon-reset"></i> Clear</div>
         </div>
         <div class="lofty-condition-group" v-for="group in moreConfigs" :key="group.name">
           <p class="lofty-group-name">{{group.nameText}}</p>

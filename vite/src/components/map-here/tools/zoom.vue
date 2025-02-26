@@ -14,7 +14,7 @@ export default {
       map: Object,
       mapConfig: Object
     },
-    inject: ['store', 'isMobile'],
+    inject: ['isMobile'],
     data() {
         return {
             inDisabled: false,

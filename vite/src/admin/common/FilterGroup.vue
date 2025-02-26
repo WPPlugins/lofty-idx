@@ -199,7 +199,6 @@ const filteredCriterias = computed(() =>
 
 // when props change, update refs
 watch(()=> props, val=> {
-  console.log('filter group props: ', val)
   conditions.value = val.criterias;
   countListing.value = val.count;
   orderKeys.value = val.orderKeys

@@ -18,6 +18,14 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+.lofty-icon-Shape:before {
+  content: "\e7b8";
+}
+
+.lofty-icon-plus_01:before {
+  content: "\e9bb";
+}
+
 .lofty-icon-blog_01:before {
   content: "\ea78";
 }

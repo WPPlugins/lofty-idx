@@ -2,10 +2,10 @@
   <div class="lofty-input-number">
     <input type="text" :value="model" @input="onInput" @blur="onBlur" />
     <span class="number-up" @click="onIncrease" :disabled="disabledIncrease"
-      ><i class="lofty_iconfont icon-arrow_01_up"></i
+      ><i class="lofty_iconfont lofty-icon-arrow_01_up"></i
     ></span>
     <span class="number-down" @click="onDecrease" :disabled="disabledDecrease"
-      ><i class="lofty_iconfont icon-arrow_01_down"></i
+      ><i class="lofty_iconfont lofty-icon-arrow_01_down"></i
     ></span>
   </div>
 </template>

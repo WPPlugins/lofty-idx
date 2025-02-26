@@ -12,7 +12,7 @@
                 /><span class="select-tag">near</span>
             </div>
             <div class="key-search">
-                <i class="lofty_iconfont icon-search"></i>
+                <i class="lofty_iconfont lofty-icon-search"></i>
                 <input
                     type="text"
                     v-model="location"
@@ -25,17 +25,17 @@
                     ref="input"
                     :class="{'show-clear-content':location}"
                 />
-                <i class="lofty_iconfont icon-close" v-if="location" @click="clearLocation"></i>
+                <i class="lofty_iconfont lofty-icon-close" v-if="location" @click="clearLocation"></i>
             </div>
             <div class="arrow-style"></div>
             <ul v-show="suggestList.length>0 && showSuggest" class="autocomplete">
               <li v-for="address in suggestList" :key="address" class="item" @click="changeLocation(address)">
-                <i class="lofty_iconfont icon-location_02"></i>
+                <i class="lofty_iconfont lofty-icon-location_02"></i>
                 <span v-html="address"></span>
               </li>
             </ul>
             <span
-                class="lofty_iconfont icon-close"
+                class="lofty_iconfont lofty-icon-close"
                 id="close_radius_search_form"
                 @click.stop="$emit('onClose')"
             ></span>
@@ -55,38 +55,20 @@ export default {
         return {
             location: BACKUP_ADDRESS,
             suggestList: [],
-            radius: null,
             latlng: null,
             mileList: [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 10, 15, 20, 25, 30, 50].map(value => ({value, label: value + (value > 1 ? ' miles':' mile')})),
             showSuggest: false
         };
     },
     computed: {
-        radiusValue: {
-            get({ radius }) {
-                if (radius) {
-                    if (typeof radius === 'object') {
-                        return radius;
-                    } else {
-                        return {
-                            value: radius,
-                            label: `${radius} ${ radius>1 ? 'miles': 'mile'}`
-                        };
-                    }
-                } else {
-                    return { value: 1, label: '1 mile' };
-                }
-            },
-            set(val) {
-                this.radius = val;
-            }
+        radiusValue() {
+          return {
+            value: this.radius,
+            label: `${this.radius} ${ this.radius > 1 ? 'miles': 'mile'}`
+          }
         },
     },
     props: {
-        compCountry: {
-            type: String,
-            default: 'usa'
-        },
         map: {
           type: Object
         },
@@ -94,6 +76,10 @@ export default {
             type: Boolean,
         },
         clearKey: {
+          type: Number,
+          default: 1
+        },
+        radius: {
           type: Number,
           default: 1
         }
@@ -143,13 +129,10 @@ export default {
           this.showSuggest = false;
         },
         changeRadius(item) {
-            this.radius = item;
-            if (this.latlng) {
-                this.$emit('submit', {
-                    location: this.latlng,
-                    radius: item.value
-                });
-            }
+            this.$emit('submit', {
+                location: this.latlng,
+                radius: item.value
+            });
         },
         clearLocation() {
            BACKUP_ADDRESS = ''
@@ -247,11 +230,11 @@ export default {
                 color: #c6c8d1;
                 display: block;
                 position: absolute;
-                &.icon-search{
+                &.lofty-icon-search{
                     padding-left: 10px;
                     font-size: 14px;
                 }
-                &.icon-close{
+                &.lofty-icon-close{
                     font-size: 12px;
                     right: 11px;
                     top: 7px;
@@ -283,7 +266,7 @@ export default {
             left: 50%;
             top: calc(100% - 8px);
         }
-        .lofty_iconfont.icon-close {
+        .lofty_iconfont.lofty-icon-close {
             position: absolute;
             font-size: 14px;
             color: #a0a3af;
@@ -309,7 +292,7 @@ export default {
             border-top: 1px solid #e6e6e6;
             font-size: 11px;
             color: #999;
-            .icon-location_02 {
+            .lofty-icon-location_02 {
               font-size: 12px;
               margin-right: 4px;
             }

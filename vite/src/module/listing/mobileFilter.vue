@@ -11,7 +11,7 @@
       <p class="lofty-mobile-filter-reset">
         <span class="lofty-more-filter-count">{{ mobileFilterCount }} Filters Applied</span>
         <span @click="clearMobileFilters">
-             <i class="lofty_iconfont icon-reset"></i><span> Clear</span>
+             <i class="lofty_iconfont lofty-icon-reset"></i><span> Clear</span>
           </span>
       </p>
       <div class="lofty-mobile-filter-content">
@@ -29,12 +29,12 @@
         </div>
       </div>
       <div class="lofty-mobile-search-wrapper">
-<!--        <div class="lofty-mobile-search-btn lofty-btn" @click="saveSearch">-->
-<!--          <i class="lofty_iconfont icon-heart"></i>-->
-<!--          Save Search-->
-<!--        </div>-->
+        <div class="lofty-mobile-search-btn lofty-btn" @click="saveSearch">
+          <i class="lofty_iconfont lofty-icon-heart"></i>
+          Save Search
+        </div>
         <div class="lofty-mobile-search-btn more-search lofty-btn" @click="showDrawer = false">
-          <i class="lofty_iconfont icon-house_02"></i>
+          <i class="lofty_iconfont lofty-icon-house_02"></i>
           {{countFormat || 0}} Properties
         </div>
       </div>

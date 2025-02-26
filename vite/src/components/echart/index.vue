@@ -4,7 +4,7 @@
 
     <div class="lofty-chart-no-data" v-if="noData">
       <div class="lofty-no-listing">
-        <i class="lofty_iconfont icon-activities_04"></i>
+        <i class="lofty_iconfont lofty-icon-activities_04"></i>
         <div class="no-listing-text">No Data</div>
       </div>
     </div>

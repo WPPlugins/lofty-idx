@@ -35,4 +35,16 @@ export const Menus = [
       },
     ],
   },
+  {
+    title: "Lead Capture",
+    visible: true,
+    items: [
+      {
+        title: "Home Valuation",
+        path: "home-valuation",
+        component: "HomeValuation",
+        visible: true,
+      },
+    ],
+  }
 ];

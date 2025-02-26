@@ -6,7 +6,8 @@ import { showLoading } from "@/common/constant.js";
 import mapUtil from "@/components/map-here/js/mapUtil.js";
 import Latlng from "@/components/map-here/js/latlng.js";
 import formatHouse from "@/common/format/house-format.js";
-import Loading from '@/components/loading/index.vue';
+import collectHouse from "@/common/collect-house.js";
+
 
 const timezone = util.getTimeZone()
 let [cancelList, cancelMap] = [null, null]
@@ -81,7 +82,8 @@ function createStore(module) {
                     featureListingName: state.featureListingName.value,
                     timeline: true,
                     mls_list_id: JSON.stringify(state.mlsList),
-                    uiConfig: JSON.stringify(state.uiConfig)
+                    uiConfig: JSON.stringify(state.uiConfig),
+                    timezone
                 }
                 if(state.mapSyncList.value) {
                     let newCondition = helper.formatCondition()
@@ -101,7 +103,7 @@ function createStore(module) {
                     cancelToken: cancelList.token
                 }
                 const list = state.module.$(".lofty-listing")
-                const hideLoading = showLoading(list, {loading: true}, Loading);
+                const hideLoading = showLoading(list);
                 list.classList.add("lofty-empty-listing");
                 helper.asyncListConditionToUrl(data);
                 console.log('searchList')
@@ -113,6 +115,7 @@ function createStore(module) {
                 state.listings.value = res.data.listings
                 state.searchType.value = res.data.searchType
                 list.classList.remove("lofty-empty-listing");
+                methods.addCollectEvents()
             } catch (e) {}
         }, 300),
         searchMap: debounce(async function () {
@@ -206,6 +209,25 @@ function createStore(module) {
             state.mapPath.value = null
             state.polygonPath.value = []
             state.mapRadius.value = []
+        },
+        addCollectEvents() {
+            const houseList = module.$all('.lofty-listing .lofty-house-item')
+            Array.from(houseList).forEach(item => {
+                const heartIcon = item.querySelector('.collect-heart')
+                heartIcon.onclick = () => {
+                    const houseId = item.getAttribute('house-id')
+                    const isCollected = heartIcon.classList.contains('lofty-icon-heart-fill')
+                    collectHouse(houseId, isCollected, ()=>{
+                        if(isCollected) {
+                            heartIcon.classList.remove('lofty-icon-heart-fill')
+                            heartIcon.classList.add('lofty-icon-heart')
+                        } else {
+                            heartIcon.classList.remove('lofty-icon-heart')
+                            heartIcon.classList.add('lofty-icon-heart-fill')
+                        }
+                    })
+                }
+            })
         }
     }
     const helper = {
@@ -255,6 +277,7 @@ function createStore(module) {
                     obj[key] = val;
                 }
                 obj.address = encodeURIComponent(state.address.value);
+                obj.pageKey = state.sold.value ? 'sold_listing': 'search'
             });
             pathname = pathname + "?" + objectToQuery(obj);
             window.history.pushState(null, "", pathname);
@@ -397,6 +420,8 @@ function createStore(module) {
         ...state,
         ...methods,
         formatCondition: helper.formatCondition,
+        formatLocation: helper.formatLocation,
+        getRect: helper.getRect,
         toggleMap: helper.toggleMap,
         toggleClass: helper.toggleClass,
         dealHouseData: helper.dealHouseData

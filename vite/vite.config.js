@@ -42,8 +42,12 @@ export default defineConfig({
         'listing-detail': 'src/module/listing-detail/index.js',
         'feature-listing': 'src/module/feature-listing/index.js',
         'market-report': 'src/module/market-report/index.js',
+        'home-valuation': 'src/module/home-valuation/index.js',
+        'profile': 'src/module/profile/index.js',
         'admin-search': 'src/admin/idx-pages/index.js',
-        'admin-shortcodes': 'src/admin/shortcodes/index.js'
+        'admin-shortcodes': 'src/admin/shortcodes/index.js',
+        'admin-customization': 'src/admin/customization/index.js',
+        'admin-lead-setting': 'src/admin/leadCaptureSetting/index.js'
       },
       output: {
         entryFileNames: '[name].js',
@@ -54,7 +58,7 @@ export default defineConfig({
           }
           return '[name].[hash][extname]';
         },
-        dir: '../assets'
+        dir: './assets'
       }
     }
   }

@@ -14,11 +14,11 @@
         <template v-else>
           <li v-if="rest.options === null" class="lofty-result-item" @click="changeAll">
             <span>Any</span>
-            <i v-show="condition.length===0" class="lofty_iconfont icon-checked"></i>
+            <i v-show="condition.length===0" class="lofty_iconfont lofty-icon-checked"></i>
           </li>
           <li v-for="item in showOptions" class="lofty-result-item" @click="change(item)">
             <span>{{item.label}}</span>
-            <i v-show="condition.includes(item.value)" class="lofty_iconfont icon-checked"></i>
+            <i v-show="condition.includes(item.value)" class="lofty_iconfont lofty-icon-checked"></i>
           </li>
         </template>
       </ul>
@@ -32,7 +32,7 @@ import Dropdown from "@/components/dropdown/index.vue";
 import ImInput from "@/components/input/index.vue";
 import {ref, watch} from "vue";
 
-const { config, initialCondition, showDefaultLabel, ...rest } = defineProps({
+const { config, initialCondition, ...rest } = defineProps({
   config: {
     type: Object,
     default: ()=> ({})
@@ -44,8 +44,7 @@ const { config, initialCondition, showDefaultLabel, ...rest } = defineProps({
   options: {
     type: [Array, null],
     default: null
-  },
-  showDefaultLabel: Boolean,
+  }
 })
 const emit=defineEmits(['update:condition']);
 const condition=ref(initialCondition || [])
@@ -75,7 +74,6 @@ const showName = computed(()=>{
     return find?.label || firstCond || config.label
   }
   return 'Any'
-  // return showDefaultLabel ? config.label: 'Any'
 })
 
 function change(item) {

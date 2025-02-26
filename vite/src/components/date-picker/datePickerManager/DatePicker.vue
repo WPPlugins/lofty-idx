@@ -2,11 +2,11 @@
     <div class="chime-datepicker-wrapper">
         <div class="chime-datepicker-header">
             <i
-                class="datepicker-btn prev-prev-btn lofty_iconfont icon-more_arrow"
+                class="datepicker-btn prev-prev-btn lofty_iconfont lofty-icon-more_arrow"
                 @click="chooseYearMonth(year - 1, month)"
             ></i>
             <i
-                class="datepicker-btn lofty_iconfont icon-v3"
+                class="datepicker-btn lofty_iconfont lofty-icon-v3"
                 @click="chooseYearMonth(year, month - 1)"
             ></i>
             <p class="title">
@@ -16,12 +16,12 @@
                 }}</span>
             </p>
             <a
-                class="datepicker-btn lofty_iconfont icon-v3-copy"
+                class="datepicker-btn lofty_iconfont lofty-icon-v3-copy"
                 @click="chooseYearMonth(year, month + 1)"
                 rel="noopener noreferrer"
             ></a>
             <i
-                class="datepicker-btn next-next-btn lofty_iconfont icon-more_arrow"
+                class="datepicker-btn next-next-btn lofty_iconfont lofty-icon-more_arrow"
                 @click="chooseYearMonth(year + 1, month)"
             ></i>
         </div>

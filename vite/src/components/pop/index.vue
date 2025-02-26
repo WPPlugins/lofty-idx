@@ -9,7 +9,7 @@
     <span
         v-if="allowClose && outClose && show"
         class="pop-out-close lofty_iconfont"
-        :class="[closeIcon]"
+        :class="[closeIcon.startsWith('lofty-') ? closeIcon : 'lofty-' + closeIcon]"
         @click="close"
     ></span>
     <transition
@@ -28,7 +28,7 @@
         <span
             v-show="allowClose && !outClose"
             class="lofty_iconfont"
-            :class="[closeIcon]"
+            :class="[closeIcon.startsWith('lofty-') ? closeIcon : 'lofty-' + closeIcon]"
             @click="close"
         ></span>
       </div>

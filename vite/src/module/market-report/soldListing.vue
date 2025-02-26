@@ -8,7 +8,7 @@
   </div>
   <div v-if="list.length>0&&!loading" @click="moreClick" class="lofty-more">More</div>
   <div v-if="list.length===0&&!loading" class="lofty-no-listing">
-    <i class="lofty_iconfont icon-house_02"></i>
+    <i class="lofty_iconfont lofty-icon-house_02"></i>
     <div class="no-listing-text">No Listing Found</div>
   </div>
 </template>
@@ -48,7 +48,7 @@ async function getList() {
 
 function moreClick() {
   const a = document.createElement('a')
-  a.href = `/sold-listing/?featureListingName=${featureListingName}&condition=${encodeURIComponent(condition)}`
+  a.href = `/sold-listing/?pageKey=sold_listing&featureListingName=${featureListingName}&condition=${encodeURIComponent(condition)}`
   a.target = isMobile ? '_self' : '_blank';
   document.body.appendChild(a)
   a.click()

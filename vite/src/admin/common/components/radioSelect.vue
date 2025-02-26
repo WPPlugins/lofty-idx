@@ -12,15 +12,15 @@
       <ul class="lofty-result-list">
           <li class="lofty-result-item" @click="changeAll">
             <span>Any</span>
-            <i v-show="condition === ''" class="lofty_iconfont icon-checked"></i>
+            <i v-show="condition === ''" class="lofty_iconfont lofty-icon-checked"></i>
           </li>
           <li class="lofty-result-item" @click="change(true)">
             <span>Yes</span>
-            <i v-show="condition" class="lofty_iconfont icon-checked"></i>
+            <i v-show="condition" class="lofty_iconfont lofty-icon-checked"></i>
           </li>
           <li class="lofty-result-item" @click="change(false)">
             <span>No</span>
-            <i v-show="condition===false" class="lofty_iconfont icon-checked"></i>
+            <i v-show="condition===false" class="lofty_iconfont lofty-icon-checked"></i>
           </li>
       </ul>
     </template>

@@ -1,16 +1,9 @@
 <template>
-  <header>
-    <h1>Shortcodes</h1>
-    <p class="description">Generate and configure a set of real estate professional listing, lead, search shortcodes.</p>
-  </header>
-
-  <div class="header">
-    <h2>Configuration</h2>
-    <span v-if="copied">Copied!</span>
-    <button v-else :class="['btn-copy', {'disable': saving}]" @click.prevent="onCopy">Copy to clipboard</button>
-  </div>
-
-  <section class="configuration">
+  <PageLayout title="Search" description="Generate and configure the shortcode of search page, then create a new WordPress page and insert the shortcode into it.">
+    <template #button>
+      <span v-if="copied">Copied!</span>
+      <button v-else :class="['btn-save', {'disable': saving}]" @click.prevent="onCopy">Copy to clipboard</button>
+    </template>
     <div class="form-groups">
       <div class="form-group">
         <label>SEARCH TYPE</label>
@@ -54,20 +47,23 @@
         </div>
       </template>
     </div>
-  </section>
+  </PageLayout>
 </template>
 
 <script setup>
-import {onMounted, onBeforeMount, ref, watch, watchEffect, provide, toRaw, useTemplateRef} from 'vue'
+import {ref,provide, toRaw} from 'vue'
 import http from '@/api';
 import ListingFilter from '@/admin/common/ListingFilter.vue';
 import Select from '@/admin/common/components/singleSelect.vue'
 import MultiSelect from '@/admin/common/components/multiSelect.vue'
 import {base64Encode} from '@/admin/utils.js'
 import {showToast} from '@/admin/ui/constant.js'
+import PageLayout from "@/admin/common/PageLayout.vue";
 import LayoutConfig from "@/admin/common/Layout.vue"
 
 const searchType=ref('search')
+const copied=ref(false)
+const saving=ref(false)
 
 // search config
 const layout=ref('map-grid')
@@ -113,10 +109,6 @@ async function saveShortcodeSearchConditions(values=[]) {
     saving.value=false
   }
 }
-
-const copied=ref(false)
-const saving=ref(false)
-
 async function onCopy(){
   let config={};
   let shortcode='';
@@ -127,7 +119,6 @@ async function onCopy(){
     const values=allConditions.value.map((group)=> {
       return {data: toRaw(group.data || {})}
     }).filter(Boolean);
-
     // when copy search config, first save to db, return filter_name
     // const encodeFilters=base64Encode(JSON.stringify(values))
     try{
@@ -138,8 +129,6 @@ async function onCopy(){
         listing_filters: values,
         listing_filters_name: res,
       }
-
-      console.log('shortcode config: ', config)
       shortcode=`[lofty_idx_listing_page search_type=${config.search_type} layout=${config.layout} listing_filters_name=${res}]`
       await copyShortcode(shortcode);
     } catch (err){
@@ -153,7 +142,6 @@ async function onCopy(){
       layout: quick_layout.value,
       quick_listing_filters: values,
     }
-    console.log('shortcode config: ', config)
     const encodeFilters=base64Encode(JSON.stringify(values))
     shortcode=`[lofty_idx_listing_page search_type=${config.search_type} layout=${config.layout} quick_listing_filters=${encodeFilters}]`
     await copyShortcode(shortcode);
@@ -202,65 +190,13 @@ function fallbackCopyTextToClipboard(text) {
   } catch (err) {
     console.error('Unable to copy', err);
   }
-
   document.body.removeChild(textArea);
 }
 </script>
 
 <style lang="scss" scoped>
-@use '@/styles/common/variables' as *;
-@use '@/styles/common/mixins' as *;
-
-header {
-  margin-bottom: 14px;
-  > h1 {
-    @include heading-xl;
-    color: $gray-900;
-    margin-top: 0;
-  }
-  > p {
-    @include body-md;
-    color: $gray-700;
-  }
-}
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 50px;
-  box-sizing: border-box;
-  padding: 13px 20px;
-  border-bottom: 1px solid $gray-300;
-  background: white;
-  h2 {
-    font-size: 16px;
-    color: $gray-900;
-  }
-  > button.btn-copy {
-    padding: 7px 25px;
-    background-color: $color-theme;
-    color: $white;
-    border-radius: $radius-small;
-    outline: none;
-    border: none;
-    cursor: pointer;
-    &:hover {
-      background-color: $color-theme-darker-10;
-    }
-    &.disable {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-  }
-}
-.configuration {
-    background: white;
-    flex: 1;
-    overflow: auto;
-}
-
 .form-groups {
-  padding: 22px 20px 10px;
+  padding: 22px 20px 20px;
 }
 .form-group {
   display: flex;
@@ -283,19 +219,5 @@ header {
   padding: 0;
   border-top: none;
   padding-bottom: 30px;
-}
-
-.url-input {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.separator {
-  color: #666;
-}
-.layout-group {
-  width: 100%;
-  max-width: 100% !important;
-  padding: 5px 12px !important;
 }
 </style>

@@ -23,7 +23,7 @@
                 :style="popStyle"
             >
                 <div class="house-header" v-if="houses.length > 1">
-                    <span class="lofty_iconfont icon-pinterest"></span>
+                    <span class="lofty_iconfont lofty-icon-pinterest"></span>
                     <span>{{houses.length}} units here </span>
                 </div>
                 <ul class="house-list">

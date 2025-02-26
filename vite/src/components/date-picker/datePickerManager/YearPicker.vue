@@ -2,12 +2,12 @@
     <div class="chime-datepicker-wrapper chime-year-picker">
         <div class="chime-datepicker-header line">
             <i
-                class="datepicker-btn prev-prev-btn lofty_iconfont icon-more_arrow"
+                class="datepicker-btn prev-prev-btn lofty_iconfont lofty-icon-more_arrow"
                 @click="last10Year"
             />
             <p class="title">{{ yearStart }} - {{ yearStart + 9 }}</p>
             <i
-                class="datepicker-btn next-next-btn lofty_iconfont icon-more_arrow"
+                class="datepicker-btn next-next-btn lofty_iconfont lofty-icon-more_arrow"
                 @click="next10Year"
             />
         </div>

@@ -6,8 +6,8 @@
         <div class="value">
           {{ card.value || '--'}}
           <span :class="['rate-number', card.trend]">
-            <i v-if="card.trend==='up'" class='lofty_iconfont icon-arrow_03_up'></i>
-            <i v-else-if="card.trend==='down'" class='lofty_iconfont icon-arrow_04_down'></i>
+            <i v-if="card.trend==='up'" class='lofty_iconfont lofty-icon-arrow_03_up'></i>
+            <i v-else-if="card.trend==='down'" class='lofty_iconfont lofty-icon-arrow_04_down'></i>
             {{ card.rate }}
           </span>
         </div>
@@ -77,7 +77,7 @@ async function getCardData() {
   data.day.value = numberFormat(last_30_days.median_days_on_market)
   data.day.rate = month_over_month.median_days_on_market
   data.day.trend = month_over_month.median_days_on_market_trend
-  data.inventory.value = numberFormat(last_30_days.list_inventory)
+  data.inventory.value = numberFormat(last_30_days.list_inventory + '')
   data.inventory.rate = month_over_month.list_inventory
   data.inventory.trend = month_over_month.list_inventory_trend
 }
@@ -189,7 +189,7 @@ async function getChartData() {
 }
 .chart-wrap-pc {
   width: 100%;
-  height: 500px;
+  height: calc(100vh - 300px);
   border: solid 1px #DADADA;
   border-radius: 0 0 5px 5px;
 }

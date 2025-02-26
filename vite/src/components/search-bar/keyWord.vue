@@ -8,7 +8,7 @@
     <div class="keywords-tag-list">
       <span v-for="(tag,index) in model" class="lofty-suggestion-tag">
         <span class="lofty-tag-text">{{ tag }}</span>
-        <i class="lofty_iconfont icon-close" @click.stop="removeTag(index)" ></i>
+        <i class="lofty_iconfont lofty-icon-close" @click.stop="removeTag(index)" ></i>
       </span>
     </div>
   </div>

@@ -7,7 +7,7 @@
         @mouseleave="onMouseLeave"
         @touchstart="touchstart"
     >
-        <i class="lofty_iconfont icon-school2"></i>
+        <i class="lofty_iconfont lofty-icon-school2"></i>
         <div
             ref="pop"
             class="marker-pop"
@@ -39,7 +39,7 @@
                         </div>
                     </div>
                     <div
-                        class="link lofty-link"
+                        class="link"
                         @click="pushLocation"
                         >View Homes in This School Area</div
                     >

@@ -9,6 +9,7 @@
     <div class="lofty-house-price">
       {{ house.price }}
     </div>
+    <i @click="toggleCollect" :class="['lofty_iconfont', 'collect', house.collectStatus ? 'lofty-icon-heart-fill' : 'lofty-icon-heart']"></i>
     <div class="lofty-house-info">
       <p class="lofty-feature-address">
         <a target="_blank" :href="house.detailUrl">{{house.address}}</a>
@@ -28,9 +29,17 @@
 </template>
 
 <script setup>
+import collectHouse from "@/common/collect-house.js";
 const { house } = defineProps({house: Object})
+
+function toggleCollect() {
+  collectHouse(house.id, house.collectStatus, ()=>{
+    house.collectStatus = !house.collectStatus
+  })
+}
 </script>
 <style scoped lang="scss">
+@use "./icon-heart" as *;
 .lofty-feature-listing-house {
   height: 100%;
   width: 100%;
@@ -76,6 +85,15 @@ const { house } = defineProps({house: Object})
     }
     &:hover {
       transform: scale(1.1);
+    }
+  }
+  .lofty-icon-heart-fill, .lofty-icon-heart{
+    right: 30px;
+    top: 110px;
+    @include media-600 {
+      right: 20px;
+      top: 180px;
+      display: block!important;
     }
   }
   .lofty-house-price {

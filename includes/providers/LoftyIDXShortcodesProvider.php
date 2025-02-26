@@ -5,6 +5,7 @@ namespace LoftyIDX\includes\providers;
 use LoftyIDX\includes\pages\LoftyIDXListingPage;
 use LoftyIDX\includes\pages\LoftyIDXFeatureListingPage;
 use LoftyIDX\includes\pages\LoftyIDXMarketReportPage;
+use LoftyIDX\includes\pages\LoftyIDXHomeValuationPage;
 
 defined('ABSPATH') || exit;
 
@@ -14,6 +15,7 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
     const SHORTCODE_FEATURED_LISTING = "lofty_idx_featured_listing";
     const SHORTCODE_SOLD_LISTING = "lofty_idx_sold_listing";
     const SHORTCODE_MARKET_REPORT = "lofty_idx_market_report";
+    const SHORTCODE_HOME_VALUATION = "lofty_idx_home_valuation";
 
     protected $container = null;
 
@@ -33,6 +35,7 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
       add_shortcode(self::SHORTCODE_FEATURED_LISTING, [$this, 'getFeaturedListingPage']);
       add_shortcode(self::SHORTCODE_SOLD_LISTING, [$this, 'getSoldListingPage']);
       add_shortcode(self::SHORTCODE_MARKET_REPORT, [$this, 'getMarketReportPage']);
+      add_shortcode(self::SHORTCODE_HOME_VALUATION, [$this, 'getHomeValuationPage']);
     }
 
     public function getListingPage($attrs=[])
@@ -125,10 +128,6 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
     public function getMarketReportPage($attrs=[])
     {
       $page_attrs = shortcode_atts([
-        // 'title'=> '',
-        // 'show_new'=> true,
-        // 'show_pending'=> true,
-        // 'show_sold'=> true,
         'layout_config'=> '',
         'feature_listing_name'=> ''
       ], $attrs);
@@ -151,5 +150,28 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
       ]);
       $output = $page->render(true, true);
       return $output;
+    }
+
+    public function getHomeValuationPage($attrs=[])
+    {
+        $page_attrs = shortcode_atts([
+            'layout_config'=> '',
+        ], $attrs);
+        $encoded_layout_config=base64_decode($page_attrs['layout_config']);
+        $layout_config = json_decode($encoded_layout_config, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            $layout_config=[];
+        }
+
+        $page=new LoftyIDXHomeValuationPage('module/md_home_valuation/index', [
+            'enable_header'=> false,
+            'enable_footer'=> false,
+            'shortcode_config' => array_merge(
+                $layout_config
+            ),
+        ]);
+        $output = $page->render(true, true);
+        return $output;
     }
 }

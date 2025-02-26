@@ -9,9 +9,8 @@
         >
             <radius-option
                 :showRadiusOption="showRadiusOption"
-                :ref="onRadiusOptionRef"
-                :compCountry="compCountry"
                 :map="map"
+                :radius="radius"
                 :clearKey="clearKey"
                 @submit="updateCircle"
                 @onClose="onClose"
@@ -27,10 +26,6 @@ export default {
     mixins: [marker],
     inject: ["isMobile"],
     props: {
-        compCountry: {
-            type: String,
-            default: 'usa'
-        },
         radius: {
             type: Number,
             default: 1
@@ -44,18 +39,10 @@ export default {
     data () {
         return {
             showRadiusOption: false,
-            radiusOptionRef: null,
             className: 'search-radius' // to parent dom Add to class class name
         };
     },
     methods: {
-        onRadiusOptionRef(e){
-            this.radiusOptionRef = e;
-            if (this.disableUpdate) {
-              return
-            }
-            this.updateRadiusOption();
-        },
         async initCircle() {
             if (this.circle) {
                 this.map.removeObject(this.circle);
@@ -89,16 +76,15 @@ export default {
             if(this.map && this.circle){
                 this.map.getViewModel().setLookAtData({
                     bounds: this.circle.getBoundingBox()
-                });
-            }
-            if(this.radiusOptionRef && this.showRadiusOption){
-                this.radiusOptionRef.latlng = this.data;
-                this.radiusOptionRef.radius = this.radius;
-                this.radiusOptionRef.initComplete();
+                }, true);
             }
         },
         updateCircle(data) {
-            this.$emit('updateCircle', data);
+          const params = {
+            location: data.location || this.data,
+            radius: data.radius || this.radius
+          }
+          this.$emit('updateCircle', params);
         },
         onOpen() {
             this.disableUpdateRadiusOption()
@@ -116,8 +102,8 @@ export default {
         }
     },
     mounted() {
-        this.initCircle();
         this.showRadiusOption = true;
+        this.initCircle();
     },
     unmounted() {
         if (this.circle) {

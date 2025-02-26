@@ -7,16 +7,19 @@
       </a>
       <div v-for="tag in house.listingTags" :class="['lofty-status-tag', tag.style.className]">{{ tag.value }}</div>
       <div class="lofty-img-counts">
-        <i class="lofty_iconfont icon-pic"></i>
+        <i class="lofty_iconfont lofty-icon-pic"></i>
         <span class="lofty-count-number">{{ house.picturesNum }}</span>
       </div>
+      <i v-show="!house.soldDate && !house.collectStatus" class="lofty_iconfont lofty-icon-heart-fill lofty-icon-heart-mask"></i>
+      <i v-if="!house.soldDate" @click="toggleCollect" :class="['lofty_iconfont', house.collectStatus ? 'lofty-icon-heart-fill' : 'lofty-icon-heart']"></i>
+      <slot name="inner" :house="house"></slot>
     </div>
     <p v-if="house.soldDate" class="lofty-item-price">
       <span>{{ house.soldPrice }}</span>
       <span class="lofty-house-initial-price">{{ house.price }}</span>
       <span v-if="house.priceChange" :class="['lofty-trend-rate', house.priceTrend]">
-                    <i v-if="house.priceTrend==='up'" class="lofty_iconfont icon-arrow_03_up"></i>
-                    <i v-else-if="house.priceTrend==='down'" class="lofty_iconfont icon-arrow_04_down"></i>
+                    <i v-if="house.priceTrend==='up'" class="lofty_iconfont lofty-icon-arrow_03_up"></i>
+                    <i v-else-if="house.priceTrend==='down'" class="lofty_iconfont lofty-icon-arrow_04_down"></i>
         {{house.priceChangePercent}}
       </span>
     </p>
@@ -39,16 +42,23 @@
 </template>
 
 <script setup>
+import collectHouse from "@/common/collect-house.js";
 import EmptyImage from "@/static/feature-listing-slider.jpg";
 const noImg = LoftyIdxUtils.static_url(EmptyImage)
 const { house }  = defineProps({house: Object})
+const emits = defineEmits(['refresh'])
+function toggleCollect() {
+  collectHouse(house.id, house.collectStatus, ()=>{
+    house.collectStatus = !house.collectStatus
+    emits('refresh')
+  })
+}
 </script>
 <style scoped lang="scss">
 .lofty-house-item {
   .lofty-house-img {
     height: 230px;
     position: relative;
-    overflow: hidden;
     a {
       display: block;
       width: 100%;
@@ -89,7 +99,7 @@ const { house }  = defineProps({house: Object})
     display: flex;
     align-items: center;
     justify-content: space-between;
-    .icon-pic {
+    .lofty-icon-pic {
       font-size: 14px;
     }
     .lofty-count-number {
@@ -97,6 +107,22 @@ const { house }  = defineProps({house: Object})
       font-weight: 400;
       text-align: left;
     }
+  }
+  .lofty-icon-heart-fill, .lofty-icon-heart{
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    cursor: pointer;
+    font-size: 24px;
+  }
+  .lofty-icon-heart-fill {
+    color: rgba(240, 69, 76, 1);
+  }
+  .lofty-icon-heart {
+    color: #fff;
+  }
+  .lofty-icon-heart-mask {
+    color: rgba(25, 25, 25, 0.4)!important;
   }
   .lofty-item-price {
     margin-top: 20px;
@@ -154,10 +180,14 @@ const { house }  = defineProps({house: Object})
     display: flex;
     align-items: flex-end;
     margin-top: 10px;
+    @include media-600 {
+      margin-bottom: 0;
+    }
     .lofty-mls-text {
       color: #aaaaaa;
       font-size: 14px;
       margin-right: 10px;
+      line-height: 1.5;
     }
     .lofty-mls-logo {
       margin-left: auto;

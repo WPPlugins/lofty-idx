@@ -2,12 +2,12 @@
     <div class="chime-datepicker-wrapper chime-month-picker">
         <div class="chime-datepicker-header line">
             <i
-                class="datepicker-btn prev-prev-btn lofty_iconfont icon-more_arrow"
+                class="datepicker-btn prev-prev-btn lofty_iconfont lofty-icon-more_arrow"
                 @click="updateYear(year - 1)"
             ></i>
             <p class="title">{{ year }}</p>
             <i
-                class="datepicker-btn next-next-btn lofty_iconfont icon-more_arrow"
+                class="datepicker-btn next-next-btn lofty_iconfont lofty-icon-more_arrow"
                 @click="updateYear(year + 1)"
             ></i>
         </div>

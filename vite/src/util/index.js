@@ -8,7 +8,7 @@ const prefixMethods = (function () {
     function getMethod(elem, method) {
         for (let i = 0, len = prefix.length; i < len; i++) {
             const md = elem[prefix[i] + method];
-            if (!types.isNull(md)) {
+            if (!md) {
                 return prefix[i] + method;
             }
             if (i === 0) {
@@ -22,11 +22,11 @@ const prefixMethods = (function () {
         run(elem, method) {
             method = method.charAt(0).toLowerCase() + method.slice(1);
             let md = methods[method];
-            if (types.isNull(md)) {
+            if (!md) {
                 md = methods[method] = getMethod(elem, method);
             }
             if (md !== false) {
-                return types.isFunction(elem[md]) ? elem[md]() : elem[md];
+                return typeof elem[md] === 'function' ? elem[md]() : elem[md];
             }
         }
     };
@@ -290,17 +290,59 @@ const util = {
         if (!util.hereMapPs) {
             util.hereMapPs = Promise.all([
                 http.get("/listing-crm/here-api/systemSettings").then(res => res.data),
-                util.addScript(LoftyIdxUtils.public_url('js/here-maps.js'))
-            ]).then(([token]) => {
+                import('@here/maps-api-for-javascript/bin/mapsjs.bundle.harp.js')
+            ]).then(([token, here]) => {
+                window.H = here.default;
                 let platform = new window.H.service.Platform({
                     apikey: "-",
                     headers: {
                         Authorization: `Bearer ${token}`
                     }
                 });
+                class CustomProvider extends H.map.provider.RemoteTileProvider {
+                    constructor(options) {
+                        super(options);
+                        this.style = options.style;
+                    }
+                    requestInternal(x, y, level, onSuccess, onError) {
+                        let url = `https://maps.hereapi.com/v3/base/mc/${level}/${x}/${y}/jpeg?lang=fr&lang2=en&style=${this.style}&size=512`;
+                        const req = new XMLHttpRequest();
+                        req.open("GET", url, true);
+                        req.setRequestHeader('Authorization', `Bearer ${token}`);
+                        req.responseType = "blob";
+                        req.onload = (event) => {
+                            const blob = req.response; // Note: not req.responseText
+                            if (blob) {
+                                const img = new Image();
+                                var imgUrl = URL.createObjectURL(blob);
+                                img.src = imgUrl;
+                                onSuccess(img);
+                            }
+                        };
+                        req.send(null);
+                        return {
+                            cancel: () => {
+                                req.abort(); // Request cancel
+                            }
+                        };
+                    }
+                    providesRasters() {
+                        return true;
+                    }
+                }
+                function createMapLayer(style) {
+                    var provider = new CustomProvider({
+                        style: style,
+                        engineType: window.H.Map.EngineType['HARP']
+                    });
+                    provider.setStyleInternal(new H.map.render.harp.Style({}));
+                    return new H.map.layer.TileLayer(provider);
+                }
                 return {
                     platform,
-                    H: window.H
+                    H: window.H,
+                    baseLayer: createMapLayer('explore.day'),
+                    satelliteLayer: createMapLayer('explore.satellite.day')
                 };
             });
         }

@@ -21,13 +21,22 @@
         <img :src="house.mlsLogo" :alt="house.mlsOrg.name">
       </div>
     </div>
+    <i @click="toggleCollect" :class="['lofty_iconfont', house.collectStatus ? 'lofty-icon-heart-fill' : 'lofty-icon-heart']"></i>
   </div>
 </template>
 
 <script setup>
-const { house } = defineProps({house: Object})
+import collectHouse from "@/common/collect-house.js";
+const { house } = defineProps({ house: Object });
+
+function toggleCollect() {
+  collectHouse(house.id, house.collectStatus, ()=>{
+    house.collectStatus = !house.collectStatus
+  })
+}
 </script>
 <style scoped lang="scss">
+@use "./icon-heart" as *;
 .lofty-house-card-grid {
   position: relative;
   cursor: pointer;

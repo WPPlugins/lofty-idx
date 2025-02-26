@@ -1,0 +1,1 @@
+const i={beforeMount(e,t){function c(u){if(e.contains(u.target))return!1;u.outSideIgnore&&u.outSideIgnore==t.value||t&&t.value&&t.value(u)}e.__vueClickOutside__=c,document.addEventListener("click",c,!1)},unmounted(e){document.removeEventListener("click",e.__vueClickOutside__),delete e.__vueClickOutside__}};export{i as d};

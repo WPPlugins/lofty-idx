@@ -4,10 +4,10 @@
     <template #menu>
       <ul class="lofty-result-list">
         <li class="lofty-result-item" @click="change('')">
-          <span>Any</span><i v-show="!model" class="lofty_iconfont icon-checked"></i>
+          <span>Any</span><i v-show="!model" class="lofty_iconfont lofty-icon-checked"></i>
         </li>
         <li class="lofty-result-item" @click="change(true)">
-          <span>Only {{config.label}}</span><i v-show="model" class="lofty_iconfont icon-checked"></i>
+          <span>Only {{config.label}}</span><i v-show="model" class="lofty_iconfont lofty-icon-checked"></i>
         </li>
       </ul>
     </template>
@@ -15,7 +15,7 @@
 
   <div v-else class="lofty-checkbox-compo" @click="toggleValue">
     <div class="lofty-check" :class="{'checked': model}">
-      <i v-show="model" class="lofty_iconfont icon-checked"></i></div>
+      <i v-show="model" class="lofty_iconfont lofty-icon-checked"></i></div>
   </div>
 </template>
 

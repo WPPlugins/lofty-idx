@@ -137,6 +137,19 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
                 return $this->success(true);
             }
 
+            if ($request_method === 'get' && trim($path, '/') === 'get-current-version') {
+                global $wp_filesystem;
+                if (empty($wp_filesystem)) {
+                    require_once(ABSPATH . 'wp-admin/includes/file.php');
+                    WP_Filesystem();
+                }
+                $readme_content = $wp_filesystem->get_contents(LOFTY_IDX_PATH . 'readme.txt');
+                if (preg_match('/Stable tag:\s*([0-9]+\.[0-9]+\.[0-9]+)/', $readme_content, $matches)) {
+                    return $this->success($matches[1]);
+                }
+                return $this->success(null);
+            }
+
             if(str_ends_with($this->api_url, 'wp-plugin/') && str_starts_with($path, '/wp-plugin')){
                 $path = ltrim(str_replace('/wp-plugin', '', $path), '/');
             }

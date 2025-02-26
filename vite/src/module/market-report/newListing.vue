@@ -16,10 +16,10 @@
     </swiper-container>
     <template v-if="!isMobile">
       <div class="listing-slider-prev-button">
-        <i class="lofty_iconfont icon-arrow_06_left"></i>
+        <i class="lofty_iconfont lofty-icon-arrow_06_left"></i>
       </div>
       <div class="listing-slider-next-button">
-        <i class="lofty_iconfont icon-arrow_06_right"></i>
+        <i class="lofty_iconfont lofty-icon-arrow_06_right"></i>
       </div>
     </template>
   </div>
@@ -27,7 +27,7 @@
   <div v-if="list.length>0 && !loading" @click="moreClick" class="lofty-more">More</div>
 
   <div v-if="list.length===0 && !loading" class="lofty-no-listing">
-    <i class="lofty_iconfont icon-house_02"></i>
+    <i class="lofty_iconfont lofty-icon-house_02"></i>
     <div class="no-listing-text">No Listing Found</div>
   </div>
 </template>
@@ -104,7 +104,7 @@ function initSwiper() {
 
 function moreClick() {
   const a = document.createElement('a')
-  a.href = `/listing/?featureListingName=${featureListingName}&condition=${encodeURIComponent(condition)}`
+  a.href = `/listing/?pageKey=search&featureListingName=${featureListingName}&condition=${encodeURIComponent(condition)}`
   a.target = isMobile ? '_self' : '_blank';
   document.body.appendChild(a)
   a.click()
@@ -249,7 +249,7 @@ onMounted(()=>{
 }
 .swiper-slide-prev, .swiper-slide-next {
   .lofty-feature-listing-house {
-    .lofty-house-price, .lofty-mls-info, .lofty-house-info, .lofty-feature-address {
+    .lofty-house-price, .lofty-mls-info, .lofty-house-info, .lofty-feature-address, .collect {
       display: none;
     }
   }

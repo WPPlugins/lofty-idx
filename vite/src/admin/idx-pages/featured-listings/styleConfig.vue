@@ -115,7 +115,7 @@ const currentImgType = ref("");
 const imgStyleConfigData = ref(null);
 const oldConfigData = ref({});
 
-watch(()=>currentImgType, () => {
+watch(currentImgType, () => {
   updateData();
 })
 function init() {
@@ -173,7 +173,6 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-@use "@/styles/common/variables" as *;
 .lofty-featuredListing-style {
   border-top: 1px solid #f0f0f0;
   padding: 20px;
@@ -189,6 +188,7 @@ defineExpose({
       color: $gray-800;
       font-weight: 500;
       text-transform: uppercase;
+      margin-bottom: 10px;
     }
     .config-style-tabs {
       margin-top: 10px;

@@ -12,7 +12,9 @@
                   :mobileConfigs="mobileConfigs"
                   :uiConfig="uiConfig"
                   :isQuickSearch="isQuickSearch"
-                  :counts="counts"></MobileFilter>
+                  :counts="counts"
+                  @saveSearch="saveSearch"
+                  ></MobileFilter>
     <div v-else class="lofty-multi-filter">
       <component v-for="item in showConfigs"
                  v-model="condition[item.name]"
@@ -27,16 +29,21 @@
                    :moreConfigs="moreConfigs"
                    :uiConfig="uiConfig"
                    :condition="condition"></more-filter>
-<!--      <button class="save-search lofty-btn" :disabled="disabledSaveSearchBtn" @click="saveSearch">-->
-<!--        <span>Save Search</span>-->
-<!--      </button>-->
+      <button v-if="!isQuickSearch && !sold" class="save-search lofty-btn" :disabled="disabledSaveSearchBtn" @click="saveSearch">
+        <span>Save Search</span>
+      </button>
     </div>
-    <pop ref="popRef">
+    <pop ref="popRef" class="save-search-pop">
       <div class="save-search-pop-container">
-        <div class="title">Save This Search</div>
-        <label>Name This Search</label>
-        <input v-model="searchName" @keyup.enter="handleSave" />
-        <p class="lofty-btn btn" @click="handleSave">OK</p>
+        <div class="title">SAVE THIS SEARCH</div>
+        <div class="save-search-pop-content">
+          <label>Name This Search</label>
+          <input v-model="searchName" placeholder="Type Something"/>
+        </div>
+        <div class="save-search-footer">
+          <div class="footer-cancel" @click="close">Cancel</div>
+          <div class="footer-save lofty-btn" @click="handleSave">Save</div>
+        </div>
       </div>
     </pop>
   </div>
@@ -61,6 +68,9 @@ const {
   searchList,
   condition,
   formatCondition,
+  formatLocation,
+  polygonPath,
+  getRect,
   listingSort,
   uiConfig,
   sold,
@@ -152,28 +162,49 @@ onMounted(()=>{
 })
 
 const disabledSaveSearchBtn = computed(() => {
-  return Object.values(formatCondition()).length == 0;
+  return Object.values(formatCondition()).length === 0 && !mapSyncType.value;
 });
 
-let searchName = ref("");
+const searchName = ref("");
 async function handleSave() {
   let __searchName = searchName.value.trim();
   if (__searchName) {
+    const searchCondition = {
+      condition: formatCondition(),
+      uiConfig: uiConfig,
+      address: address.value,
+      listingSort: listingSort.value,
+      currPage: currPage.value,
+      pageSize: pageSize.value,
+      zoom: zoom.value,
+      timezone: util.getTimeZone()
+    }
+    if(mapSyncType.value === 'polygon') {
+      searchCondition.polygonPath = polygonPath.value
+    }
+    if(mapSyncType.value === 'mapArea') {
+      const rect = getRect()
+      const posArr = rect.split(',')
+      searchCondition.rect = rect
+      let mapPathArr = [
+        { lat: posArr[0], lng: posArr[1] },
+        { lat: posArr[0], lng: posArr[3] },
+        { lat: posArr[2], lng: posArr[3] },
+        { lat: posArr[2], lng: posArr[1] }
+      ];
+      mapPathArr = mapPathArr.map(o => JSON.stringify(o));
+      searchCondition.condition.location = {
+        mapPath: mapPathArr
+      }
+    }
+    formatLocation(searchCondition)
+    console.log('searchCondition', searchCondition)
     const params = {
       saveName: __searchName,
-      searchCondition: JSON.stringify({
-        condition: formatCondition(),
-        uiConfig: uiConfig,
-        address: address.value,
-        listingSort: listingSort.value,
-        currPage: currPage.value,
-        pageSize: pageSize.value,
-        zoom: zoom.value
-      }),
+      searchCondition: JSON.stringify(searchCondition)
     };
     try {
       const res = await http.post("/wp-plugin/save-search/saveSearch", {
-        headers: { "Content-Type": "application/json" },
         data: params,
       });
       if(res.status.code === 0) {
@@ -186,7 +217,9 @@ async function handleSave() {
     }
   }
 }
-
+function close() {
+  popRef.value.close()
+}
 
 </script>
 
@@ -240,30 +273,22 @@ async function handleSave() {
   }
 }
 .save-search-pop-container {
-  width: 375px;
+  width: 500px;
   min-height: 50px;
   background: white;
-  padding: 70px 50px 60px;
+  @include media-600 {
+    width: 100vw;
+  }
   .title {
-    font-family: "font-medium";
-    font-size: 24px;
-    margin-bottom: 25px;
-    color: #202437;
-    text-align: center;
-  }
-  label {
-    font-size: 14px;
-  }
-  input {
-    border: solid 1px #ebecf1;
-    width: 100%;
-    height: 40px;
-    line-height: 16px;
-    padding: 0 15px;
-    font-size: 14px;
-    margin-top: 10px;
-    color: #202437;
-    box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+    font-family: 'font-bold';
+    font-size: 16px;
+    line-height: 26px;
+    color: rgb(25,25,25);
+    border-bottom: solid 1px rgba(218, 218, 218, 0.5);
+    height: 50px;
+    padding-left: 20px;
+    display: flex;
+    align-items: center;
   }
   .btn {
     font-size: 14px;
@@ -275,6 +300,44 @@ async function handleSave() {
     text-align: center;
     cursor: pointer;
     box-shadow: 0 2px 16px -3px #111d1f;
+  }
+}
+.save-search-pop-content {
+  padding: 20px 30px;
+  border-bottom: solid 1px rgba(218, 218, 218, 0.5);
+  label {
+    font-size: 14px;
+  }
+  input {
+    border: solid 1px #DADADA;
+    width: 100%;
+    height: 40px;
+    line-height: 16px;
+    padding: 0 15px;
+    border-radius: 0;
+    outline: none;
+    font-size: 14px;
+    margin-top: 16px;
+    color: #202437;
+    &:focus {
+      border-color: rgba(17, 17, 17, 1);
+    }
+  }
+}
+.save-search-footer {
+  padding: 20px 30px;
+  display: flex;
+  align-items: center;
+  > div {
+    cursor: pointer;
+  }
+  .footer-cancel {
+    margin-left: auto;
+    width: 100px;
+    color: rgba(168, 168, 168, 1);
+  }
+  .footer-save {
+    width: 100px;
   }
 }
 .two-line {
@@ -291,6 +354,11 @@ async function handleSave() {
       flex: 1;
       margin-right: 0;
     }
+  }
+}
+.save-search-pop {
+  .lofty-icon-close {
+    top: 15px;
   }
 }
 </style>

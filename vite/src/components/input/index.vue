@@ -7,7 +7,7 @@
         <slot name="prepend"></slot>
         <div class="input_wrap">
             <div class="search" @click="search" v-if="searchable">
-                <span class="lofty_iconfont icon-quick-search-block"></span>
+                <span class="lofty_iconfont lofty-icon-quick-search-block"></span>
             </div>
             <input
                 :ref="onRef"
@@ -25,7 +25,7 @@
                 v-bind="$attrs"
             />
             <div class="clear" @click="clear" v-show="showClear">
-                <span class="lofty_iconfont icon-clear_circle_outlined"></span>
+                <span class="lofty_iconfont lofty-icon-clear_circle_outlined"></span>
             </div>
         </div>
         <slot name="append"></slot>

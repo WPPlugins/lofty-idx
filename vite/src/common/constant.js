@@ -1,4 +1,5 @@
-export const showLoading = (container,options={}, LoadingComp=null) => {
+import Loading from '@/components/loading/index.vue';
+export const showLoading = (container) => {
   if(!container){
     container = document.body
   }
@@ -13,11 +14,7 @@ export const showLoading = (container,options={}, LoadingComp=null) => {
   div.style.bottom = 0;
   div.style.zIndex = 1000;
   container.appendChild(div);
-
-  // don't use dynamic import, because when vite build, backend render template will cause dynamic path 404
-  if(LoadingComp){
-    createApp(LoadingComp, { ...options }).mount(div);
-  }
+  createApp(Loading, {loading: true }).mount(div);
 
   return function () {
     const loadingParent = container.querySelector(".lofty-loading-parent");

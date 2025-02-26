@@ -189,12 +189,12 @@ export default {
         onMouseEnter() {
             this.$emit('update:active', this.fmLatlng);
             const mouseEnterEvent = this.events && this.events.mouseEnter;
-            mouseEnterEvent && mouseEnterEvent.call(this);
+            mouseEnterEvent && mouseEnterEvent.call(this, this.data);
         },
         onMouseLeave() {
             this.$emit('update:active', '');
             const mouseLeaveEvent = this.events && this.events.mouseLeave;
-            mouseLeaveEvent && mouseLeaveEvent.call(this);
+            mouseLeaveEvent && mouseLeaveEvent.call(this, this.data);
         },
         onClick() {
             this.$emit('update:active', this.fmLatlng);

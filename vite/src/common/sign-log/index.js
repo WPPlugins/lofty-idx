@@ -1,20 +1,19 @@
 import { userState } from './user.js';
-import SignLog from "@/common/sign-log/index.vue";
+import SignLog from "./index.vue";
 import { createApp } from 'vue'
 
-
 export default function checkLogin(callback) {
-    return new Promise((resolve, reject) => {
-        const loginStatus = userState.getLoginStatus()
-        if (loginStatus && callback) {
-            callback()
-        } else {
-            showSignIn(callback)
-        }
-    })
+  return userState.checkLogin((loggedIn) => {
+    if (loggedIn) {
+      callback?.();
+    } else {
+      showSignIn(callback);
+    }
+  });
 }
-export function showSignIn(callback) {
+
+export function showSignIn(callback, account = '') {
     const div = document.createElement('div')
     document.body.appendChild(div)
-    createApp(SignLog, { callback }).mount(div)
+    createApp(SignLog, { callback, account }).mount(div)
 }

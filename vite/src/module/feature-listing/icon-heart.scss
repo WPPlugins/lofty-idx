@@ -1,0 +1,19 @@
+@use "@/styles/media" as *;
+.lofty-icon-heart-fill, .lofty-icon-heart{
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  cursor: pointer;
+  font-size: 24px;
+  z-index: 100;
+  @include media-600 {
+    right: 10px;
+    top: 10px;
+  }
+}
+.lofty-icon-heart-fill {
+  color: rgba(240, 69, 76, 1);
+}
+.lofty-icon-heart {
+  color: #fff;
+}

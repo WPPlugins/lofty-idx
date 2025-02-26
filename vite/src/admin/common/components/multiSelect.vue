@@ -2,7 +2,7 @@
   <Dropdown class="lofty-multi-select-box" :left="0" :top="40" :clickMenuClose="false" @toggle="toggle"
             :menu-style="{width: '100%', padding: '0', top: 'calc(100% + 3px)'}" border-hover-color="#3858E9"
             border-radius="2px" ref="dropdown">
-    <div class="lofty-input-tags" ref="tags">
+     <div class="lofty-input-tags" ref="tags">
       <template v-if="selectedOptions.length === 0">
         <label class="lofty-suggestion-tag">
           <span class="lofty-tag-text">{{anyLabel}}</span>

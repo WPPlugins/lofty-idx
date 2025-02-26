@@ -42,8 +42,8 @@ $level-high: 400000;
     z-index: $level-sub-high;
     max-height: 100%;
     max-width: 100%;
-    overflow: auto;
-    .icon-close {
+    //overflow: auto;
+    .lofty-icon-close {
         position: absolute;
        // z-index: 1;
         right: 20px;
@@ -61,7 +61,7 @@ $level-high: 400000;
             transform: translate(-50%, -50%);
         }
     }
-    &.sign-log .icon-close{
+    &.sign-log .lofty-icon-close{
         top: 10px;
         right: 10px;
     }
@@ -213,7 +213,7 @@ $level-high: 400000;
     padding: 20px 40px;
     background: rgba(0, 0, 0, 0.8);
     border-radius: 5px;
-    z-index: 400;
+    z-index: 400000;
     font-size: 18px;
     color: #fff;
     text-align: center;

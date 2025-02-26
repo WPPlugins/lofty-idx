@@ -1,6 +1,6 @@
 <template>
     <span class="nearby" @click="handler">
-        <i class="lofty_iconfont icon-locate"></i>
+        <i class="lofty_iconfont lofty-icon-locate"></i>
         <span class="tip">Nearby</span>
     </span>
 </template>
@@ -11,7 +11,6 @@ export default {
       map: Object,
       mapConfig: Object
     },
-    inject: ['store'],
     methods: {
         handler() {
             if (window.navigator && window.navigator.geolocation) {
@@ -24,7 +23,6 @@ export default {
                             },
                             this.mapConfig.zoom
                         );
-                        this.store.searchMap();
                     },
                     err => {
                         alert(err.message);
@@ -45,7 +43,7 @@ export default {
     text-align: center;
     background-color: #fff;
     display:flex;
-    .lofty_iconfont.icon-locate{
+    .lofty_iconfont.lofty-icon-locate{
         margin:auto;
     }
     &:hover .tip {

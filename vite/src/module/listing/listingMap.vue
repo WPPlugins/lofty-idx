@@ -3,35 +3,66 @@
             @init="initMap"
             :config="config"
             :center="newCenter"
-            :markerData="markerData"
             :boundary="boundary"
             :geometry="geometry"
-            :drawing="drawing"
-  ></map-here>
+            :class="{drawing: drawing }"
+  >
+    <tool-search class="map-tool"></tool-search>
+    <tool-school v-if="!sold" class="map-tool"></tool-school>
+    <tool-draw class="map-tool" :class="{'draw-is-sold': sold}" :map="map"></tool-draw>
+    <div id="tip"></div>
+    <div class="marker-box aggre">
+      <marker-aggre v-for="item in markerData.aggregation" :key="item.key" :map="map"
+                    class="map-marker" :data="item" v-model:active="markerActiveMap.aggre"/>
+    </div>
+    <div class="marker-box house">
+      <marker-house v-for="item in markerData.house" :key="item.key" :map="map"
+                    class="map-marker" :data="item" v-model:active="markerActiveMap.house"/>
+      <marker-house v-if="markerData.activeHouse" :map="map"
+                    :key="markerData.activeHouseKey" class="map-marker active-house"
+                    :data="markerData.activeHouse"/>
+    </div>
+    <div class="marker-box school">
+      <marker-school v-for="item in markerData.school" :key="item.key" :map="map"
+                     class="map-marker" :data="item" v-model:active="markerActiveMap.school"/>
+    </div>
+  </map-here>
 </template>
 
 <script setup>
 import http from '@/api'
-import MapHere from '@/components/map-here/index.vue'
 import util from "@/util";
 import store from './store.js'
+import MapHere from '@/components/map-here/index.vue'
+import ToolDraw from "@/components/map-here/tools/draw.vue";
+import ToolSearch from "@/components/map-here/tools/search.vue";
+import ToolSchool from "@/components/map-here/tools/school.vue";
+import MarkerHouse from "@/components/map-here/markers/house.vue";
+import MarkerSchool from "@/components/map-here/markers/school.vue";
+import MarkerAggre from "@/components/map-here/markers/aggre.vue";
 const props = defineProps({ id: String })
 const {
   module,
   zoom,
   map,
+  sold,
   rect,
+  geometry,
   drawing,
   searchMap,
   listings,
   markerData,
   mlsList,
   condition,
-  geometry,
   showMap,
   mapSyncType,
   dealHouseData
 } = store[props.id]
+const markerActiveMap = reactive({
+  aggre: '',
+  house: '',
+  school: ''
+})
 provide('isMobile', util.isMobile)
 provide('store', store[props.id])
 const renderMap = ref(false)
@@ -72,7 +103,6 @@ async function getMapCenter() {
 }
 
 const Geo_Keys = ['city', 'zipCode', 'neighborhood']
-
 function watchConditionChange() {
   watch([condition, showMap], async () => {
     if(!showMap.value) {
@@ -197,3 +227,8 @@ function initMap(mapView) {
 }
 
 </script>
+<style>
+.draw-is-sold {
+  left: 20px !important;
+}
+</style>

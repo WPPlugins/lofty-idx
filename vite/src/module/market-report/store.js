@@ -8,13 +8,6 @@ function createStore(module) {
         featureListingName: data.feature_listing_name
     }
     const methods = {
-        moreClick() {
-            const a = document.createElement('a')
-            a.href = `/listing/?featureListingName=${state.featureListingName}`
-            document.body.appendChild(a)
-            a.click()
-            document.body.removeChild(a)
-        },
         getPageSize() {
             if(isMobile) {
                 return 4

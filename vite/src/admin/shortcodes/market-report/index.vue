@@ -1,47 +1,32 @@
 <template>
-  <div class="lofty-marketReport-container">
-    <header>
-      <h1>Market Report</h1>
-      <p class="description">
-        Generate and present a dynamic IDX and comprehensive Market Report on
-        the dedicated platform, improving market transparency and attracting
-        investor attention to fuel business opportunities.
-      </p>
-    </header>
-
-    <div class="header">
-      <h2>Configuration</h2>
+  <PageLayout title="Market Report" description="Generate and configure the shortcode of Market Report, then create a new WordPress Page and insert the shortcode into it, improving market transparency and attracting investor attention to fuel business opportunities.">
+    <template #button>
       <span v-if="copied">Copied!</span>
-      <button
-        v-else
-        :class="['btn-copy', { disable: saving }]"
-        :disabled="cannotCopy"
-        @click.prevent="onCopy"
-      >
+      <button v-else :class="['btn-save', { disable: saving || cannotCopy }]" @click.prevent="onCopy">
         Copy to clipboard
       </button>
-    </div>
-
-    <section class="configuration">
-      <ListingFilter :maxGroupNumber="1" :config="listingConfig" />
-      <ReportConfig @update="updateConfig" />
-    </section>
-  </div>
+    </template>
+    <MetaTags class="market-form-groups" ref="metaTags" v-model="metaTagHtml" type="marketReport"/>
+    <ListingFilter class="market-report-short-code" :maxGroupNumber="1" :config="listingConfig" />
+    <ReportConfig @update="updateConfig" />
+  </PageLayout>
 </template>
 
 <script setup>
-import { ref, provide, toRaw, useTemplateRef, onBeforeMount, watch, computed } from "vue";
+import { ref, provide, toRaw, useTemplateRef, computed } from "vue";
 import http from "@/api";
 import ListingFilter from "@/admin/common/ListingFilter.vue";
-import ReportConfig from "./config.vue";
-import { base64Encode, mergeDefaults } from "@/admin/utils.js";
+import ReportConfig from "./report-config.vue";
+import { base64Encode } from "@/admin/utils.js";
 import { showToast } from "@/admin/ui/constant.js";
 import { useCopy } from "@/hooks/useCopy.js";
 import {isObject} from '@/util/index.js'
+import MetaTags from "@/admin/common/MetaTags.vue";
+import PageLayout from "@/admin/common/PageLayout.vue";
 
 const listingConfig = {
   title: "Market Criteria",
-  tip: "The selected Listings will be compiled statistics",
+  tip: "Define the criteria used to generate the market report",
   criteriaUrl: "/wp-plugin/market-report/conditions",
   listingCountUrl: "/wp-plugin/market-report/match-count",
   isMarketReport: true,
@@ -59,7 +44,8 @@ let currentConfigData = ref({});
 function updateConfig({ configData }) {
   currentConfigData.value = configData;
 }
-
+const metaTagHtml = ref('')
+const metaTagsRef = useTemplateRef('metaTags')
 async function saveShortcodeSearchConditions(values = []) {
   try {
     saving.value = true;
@@ -85,17 +71,18 @@ async function saveShortcodeSearchConditions(values = []) {
 }
 
 async function onCopy() {
-  let config = {};
   let shortcode = "";
-
   if (saving.value) return;
-
   const values = allConditions.value
     .map((group) => {
       return { data: toRaw(group.data || {}) };
+    }).filter(Boolean);
+  let location = []
+  if(values[0]?.data.location) {
+    Object.values(values[0]?.data.location).forEach(list => {
+      location = location.concat(list);
     })
-    .filter(Boolean);
-
+  }
   try {
     const res = await saveShortcodeSearchConditions(values);
     const {title, show_new, show_pending, show_sold}=currentConfigData.value;
@@ -103,15 +90,10 @@ async function onCopy() {
       title,
       show_new,
       show_pending,
-      show_sold
+      show_sold,
+      meta: metaTagsRef.value.getValueString(),
+      location: location.join(',')
     }));
-    config = {
-      listing_filters: values,
-      feature_listing_name: res,
-      ...currentConfigData.value,
-    };
-    console.log("shortcode config: ", config);
-
     shortcode = `[lofty_idx_market_report feature_listing_name=${res} layout_config=${encodeConfig}]`;
     await copyCode(shortcode);
   } catch (err) {
@@ -123,7 +105,6 @@ const cannotCopy = computed(() => {
   let count = 0;
   allConditions.value.forEach((item) => {
     item.requiredKey?.forEach((key) => {
-      Array.isArray;
       let value = item.data[key];
       if (value) {
         if (isObject(value) && Object.values(value)?.length === 0) {
@@ -139,145 +120,30 @@ const cannotCopy = computed(() => {
 });
 
 </script>
-
-<style lang="scss" scoped>
-@use "@/styles/common/variables" as *;
-@use "@/styles/common/mixins" as *;
-.lofty-marketReport-container {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  header {
-    margin-bottom: 14px;
-    > h1 {
-      @include heading-xl;
-      color: $gray-900;
-      margin-top: 0;
-    }
-    > p {
-      @include body-md;
-      color: $gray-700;
-    }
+<style lang="scss">
+.market-form-groups {
+  padding: 22px 20px 20px;
+  .meta-tag-content {
+    margin-top: 8px;
   }
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 50px;
-    box-sizing: border-box;
-    padding: 13px 20px;
-    background: white;
-    h2 {
-      font-size: 16px;
-      color: $gray-900;
-    }
-    > button.btn-copy {
-      padding: 7px 25px;
-      background-color: $color-theme;
-      color: $white;
-      border-radius: $radius-small;
-      outline: none;
-      border: none;
-      cursor: pointer;
-      &:hover {
-        background-color: $color-theme-darker-10;
-      }
-      &[disabled],
-      &.disable {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-    }
-  }
-  .configuration {
-    background: white;
-    flex: 1;
-    overflow: auto;
-  }
-  :deep(.listing-filter){
-    .groups{
-      .title{
-        h3,
-        .description{
-          display: none;
+}
+.market-report-short-code {
+  padding-bottom: 0!important;
+  .group {
+    border-bottom: none !important;
+    .header {
+      .title {
+        h3 {
+          display: none !important;
+        }
+        .description {
+          display: none !important;
         }
       }
-      .group{
-        border-bottom: 0;
-      }
-      .selected-criterias{
-        margin-bottom: 0;
-      }
-      .add-group-btn{
-        display: none;
-      }
     }
   }
-}
-
-.form-groups {
-  padding: 22px 20px 10px;
-}
-.form-group {
-  display: flex;
-  flex-direction: column;
-  row-gap: 8px;
-  margin-bottom: 20px;
-  input {
-    width: max-content;
-  }
-
-  label {
-    width: 100px;
-    font-weight: 500;
-    font-size: 12px;
-    color: $gray-900;
-  }
-}
-
-input[type="text"],
-select {
-  width: 100%;
-  height: 40px;
-  padding: 5px 12px;
-  border: 1px solid $gray-600;
-  border-radius: $radius-small;
-  font-size: 14px;
-  box-shadow: none;
-  &:hover,
-  &:focus {
-    border-color: $color-theme;
-  }
-}
-
-.url-input {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.domain {
-  color: $gray-700;
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.separator {
-  color: #666;
-}
-
-.page-url-suffix {
-  cursor: not-allowed;
-  background-color: white;
-}
-
-textarea[name="meta-tags"] {
-  background-color: $gray-100;
-  color: $black;
-  border: 1px solid $gray-100;
-  padding: 12px;
-  &:hover {
-    border-color: $color-theme;
+  button.add-group-btn.disable {
+    display: none !important;
   }
 }
 </style>

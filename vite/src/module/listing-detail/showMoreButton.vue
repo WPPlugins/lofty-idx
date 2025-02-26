@@ -1,7 +1,7 @@
 <template>
   <div class="showMoreButton" @click="toggle">
     <span>Read {{ text }}</span>
-    <i class="lofty_iconfont icon-arrow_01_right" :class="{rotate: showMore}"></i>
+    <i class="lofty_iconfont lofty-icon-arrow_01_right" :class="{rotate: showMore}"></i>
   </div>
 </template>
 

@@ -6,7 +6,7 @@
                 class="page-left"
                 :class="{ disabled: prevDisabled }"
             >
-                <span class="lofty_iconfont icon-arrow-down" />
+                <span class="lofty_iconfont lofty-icon-arrow-down" />
             </li>
             <li
                 v-for="num in numsToShow"
@@ -44,7 +44,7 @@
                 class="page-right"
                 :class="{ disabled: nextDisabled }"
             >
-                <span class="lofty_iconfont icon-arrow-down" />
+                <span class="lofty_iconfont lofty-icon-arrow-down" />
             </li>
         </ul>
     </div>
@@ -62,7 +62,7 @@ export default {
       width: 30px;
       height: 30px;
       border-radius: 5px;
-      .icon-arrow-down {
+      .lofty-icon-arrow-down {
           display: inline-block;
           transform: rotate(90deg);
       }
@@ -71,7 +71,7 @@ export default {
       width: 30px;
       height: 30px;
       border-radius: 5px;
-      .icon-arrow-down {
+      .lofty-icon-arrow-down {
           display: inline-block;
           transform: rotate(-90deg);
       }

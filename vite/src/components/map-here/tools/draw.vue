@@ -1,24 +1,23 @@
 <template>
     <div class="draw">
-        <div class="btn">
-            <div v-if="!showTip" class="btn-select"
+        <div class="btn-lofty">
+            <div v-if="!showTip" class="btn-lofty-select"
                 @mouseenter="handleMouseenter"
                 @mouseleave="handleMouseleave"
                 @click="handleClick"
                 :class="{ unfold: showSelectDraw }"
             >
-                <span class="btn-txt">Draw</span>
-                <span class="lofty_iconfont icon-arrow-down"></span>
+                <span class="btn-lofty-txt">Draw</span>
+                <span class="lofty_iconfont lofty-icon-arrow-down"></span>
                 <div class="select-item" v-show="showSelectDraw">
                     <p @click="startDraw">Polygon</p>
                     <p @click="openDrawCircle">Radius</p>
                     <div class="opacity"></div>
                 </div>
             </div>
-            <span v-else class="btn-txt clear" @click="clearDraw">Clear</span>
+            <span v-else class="btn-lofty-txt clear" @click="clearDraw">Clear</span>
         </div>
         <circle-search v-if="showCircle" :map="map" :clearKey="clearKey"
-            compCountry="usa"
             :data="location"
             :radius="circleRadius"
             @updateCircle="updateCircle"
@@ -609,7 +608,7 @@ export default {
             line-height: 30px;
         }
     }
-    .btn {
+    .btn-lofty {
         padding: 11px 12px;
         text-align: center;
         display: block;
@@ -651,7 +650,7 @@ export default {
                 display: block;
             }
         }
-        .btn-select{
+        .btn-lofty-select{
             .lofty_iconfont {
                 font-size: 12px;
                 .up {
@@ -660,13 +659,13 @@ export default {
                 }
             }
             &.unfold {
-                .lofty_iconfont.icon-arrow-down {
+                .lofty_iconfont.lofty-icon-arrow-down {
                     transform: rotate(180deg);
                     display: inline-block;
                 }
             }
         }
-        .btn-txt {
+        .btn-lofty-txt {
             margin-right: 10px;
             font-size: 14px;
             &.clear {

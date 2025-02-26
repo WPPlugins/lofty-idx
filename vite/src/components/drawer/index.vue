@@ -3,7 +3,7 @@
     <div class="lofty-drawer" :class="{'lofty-show-drawer': show}">
       <p class="lofty-drawer-title">
         <span>{{ title }}</span>
-        <i class="lofty_iconfont icon-close font-16" @click="closeDrawer"></i>
+        <i class="lofty_iconfont lofty-icon-close font-16" @click="closeDrawer"></i>
       </p>
       <slot></slot>
     </div>

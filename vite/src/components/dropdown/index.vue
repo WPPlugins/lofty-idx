@@ -1,11 +1,15 @@
 <template>
-  <div v-out-click="outClick" class="lofty-dropdown">
-    <div @click="toggle" class="w-100 trigger">
+  <div v-out-click="outClick" @mouseleave="mouseleave" class="lofty-dropdown">
+    <div
+        @click="toggle"
+        @mouseenter="mouseenter"
+        class="w-100 trigger">
       <slot></slot>
       <i v-if="!hideArrow" :class="['lofty_iconfont', icon, {reverse: show}]"></i>
     </div>
     <div v-show="show" ref="menu"
-         :class="['menu', menuClass, {'w-100': fitWidth}]"
+         @mouseenter="mouseenter"
+         :class="['lofty-menu', menuClass, {'w-100': fitWidth, isOpen: show, 'lofty-menu-fixed': mobileFix}]"
           @click="clickMenu" :style="finalStyle">
       <slot name="menu"></slot>
     </div>
@@ -31,6 +35,10 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  mobileFix: {
+    type: Boolean,
+    default: false
+  },
   menuClass: {
     type: String,
     default: ''
@@ -41,7 +49,7 @@ const props = defineProps({
   },
   icon: {
     type: String,
-    default: 'icon-arrow_08_down'
+    default: 'lofty-icon-arrow_08_down'
   },
   borderHoverColor: {
     type: String,
@@ -50,21 +58,28 @@ const props = defineProps({
   borderRadius: {
     type: String,
     default: '0'
+  },
+  trigger: {
+    type: String,
+    default: 'click'
   }
 })
 const menu = useTemplateRef('menu')
 const finalStyle = reactive({
   left: `${Number(props.left)}px`,
-  top: `${Number(props.top)}px`,
+  top: props.top?`${Number(props.top)}px` : 'calc(100% + 10px)',
   right: `${Number(props.right)}px`,
   ...props.menuStyle
 })
 function updateMenuStyle() {
   const rect = menu.value.getBoundingClientRect();
-  if(rect.left + rect.width > window.innerWidth) {  // 右边超出了窗口，需要修正
+  if((rect.left + rect.width) > window.innerWidth) {  // 右边超出了窗口，需要修正,往左边去
     finalStyle.right = '0px'
-    delete finalStyle.left
-    menu.value.style.left = ''
+    finalStyle.left = ''
+  }
+  if((rect.top + 150) > window.innerHeight) {  // 离浏览器下边缘太近了，需要往上弹窗
+    finalStyle.bottom = '30px'
+    finalStyle.top = ''
   }
 }
 const resizeObserver = new ResizeObserver(() => {
@@ -78,9 +93,32 @@ onMounted(()=>{
 onBeforeUnmount(()=>{
   resizeObserver.unobserve(menu.value);
 })
+watch(show, (newVal) => {
+  if(!newVal) {
+    finalStyle.bottom = '';
+    finalStyle.top = props.top?`${Number(props.top)}px` : 'calc(100% + 10px)'
+  }
+})
 function outClick() {
   show.value = false
   emits('toggle', false)
+}
+function mouseenter() {
+  if(props.trigger === 'hover') {
+    clearTimeout(timeout)
+    show.value = true
+    nextTick(()=>{
+      updateMenuStyle()
+    })
+  }
+}
+let timeout = null
+function mouseleave() {
+  if(props.trigger === 'hover') {
+    timeout = setTimeout(()=>{
+      show.value = false
+    }, 500)
+  }
 }
 function toggle() {
   show.value = !show.value
@@ -97,7 +135,7 @@ function clickMenu() {
     emits('toggle', false)
   }
 }
-function open(opened=true){
+function open(opened = true){
   show.value = !!opened;
   emits('toggle', !!opened)
 }
@@ -130,7 +168,7 @@ const vOutClick = directive
     justify-content: space-between;
     align-items: center;
   }
-  .menu {
+  .lofty-menu {
     padding: 10px;
     box-sizing: border-box;
     box-shadow: 0 4px 30px 0 rgba(0, 0, 0, 0.102);
@@ -138,7 +176,23 @@ const vOutClick = directive
     z-index: 10030;
     background: #fff;
     position: absolute;
-    top: calc(100% + 10px);
+    float: unset;
+    height: unset;
+  }
+  .lofty-menu-fixed {
+    @include media-600 {
+      position: fixed !important;
+      width: 100vw !important;
+      bottom: 0!important;
+      left: 0;
+      top: unset !important;
+      right: unset !important;
+      transition: all 0.5s ease;
+      transform: translateY(100%); /* Start from hidden position */
+      &.isOpen {
+        transform: translateY(0%);
+      }
+    }
   }
   .lofty_iconfont {
     float: right;

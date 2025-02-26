@@ -1,12 +1,12 @@
 <template>
-    <div v-if="!isMobile" v-show="!hideMapAreaButton" class="search btn">
+    <div v-if="!isMobile" v-show="!hideMapAreaButton" class="lofty-search">
         <span class="search-text" @click="handler">Redo Search On Map Area</span>
     </div>
-    <div v-else class="search btn">
+    <div v-else class="lofty-search">
       <span v-show="!hideMapAreaButton" class="search-text" @click="handler">Search this area</span>
       <span v-show="!hideMapAreaButton" class="split-line"></span>
       <span class="change-grid" @click="showList">
-        <i class="lofty_iconfont icon-grid-fill"></i>
+        <i class="lofty_iconfont lofty-icon-grid-fill"></i>
         <span>Grid</span>
       </span>
     </div>
@@ -34,7 +34,7 @@ export default {
 };
 </script>
 <style lang="scss">
-.map-tool.search {
+.map-tool.lofty-search {
     bottom: 30px;
     left: 50%;
     transform: translateX(-50%);
@@ -60,7 +60,7 @@ export default {
       display: flex;
       align-items: center;
       margin-left: 5px;
-      .icon-grid-fill {
+      .lofty-icon-grid-fill {
         margin-right: 5px;
       }
     }

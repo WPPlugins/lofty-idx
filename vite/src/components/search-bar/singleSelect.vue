@@ -6,12 +6,12 @@
         <im-input v-if="options.length>=10" v-model:value="searchWord" @focus.stop="()=>{}" searchable></im-input>
         <li v-show="!loading" class="lofty-result-item" @click="changeAll">
           <span>Any</span>
-          <i v-show="model.length===0" class="lofty_iconfont icon-checked"></i>
+          <i v-show="model.length===0" class="lofty_iconfont lofty-icon-checked"></i>
         </li>
         <li v-if="loading" class="lofty-result-item">loading</li>
         <li v-for="item in showOptions" class="lofty-result-item" @click="change(item)">
           <span>{{item.label}}</span>
-          <i v-show="model.includes(item.value)" class="lofty_iconfont icon-checked"></i>
+          <i v-show="model.includes(item.value)" class="lofty_iconfont lofty-icon-checked"></i>
         </li>
       </ul>
     </template>

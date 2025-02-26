@@ -1,22 +1,64 @@
 <template>
-  <div :class="['tooltip-wrapper', wrapCls]" @mouseenter="showTooltip = true" @mouseleave="showTooltip = false">
-    <div class="trigger">
+  <div :class="['tooltip-wrapper', wrapCls]"
+       v-out-click="hide"
+       @click="show"
+       @mouseenter="mouseenter"
+       @mouseleave="mouseleave">
+    <div class="trigger" ref="trigger">
       <slot name="trigger"></slot>
     </div>
-    <div class="tooltip" v-if="showTooltip">
+    <div class="tooltip" ref="tooltip" v-show="showTooltip">
       <slot name="content"></slot>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import directive from "@/common/directive/outsideclick.js";
+import { isMobile } from "@/util/index.js";
+const vOutClick = directive;
 
-const props=defineProps({
+const props = defineProps({
   wrapCls: String,
 })
-
 const showTooltip = ref(false);
+const tooltip = useTemplateRef('tooltip');
+const trigger = useTemplateRef('trigger');
+
+function show() {
+  if(isMobile) {
+    showTooltip.value = true
+  }
+}
+function hide() {
+  if(isMobile) {
+    showTooltip.value = false
+  }
+}
+function mouseenter() {
+  if(!isMobile) {
+    showTooltip.value = true
+  }
+}
+function mouseleave() {
+  if(!isMobile) {
+    showTooltip.value = false
+  }
+}
+watch(showTooltip, (newVal) => {
+  if(newVal) {
+    nextTick(() => {   // 如果太下面了就，就往上tip
+      const rect = trigger.value.getBoundingClientRect();
+      if((rect.top + 100) > window.innerHeight) {  // 离浏览器下边缘太近了，需要往上弹窗
+        tooltip.value.style.bottom = '20px'
+        tooltip.value.style.top = ''
+      }
+    })
+  } else {
+    tooltip.value.style.top = '100%'
+    tooltip.value.style.bottom = ''
+  }
+})
 </script>
 
 <style scoped lang="scss">
@@ -34,7 +76,6 @@ const showTooltip = ref(false);
 .tooltip {
   margin-top: 5px;
   position: absolute;
-  top: 100%;
   left: 0;
   background-color: $gray-900;
   color: #fff;
@@ -43,7 +84,7 @@ const showTooltip = ref(false);
   @include body-md;
   width: max-content;
   max-width: 240px;
-  z-index: 1;
+  z-index: 999;
   word-break: break-word;
 }
 </style>

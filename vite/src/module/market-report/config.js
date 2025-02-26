@@ -2,6 +2,7 @@ import NumberFormat from "@/common/format/number-format.js";
 import { isMobile } from "@/util/index.js";
 let color = localStorage.getItem('lofty-market-report-color') || "{}";
 const customize = JSON.parse(color)
+const extraCssText = 'border-radius: 0;box-shadow: 0px 2px 5px 0px rgba(25, 25, 25, 0.1)';
 export const optionConfig = {
     price: {
         color: customize.price || ['#A8A8A8', '#505050'],
@@ -62,8 +63,8 @@ export const optionConfig = {
         },
         tooltip: {
             trigger: 'axis',
-            position: isMobile ? ['20%', '0%'] : null,
-            extraCssText: 'border-radius: 0',
+            position: isMobile ? [45, 10] : null,
+            extraCssText: extraCssText,
             formatter: function (params) {
                 let result = `<div style="color:#A8A8A8">${params[0].axisValue}</div>`;
                 params.forEach(item => {
@@ -78,6 +79,7 @@ export const optionConfig = {
                 name: 'List Price',
                 data: [],
                 type: 'line',
+                showSymbol: false,
                 symbolSize: 5,
                 lineStyle: {
                     width: 3
@@ -104,6 +106,7 @@ export const optionConfig = {
                 name: 'Sold Price',
                 data: [],
                 type: 'line',
+                showSymbol: false,
                 symbolSize: 5,
                 lineStyle: {
                     width: 3
@@ -173,8 +176,8 @@ export const optionConfig = {
         },
         tooltip: {
             trigger: 'axis',
-            position: isMobile ? ['20%', '0%'] : null,
-            extraCssText: 'border-radius: 0',
+            position: isMobile ? [30, 10] : null,
+            extraCssText: extraCssText,
             formatter: function (params) {
                 let result = `<div style="color:#A8A8A8">${params[0].axisValue}</div>`;
                 params.forEach(item => {
@@ -245,8 +248,8 @@ export const optionConfig = {
         },
         tooltip: {
             trigger: 'axis',
-            position: isMobile ? ['20%', '0%'] : null,
-            extraCssText: 'border-radius: 0',
+            position: isMobile ? [30, 10] : null,
+            extraCssText: extraCssText,
             formatter: function (params) {
                 let result = `<div style="color:#A8A8A8">${params[0].axisValue}</div>`;
                 params.forEach(item => {

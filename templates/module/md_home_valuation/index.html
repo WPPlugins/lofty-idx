@@ -1,0 +1,13 @@
+{{ css('../../style/iconfont.css') }}
+{{ css('../../style/common.css') }}
+
+{{ vite_js('src/module/home-valuation/index.js', ['jquery']) }}
+
+{{ render_styles() }}
+
+<div id='{{ moduleId }}' class='lofty-home-valuation-page'>
+    <div id="lofty-home-valuation-container"></div>
+    <input id='lofty-data' value='{{ data }}' type='hidden'/>
+</div>
+
+{{ render_scripts()}}

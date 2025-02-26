@@ -178,7 +178,7 @@ $color-hover: #03c9ff !default;
                     line-height: 30px;
                     padding: 0 10px;
                     border-bottom: 1px solid #ebecf1;
-                    .icon-pinterest:before {
+                    .lofty-icon-pinterest:before {
                         color: #999;
                         margin-right: 2px;
                     }
@@ -205,35 +205,6 @@ $color-hover: #03c9ff !default;
             display: block;
             color: #bbcbd7;
             z-index: 1;
-            .count {
-                position: absolute;
-                width: 15px;
-                height: 15px;
-                line-height: 15px;
-                top: -10px;
-                right: -6px;
-                border-radius: 50%;
-                text-align: center;
-                background: #fff;
-            }
-            &:after {
-                content: '';
-                display: inline-block;
-                width: 25px;
-                height: 25px;
-                border-radius: 50%;
-                border: 1px solid #fff;
-                background-color: currentColor;
-                position: absolute;
-                left: 50%;
-                top: 50%;
-                transform: translate(-50%, -50%);
-                z-index: -1;
-            }
-            &:before {
-                font-size: 16px;
-                color: #fff;
-            }
         }
         .marker-pop {
             padding: 10px 15px;
@@ -266,11 +237,26 @@ $color-hover: #03c9ff !default;
             }
         }
         &.school {
-            .middle {
-                color: #77b0fd;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: rgba(25, 25, 25, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            &:before {
+                content: '';
+                width: 28px;
+                height: 28px;
+                background-color: rgba(25, 25, 25, 1);
+                border-radius: 50%;
+                position: absolute;
+                border: solid 1px #fff;
             }
-            .high {
-                color: #49d975;
+            .lofty_iconfont {
+                font-size: 18px;
+                color: #fff;
+                z-index: 10;
             }
         }
         &.business {
@@ -293,36 +279,10 @@ $color-hover: #03c9ff !default;
         }
         &.location {
             .lofty_iconfont {
-                width: 60px;
-                height: 60px;
-                border-radius: 50%;
-                border: 1px solid;
-                @include color-theme('border-color');
-                &:after {
-                    content: '';
-                    width: 30px;
-                    height: 30px;
-                    border: none;
-                    @include color-theme('background-color');
-                }
-                &:before {
-                    content: '';
-                    position: absolute;
-                    left: 0;
-                    top: 0;
-                    width: 100%;
-                    height: 100%;
-                    border-radius: 50%;
-                    @include color-theme('background-color');
-                    opacity: 0.2;
-                }
+                font-size: 40px;
+                color: rgba(95, 56, 8, 1);
                 @include media-600 {
-                    width: 30px;
-                    height: 30px;
-                    &:after {
-                        width: 15px;
-                        height: 15px;
-                    }
+                    font-size: 30px;
                 }
             }
         }

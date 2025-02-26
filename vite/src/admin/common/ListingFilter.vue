@@ -152,8 +152,6 @@ onMounted(getAllCriteriaList)
 </script>
 
 <style lang="scss" scoped>
-@use '@/styles/common/variables' as *;
-@use '@/styles/common/mixins' as *;
 
 .listing-filter {
   border-top: 1px solid $gray-100;

@@ -3,7 +3,7 @@
         <div ref="switch">
             <span class="label-txt">{{ value.label }}</span>
             <span
-                class="lofty_iconfont icon-arrow-down"
+                class="lofty_iconfont lofty-icon-arrow-down"
                 :class="{ up: showList }"
             ></span>
         </div>

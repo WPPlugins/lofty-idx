@@ -1,7 +1,7 @@
 <template>
   <div class="lofty-checkbox-compo" @click="toggleValue">
     <div class="lofty-check" :class="{'checked': condition}" :disabled="disabled">
-      <i v-show="condition" class="lofty_iconfont icon-checked"></i>
+      <i v-show="condition" class="lofty_iconfont lofty-icon-checked"></i>
     </div>
     <slot></slot>
   </div>
