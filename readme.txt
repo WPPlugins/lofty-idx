@@ -5,7 +5,7 @@ Author URL: https://lofty.com
 Tags: Listing Search, Property Search, Lofty Platform, IDX, MLS
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 1.3.2
+Stable tag: 1.4.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -103,3 +103,11 @@ Yes, the plugin integrates seamlessly with Lofty CRM. Leads are automatically im
 
 = 1.3.2 =
 * Update: Add Home Valuation.
+
+= 1.4.1 =
+* Added Property Alert: Enables automatic email notifications with listing results that match saved search criteria after a lead saves a search.
+  Enhanced Agent Customization: Agents can now personalize registration pop-up interactions and text, and integrate website login via Google and Facebook.
+  Bug Fixes: Resolved various issues to improve system stability and performance.
+* Enhanced Agent Customization: Agents can now personalize registration pop-up interactions and text, and integrate website login via Google and Facebook.
+* Bug Fixes: Resolved various issues to improve system stability and performance.
+* Lofty Menu Update:After installing the plugin, users can enter a valid API key to preview a collection of beautifully designed pages. Ensure that Lofty Menu is selected under WordPress > Appearance > Menu. Then, navigate to Lofty IDX Plugin > IDX Pages, select any page to open, and explore all preset IDX pages with Lofty Virtual MLS.

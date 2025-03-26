@@ -5,6 +5,7 @@ export function useMap(mapObj, Maps, mapbox) {
     const polygonList = []
 
     function setCenter(center) {
+        console.log('setCenter')
         if(center.lng && center.lat) {
             map.setCenter(center);
         }
@@ -22,8 +23,7 @@ export function useMap(mapObj, Maps, mapbox) {
             map.getViewModel().setLookAtData(
                 {
                     bounds: linestring.getBoundingBox()
-                },
-                true
+                }
             );
         }
     }

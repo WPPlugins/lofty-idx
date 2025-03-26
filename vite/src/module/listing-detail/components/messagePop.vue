@@ -1,6 +1,6 @@
 <template>
   <pop ref="popRef" :allowClose="false">
-    <div class="message-pop get-touch">
+    <div class="lofty-message-pop get-touch">
       <div class="title">GET IN TOUCH<i class="lofty_iconfont lofty-icon-close" @click="close"></i></div>
       <div v-if="isLeaved" class="is-leaved">
         <div class="lofty_iconfont lofty-icon-success"></div>
@@ -39,8 +39,8 @@ function close() {
   document.body.classList.remove("lofty-overflow-hidden");
 }
 </script>
-<style scoped lang="scss">
-.message-pop {
+<style lang="scss">
+.lofty-message-pop {
   width: 100vw;
   background: #fff;
   padding: 30px 15px;

@@ -6,6 +6,13 @@
         <i class="lofty_iconfont lofty-icon-delete" @click="deleteSearch"></i>
       </span>
       <span class="search-date">{{ createTime }}</span>
+      <Select class="alert-select" v-model="search.alertFrequency" :list="frequencyList" size="small">
+        <template v-slot:label="{ label }">
+          <span class="mail-label">Property Alert
+            <span class="mail-value">{{label}}</span>
+          </span>
+        </template>
+      </Select>
     </div>
     <div class="search-tag-list" ref="tagRef">
       <div v-for="(tag, index) in tagList" v-show="index < hideCount" class="tag">
@@ -31,10 +38,11 @@
 <script setup>
 import HouseCard from "@/components/house-card/index.vue";
 import HouseSkeleton from "./houseSkeleton.vue";
+import Select from "@/components/select/index.vue";
 import http from "@/api/index.js";
 import houseFormat from "@/common/format/house-format.js";
 import numberFormat from "@/common/format/number-format.js";
-import { isMobile } from "@/util/index.js";
+import util, { isMobile } from "@/util/index.js";
 import { useConfirm } from '@/hooks/useConfirm.js';
 import dateFormat from '@/common/format/date-format.js';
 const { search } = defineProps({search: Object})
@@ -43,7 +51,7 @@ const emits = defineEmits(['refresh'])
 
 const searchParams = JSON.parse(search.searchCondition)
 let searchCondition = searchParams.origin.condition
-if(typeof searchCondition === 'object') {
+if (typeof searchCondition === 'object') {
   searchCondition = JSON.stringify(searchCondition)
 }
 const pageSize = getPageSize()
@@ -182,6 +190,26 @@ function goToListing() {
   a.click()
   document.body.removeChild(a)
 }
+
+const frequencyList = [
+  {label: 'Instantly', value: 0},
+  {label: 'Daily', value: 1},
+  {label: 'Weekly', value: 7},
+  {label: 'Biweekly', value: 14},
+  {label: 'Monthly', value: 28}
+]
+watch(()=> search.alertFrequency, changeFrequency)
+async function changeFrequency() {
+  const res = await http.post('/save-search/updateSnapshot', {
+    data: {
+      snapshotId: search.id,
+      frequency: search.alertFrequency
+    }
+  })
+  if(res.status.code === 0) {
+    util.toast('Update Successfully', 3000)
+  }
+}
 </script>
 <style lang="scss" scoped>
 @use "../house" as *;
@@ -195,6 +223,7 @@ function goToListing() {
   }
   .search-title {
     display: flex;
+    align-items: center;
     color: rgba(25, 25, 25, 1);
     font-size: 18px;
     font-family: 'font-bold';
@@ -216,6 +245,22 @@ function goToListing() {
       color: rgba(168, 168, 168, 1);
       font-family: 'font-regular';
       font-size: 14px;
+    }
+    .alert-select {
+      margin-left: 20px;
+      .mail-label {
+        font-size: 14px;
+        font-family: 'font-mon-regular';
+        color: rgba(168, 168, 168, 1);
+        font-weight: 500;
+      }
+      .mail-value {
+        font-size: 14px;
+        font-family: 'font-mon-medium';
+        font-weight: 500;
+        color: rgb(25,25,25);
+        margin: 0 6px;
+      }
     }
   }
 }

@@ -31,7 +31,7 @@ async function getRecommendList() {
 }
 
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 @use '../profile/house' as *;
 .list-card {
   width: calc((100% - 32px) / 3);

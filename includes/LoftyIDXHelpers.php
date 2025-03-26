@@ -6,8 +6,6 @@ defined('ABSPATH') || exit;
 
 class LoftyIDXHelpers
 {
-    const DEFAULT_HOUSE_IMG = LOFTY_IDX_URL . 'public/img/empty-listing.png';
-
     public static function get_page_id($page)
     {
         $page = apply_filters('lofty_idx_get_' . $page . '_page_id', get_option('lofty_idx_' . $page . '_page_id'));

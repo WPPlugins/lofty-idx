@@ -12,10 +12,6 @@ defined('ABSPATH') || exit;
 
 class LoftyIDXListingHelper
 {
-    const CDN_LISTING_EMPTY_IMG = LOFTY_IDX_URL . 'public/img/empty-listing-alpha.png';
-
-    const CDN_EMPTY_HOUSE_CARD_IMG = LOFTY_IDX_URL . 'public/img/empty-listing.png';
-
     public static function mergeSearchOptions($options, $params)
     {
         $options = array_merge($options, $params);

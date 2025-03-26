@@ -98,7 +98,7 @@ function positionCurrentImg() {
 }
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .swiper-previewImg-container {
   .previewImg-slide {
     height: 90vh;

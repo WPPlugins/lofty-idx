@@ -1,7 +1,8 @@
 <template>
   <div>
     <div class="lofty-detail-title">SAVED SEARCHES</div>
-    <div style="min-height: 300px">
+    <div style="min-height: 300px; position: relative;">
+      <Loading :loading="loading"></Loading>
       <div v-if="list.length === 0 && !loading" class="no-favorite-listing">
         <img :src="empty" width="240" height="240" alt="">
         <div class="tip">You don’t have any saved searches yet.</div>
@@ -27,6 +28,7 @@ import Image from '@/static/no-saved-search-yet.png'
 import SearchResult from './components/searchResult.vue';
 import http from "@/api/index.js";
 import StandardPage from "@/components/pagination/standard.vue";
+import Loading from "@/components/loading/index.vue";
 const empty = LoftyIdxUtils.static_url(Image);
 
 const pageIndex = ref(1)
@@ -54,7 +56,7 @@ function getStart() {
   document.body.removeChild(a)
 }
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 @use './house' as *;
 .no-favorite-listing {
   margin-bottom: 20px;

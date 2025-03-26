@@ -4,7 +4,7 @@ import Page from './index.vue';
 import Login from './login.vue';
 import { userState } from '@/common/sign-log/user.js'
 
-userState.checkLogin(()=>{
+userState.initState(()=>{
     if(userState.loginStatus) {
         createApp(Page).mount('#lofty-app')
     } else {

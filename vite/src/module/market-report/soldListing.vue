@@ -55,6 +55,6 @@ function moreClick() {
   document.body.removeChild(a)
 }
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 @use './house' as *;
 </style>

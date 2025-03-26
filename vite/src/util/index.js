@@ -461,7 +461,6 @@ export const {
     isMobile,
     setStorage,
     getStorage,
-    modifyImgSrc,
     debounce,
     throttle,
     isObject,

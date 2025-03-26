@@ -62,7 +62,7 @@ function changeStep2() {
   currentStep.value = 3
 }
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 .lofty-home-valuation-content {
   position: relative;
   min-height: 800px;

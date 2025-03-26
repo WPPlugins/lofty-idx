@@ -1,5 +1,5 @@
 <template>
-  <div :class="['tooltip-wrapper', wrapCls]"
+  <div :class="['lofty-tooltip-wrapper', wrapCls]"
        v-out-click="hide"
        @click="show"
        @mouseenter="mouseenter"
@@ -7,7 +7,7 @@
     <div class="trigger" ref="trigger">
       <slot name="trigger"></slot>
     </div>
-    <div class="tooltip" ref="tooltip" v-show="showTooltip">
+    <div class="lofty-tooltip" ref="tooltip" v-show="showTooltip">
       <slot name="content"></slot>
     </div>
   </div>
@@ -64,7 +64,7 @@ watch(showTooltip, (newVal) => {
 <style scoped lang="scss">
 @use "@/styles/common/variables" as *;
 @use "@/styles/common/mixins" as *;
-.tooltip-wrapper {
+.lofty-tooltip-wrapper {
   position: relative;
   display: inline-block;
 }
@@ -73,7 +73,7 @@ watch(showTooltip, (newVal) => {
   cursor: pointer;
 }
 
-.tooltip {
+.lofty-tooltip {
   margin-top: 5px;
   position: absolute;
   left: 0;

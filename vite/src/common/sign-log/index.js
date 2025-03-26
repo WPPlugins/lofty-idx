@@ -3,13 +3,11 @@ import SignLog from "./index.vue";
 import { createApp } from 'vue'
 
 export default function checkLogin(callback) {
-  return userState.checkLogin((loggedIn) => {
-    if (loggedIn) {
-      callback?.();
+    if (userState.loginStatus && typeof callback === 'function') {
+      callback();
     } else {
       showSignIn(callback);
     }
-  });
 }
 
 export function showSignIn(callback, account = '') {

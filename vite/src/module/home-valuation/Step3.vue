@@ -1,5 +1,5 @@
 <template>
-  <div class="home-valuation-step3">
+  <div class="lofty-home-valuation-step3">
     <Loading :loading="loading"></Loading>
     <div v-show="!loading" class="home-map-container">
       <StepMap :address="address"></StepMap>
@@ -146,8 +146,8 @@ function pushLocation() {
   window.history.replaceState({}, "", url);
 }
 </script>
-<style scoped lang="scss">
-.home-valuation-step3 {
+<style lang="scss">
+.lofty-home-valuation-step3 {
   display: flex;
   margin-top: 50px;
   padding: 0 40px 40px 40px;
@@ -277,7 +277,7 @@ function pushLocation() {
     align-items: flex-end;
     @include media-600 {
       flex-wrap: wrap;
-      :deep(.tooltip) {
+      :deep(.lofty-tooltip) {
         left: -100px;
       }
     }

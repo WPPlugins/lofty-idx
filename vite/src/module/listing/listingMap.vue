@@ -137,6 +137,7 @@ watch(listings, () => {
 })
 })
 
+// hideMap切换到showMap的时候，地图中心点应该切换到第一个房源的地方
 watch(showMap, (val) => {
   if(val && listings.value[0]) {
     const house = listings.value[0]
@@ -194,7 +195,7 @@ async function getGeometry(location) {
 }
 
 
-const debounceSearch = util.debounce(searchMap, 300)
+const debounceSearch = util.debounce(searchMap, 300);
 function initMap(mapView) {
   map.value = mapView
   mapView.addEventListener('dragend',  ()=>{

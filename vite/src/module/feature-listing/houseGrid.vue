@@ -21,7 +21,7 @@
         <img :src="house.mlsLogo" :alt="house.mlsOrg.name">
       </div>
     </div>
-    <i @click="toggleCollect" :class="['lofty_iconfont', house.collectStatus ? 'lofty-icon-heart-fill' : 'lofty-icon-heart']"></i>
+    <i @click="toggleCollect" style="font-size: 24px;" :class="['lofty_iconfont', house.collectStatus ? 'lofty-icon-heart-fill' : 'lofty-icon-heart']"></i>
   </div>
 </template>
 
@@ -35,7 +35,7 @@ function toggleCollect() {
   })
 }
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 @use "./icon-heart" as *;
 .lofty-house-card-grid {
   position: relative;

@@ -79,4 +79,19 @@ const { title, description } = defineProps({
     }
   }
 }
+.form-groups {
+  padding: 22px 20px 20px;
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    row-gap: 8px;
+    margin-bottom: 20px;
+    label {
+      min-width: 100px;
+      font-weight: 500;
+      font-size: 11px;
+      color: $gray-800;
+    }
+  }
+}
 </style>

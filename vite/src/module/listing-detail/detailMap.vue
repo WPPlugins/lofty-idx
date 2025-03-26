@@ -156,7 +156,7 @@ onMounted(()=>{
 })
 
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 .lofty-detail-map {
   .lofty-school-map-container {
     width: 100%;

@@ -34,8 +34,6 @@ class LoftyIDXInstall
      */
     do_action('lofty_idx_admin_installed');
     
-
-    do_action('lofty_idx_add_internal_routes_to_menu');
   }
 
   public static function uninstall()

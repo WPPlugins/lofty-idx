@@ -33,7 +33,7 @@
                                 :key="moreN"
                                 @click="selectPage(moreN)"
                             >
-                                <a @click.prevent="">{{ moreN }}</a>
+                                <span @click.prevent="">{{ moreN }}</span>
                             </li>
                         </ul>
                     </template>
@@ -55,7 +55,7 @@ export default {
     mixins:[index]
 }
 </script>
-<style lang="scss" scoped>
+<style lang="scss">
 @use 'index.scss' as *;
 .comp-pagination.standard {
     .page-left {
@@ -92,7 +92,7 @@ export default {
         background-color: #111;
         color: #fff !important;
       }
-      a {
+      span {
         text-decoration: none;
         color: inherit;
         background: transparent!important;

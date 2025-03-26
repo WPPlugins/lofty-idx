@@ -1,3 +1,4 @@
+import '@/styles/global.scss';
 import { createApp } from 'vue'
 import { createModule } from '@/module';
 import { initStore } from './store.js';
@@ -5,11 +6,10 @@ import ListingSlider from "./listingSlider.vue";
 import ListingGrid from "./listingGrid.vue";
 import ListingGallery from "./listingGallery.vue";
 import { userState } from "@/common/sign-log/user.js";
-
-
+import { featureListingTrigger } from "@/common/popup-trigger.js";
+userState.initState(featureListingTrigger);
 jQuery('.lofty-feature-listing-page').ready(function () {
     const modules = document.querySelectorAll('.lofty-feature-listing-page')
-    userState.checkLogin();
     modules.forEach( m => {
         const moduleId = m.getAttribute('id')
         const module = createModule(moduleId)

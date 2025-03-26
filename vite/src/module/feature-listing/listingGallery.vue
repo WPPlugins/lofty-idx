@@ -36,7 +36,7 @@ const { id, config } = defineProps({ id: String, config: Object });
 const { list, showMore, moreText, moreClick } = store[id];
 const backgroundImage = LoftyIdxUtils.static_url(BgImage);
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 .lofty-feature-listing-gallery {
   position: relative;
   padding-top: 80px;

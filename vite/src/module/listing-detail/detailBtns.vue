@@ -10,7 +10,7 @@
       <span>Share</span>
     </div>
     <template #menu>
-      <ul class="links">
+      <ul class="lofty-links">
         <li v-for="item in menuItems" @click.prevent="(()=> item.fn?.())">
           <component :is="item.icon" />
           <span>{{ item.name }}</span>
@@ -103,7 +103,7 @@ function copyLink(){
 }
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
  .lofty-btn-item:hover::after {
      content: '';
      width: 100%;
@@ -113,7 +113,7 @@ function copyLink(){
      top: 0;
      background-color: rgba(17, 17, 17, 0.05);
  }
- .links {
+ .lofty-links {
     background-color: #fff;
     padding: 10px;
     > li {

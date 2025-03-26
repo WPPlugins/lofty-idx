@@ -39,8 +39,6 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
 
     // register nav menus
     add_action( 'after_setup_theme', [$this, 'register_menus_locations'], 100 );
-
-    add_action('lofty_idx_add_internal_routes_to_menu', [$this, 'add_internal_routes_to_menu'], 200);
   }
 
   public function add_display_post_states($post_states, $post)
@@ -132,73 +130,6 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
     register_nav_menus( $lofty_locations );
   }
 
-  function add_internal_routes_to_menu()
-  {
-    // First, check if a menu exists or create one
-    $menu_name = 'Lofty IDX';
-    $menu_exists = wp_get_nav_menu_object($menu_name);
-
-    $routes=LoftyIDXRouter::getRoutes();
-
-    if (!$menu_exists) {
-      $menu_id = wp_create_nav_menu($menu_name);
-    } else {
-      $menu_id = $menu_exists->term_id;
-    }
-
-    // Define your internal routes, or get routes from api
-    $internal_routes = array(
-      [
-        'title' => 'Home',
-        'url' => '/',
-        'order' => 1
-      ],
-      [
-        'title' => 'Featured',
-        'url' => $routes['feature-listing']['url'] ?? '/feature-listing',
-        'order' => 2
-      ],
-      [
-        'title' => 'Search',
-        'url' => $routes['listing']['url'] ?? '/listing',
-        'order' => 3
-      ],
-      [
-        'title' => 'Profile',
-        'url' => '/profile',
-        'order' => 4
-      ]
-    );
-
-    // Add each route as a menu item
-    foreach ($internal_routes as $route) {
-      // Check if menu item already exists
-      $existing_items = wp_get_nav_menu_items($menu_id);
-      $item_exists = false;
-
-      foreach ($existing_items as $existing_item) {
-        if ($existing_item->type === 'custom' && $existing_item->url == home_url($route['url'])) {
-          $item_exists = true;
-          break;
-        }
-      }
-
-      if (!$item_exists) {
-        wp_update_nav_menu_item($menu_id, 0, [
-          'menu-item-title' => $route['title'],
-          'menu-item-url' => home_url($route['url']),
-          'menu-item-status' => 'publish',
-          'menu-item-type' => 'custom',
-          'menu-item-position' => $route['order']
-        ]);
-      }
-    }
-
-    // set this menu as a theme location, as primary menu
-    $locations = get_theme_mod('nav_menu_locations');
-    $locations['primary-menu'] = $menu_id;
-    set_theme_mod('nav_menu_locations', $locations);
-  }
 
   public function settings_validate($input)
   {
@@ -209,13 +140,15 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
     return $values;
   }
 
-  public function lofty_idx_api_key_callback()
-  {
-    printf(
-      '<input type="text" id="lofty_idx_api_key" name="lofty_idx_settings[lofty_idx_api_key]" value="%s" />',
-      isset($this->options['lofty_idx_api_key']) ? esc_attr($this->options['lofty_idx_api_key']) : ''
-    );
-  }
+    function lofty_idx_api_key_callback() {
+        $options = get_option('lofty_idx_settings', []);
+        $api_key = isset($options['lofty_idx_api_key']) ? esc_textarea($options['lofty_idx_api_key']) : '';
+        printf(
+            '<textarea id="lofty_idx_api_key" name="lofty_idx_settings[lofty_idx_api_key]" rows="5" cols="50">%s</textarea>',
+            $api_key
+        );
+    }
+
 
   public function settings_section_info()
   {
@@ -223,22 +156,54 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
   }
 
   public function settings_page_render()
-  {
-    $this->options = get_option('lofty_idx_settings');
-?>
-    <div class="wrap">
-      <h1>Lofty IDX Settings</h1>
-      <p>Description Strings</p>
-      <form method="post" action="options.php">
-        <?php
-        settings_fields('lofty_idx_settings_group');
-        do_settings_sections('lofty-idx-settings-admin');
-        submit_button();
+    {
+        $this->options = get_option('lofty_idx_settings');
         ?>
-      </form>
-    </div>
-<?php
-  }
+        <div class="wrap">
+            <h1>Lofty IDX Settings</h1>
+            <p>Description Strings</p>
+            <form id="lofty-settings-form" method="post" action="options.php">
+                <?php
+                settings_fields('lofty_idx_settings_group');
+                do_settings_sections('lofty-idx-settings-admin');
+                submit_button('Save Changes', 'primary', 'button', true, array('id'=>'lofty-save-button'));
+                ?>
+            </form>
+        </div>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const form = document.getElementById("lofty-settings-form");
+                form.addEventListener("submit", function (event) {
+                    event.preventDefault();
+                    if(['127.0.0.1','localhost'].includes(window.location.hostname)) {
+                        form.submit();
+                        return;
+                    }
+                    fetch(`/wp-admin/admin-ajax.php?action=lofty_idx&path=${encodeURIComponent('/wp-plugin/token/key/check')}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            apiKey: event.target.lofty_idx_api_key.value,
+                            domain: window.location.hostname
+                        })
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.status.code === 0) {
+                                form.submit(); // 通过验证后，手动提交表单
+                            } else {
+                                alert(data.status.msg);
+                            }
+                        })
+                        .catch(error => {
+                            alert("Connected failed. Please mail wpidxsupport@lofty.com for help");
+                        });
+                });
+            });
+        </script>
+        <?php
+    }
 
   public function disable_post_deletion($actions, $post)
   {

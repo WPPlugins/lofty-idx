@@ -1,5 +1,5 @@
 <template>
-  <div class="home-valuation-step1">
+  <div class="lofty-home-valuation-step1">
     <div class="address-body">
       <div class="address-input-container">
         <input class="address-input"
@@ -23,7 +23,7 @@
       </div>
       <div v-if="step1.showUnit" class="shu-line"></div>
       <input v-if="step1.showUnit" v-model="unit" class="unit-input" placeholder="Unit"/>
-      <div class="lofty-btn next-btn" @click="submit">{{step1.buttonText}}</div>
+      <div class="lofty-btn lofty-next-btn" @click="submit">{{step1.buttonText}}</div>
     </div>
   </div>
 </template>
@@ -109,8 +109,8 @@ function clearLocation() {
   showSuggest.value = false
 }
 </script>
-<style scoped lang="scss">
-.home-valuation-step1 {
+<style lang="scss">
+.lofty-home-valuation-step1 {
   position: relative;
   z-index: 12;
   color: #fff;
@@ -228,11 +228,12 @@ function clearLocation() {
       width: 80px;
       border-radius: 0;
       border: none;
+      padding-left: 10px;
       @include media-600 {
         width: 60px;
       }
     }
-    .next-btn {
+    .lofty-next-btn {
       line-height: 60px;
       min-width: 200px;
       @include media-600 {

@@ -1,53 +1,53 @@
 <template>
   <pop ref="popRef" :allowClose="false">
-    <div v-show="mobileScheduled && isMobile" class="schedule-pop is-scheduled">
+    <div v-show="mobileScheduled && isMobile" class="lofty-schedule-pop is-scheduled">
       <div class="title">Your Request was Received!<i class="lofty_iconfont lofty-icon-close" @click="close"></i>
       <div class="scheduled-desc">We'll be in touch to confirm our meeting</div>
       <div class="scheduled-date">{{formatDate(params.startTime)}}</div>
       <div class="scheduled-time">{{ dateFormat('hh:mmp', params.startTime) }} - {{ dateFormat('hh:mmp', params.endTime) }}</div>
-      <div class="lofty-btn schedule-tour" @click="mobileScheduled = false">Schedule Again</div>
+      <div class="lofty-btn lofty-schedule-tour" @click="mobileScheduled = false">Schedule Again</div>
       </div>
     </div>
-    <div v-show="!isScheduled && !mobileScheduled" class="schedule-pop">
+    <div v-show="!isScheduled && !mobileScheduled" class="lofty-schedule-pop">
       <div class="title">REQUEST A TOUR<i class="lofty_iconfont lofty-icon-close" @click="close"></i></div>
       <div class="lofty-tour-type-tab">
         <div class="tab-type" :class="{active: tourType === 'tour_info'}" @click="tourType='tour_info'">In-Person</div>
         <div class="tab-type" :class="{active: tourType === 'virtual_tour'}" @click="tourType='virtual_tour'">Virtual Tour</div>
       </div>
       <swiper-calendar class="lofty-swiper-calendar" :id="id" :slides-per-view="slidesPerView"></swiper-calendar>
-      <div class="select-time">Start Time</div>
+      <div class="lofty-select-time">Start Time</div>
       <Dropdown hide-arrow :top="40" :menu-style="{padding: 0}" mobile-fix @toggle="startOpen=$event">
-        <div class="dropdown-time" :class="{open: startOpen}">
+        <div class="lofty-dropdown-time" :class="{open: startOpen}">
           <i class="lofty_iconfont lofty-icon-time"></i>
           <span>{{ dateFormat('hh:mm p', startTime) }}</span>
           <i v-show="!startOpen" class="lofty_iconfont lofty-icon-arrow_01_down"></i>
           <i v-show="startOpen" class="lofty_iconfont lofty-icon-arrow_01_up"></i>
         </div>
         <template #menu>
-          <ul class="time-list">
+          <ul class="lofty-time-list">
             <li v-for="item in startList" :class="{active: item === startTime}" class="time-item" @click="startTime = item">
               {{ dateFormat('hh:mm p', item) }}
             </li>
           </ul>
         </template>
       </Dropdown>
-      <div class="select-time">End Time</div>
+      <div class="lofty-select-time">End Time</div>
       <Dropdown hide-arrow :top="40" :menu-style="{padding: 0}" mobile-fix @toggle="endOpen=$event">
-        <div class="dropdown-time" :class="{open: endOpen}">
+        <div class="lofty-dropdown-time" :class="{open: endOpen}">
           <i class="lofty_iconfont lofty-icon-time"></i>
           <span>{{ dateFormat('hh:mm p', endTime) }}</span>
           <i v-show="!endOpen" class="lofty_iconfont lofty-icon-arrow_01_down"></i>
           <i v-show="endOpen" class="lofty_iconfont lofty-icon-arrow_01_up"></i>
         </div>
         <template #menu>
-          <ul class="time-list">
+          <ul class="lofty-time-list">
             <li v-for="item in endList" :class="{active: item === endTime}" class="time-item" @click="endTime = item">
               {{ dateFormat('hh:mm p', item) }}
             </li>
           </ul>
         </template>
       </Dropdown>
-      <div class="lofty-btn schedule-tour" @click="submit">Schedule a Tour</div>
+      <div class="lofty-btn lofty-schedule-tour" @click="submit">Schedule a Tour</div>
     </div>
   </pop>
 </template>
@@ -142,8 +142,8 @@ function close() {
 const startOpen = ref(false)
 const endOpen = ref(false)
 </script>
-<style scoped lang="scss">
-.schedule-pop {
+<style lang="scss">
+.lofty-schedule-pop {
   background: #fff;
   width: 610px;
   padding: 30px;
@@ -166,14 +166,14 @@ const endOpen = ref(false)
     }
   }
 }
-.select-time {
+.lofty-select-time {
   margin-top: 20px;
   margin-bottom: 8px;
   font-size: 14px;
   font-family: 'font-medium';
   color: rgba(80, 80, 80, 1);
 }
-.dropdown-time {
+.lofty-dropdown-time {
   border: solid 1px rgba(218, 218, 218, 0.5);
   height: 36px;
   display: flex;
@@ -192,10 +192,10 @@ const endOpen = ref(false)
     margin-right: 10px;
   }
 }
-.dropdown-time.open {
+.lofty-dropdown-time.open {
   border-color: #111;
 }
-.time-list {
+.lofty-time-list {
   max-height: 200px;
   overflow: auto;
   @include media-600 {
@@ -225,8 +225,9 @@ const endOpen = ref(false)
     background: rgba(17, 17, 17, 0.051);
   }
 }
-.schedule-tour {
+.lofty-schedule-tour {
   height: 50px;
   line-height: 50px;
+  margin-top: 20px;
 }
 </style>

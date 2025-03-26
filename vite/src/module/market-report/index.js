@@ -6,9 +6,10 @@ import NewListing from "./newListing.vue";
 import PendingListing from "./pendingListing.vue";
 import SoldListing from "./soldListing.vue";
 import { userState } from "@/common/sign-log/user.js";
+userState.initState();
+
 jQuery('.lofty-market-report-page').ready(function () {
     const modules = document.querySelectorAll('.lofty-market-report-page');
-    userState.checkLogin();
     modules.forEach( m => {
         const moduleId = m.getAttribute('id')
         const module = createModule(moduleId)

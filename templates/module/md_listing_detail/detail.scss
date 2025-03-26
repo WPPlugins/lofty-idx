@@ -3,12 +3,16 @@
     @content;
   }
 }
+.lofty-listing-detail-page {
+  width: 100%;
+}
 .lofty-listing-detail {
   position: relative;
 }
 .lofty-detail-info {
   width: 90%;
   margin: auto;
+  position: unset;
   .lofty-detail-address {
     font-size: 24px;
     font-weight: 600;

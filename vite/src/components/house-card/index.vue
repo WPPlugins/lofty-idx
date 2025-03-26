@@ -54,7 +54,7 @@ function toggleCollect() {
   })
 }
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 .lofty-house-item {
   .lofty-house-img {
     height: 230px;
@@ -114,6 +114,8 @@ function toggleCollect() {
     bottom: 10px;
     cursor: pointer;
     font-size: 24px;
+    width: 27px;
+    height: 24px;
   }
   .lofty-icon-heart-fill {
     color: rgba(240, 69, 76, 1);

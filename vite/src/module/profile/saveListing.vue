@@ -1,13 +1,13 @@
 <template>
   <div>
     <div class="lofty-detail-title">
-      <span v-if="counts" style="margin-right: 10px">{{ counts }}</span>SAVED LISTINGS
+      <span v-if="counts" style="margin-right: 10px">{{ counts }}</span>SAVED LISTING{{counts > 1?'S':''}}
     </div>
     <div class="save-result">
       <Loading :loading="loading"></Loading>
       <div v-if="list.length === 0 && !loading" class="no-favorite-listing">
         <img :src="empty" width="240" height="240" alt="">
-        <div class="tip">You Don’t have any saved listings yet</div>
+        <div class="tip">You don’t have any saved listings yet</div>
         <div class="desc">Simply browse our website and add properties to your favorites list. Collect more!</div>
         <div class="get-start" @click="getStart">Let's get started!</div>
       </div>
@@ -112,7 +112,7 @@ function getStart() {
   document.body.removeChild(a)
 }
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 @use './house' as *;
 .save-result {
   min-height: 300px;

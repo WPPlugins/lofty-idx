@@ -1,5 +1,5 @@
 <template>
-  <div class="school-panel">
+  <div class="lofty-school-panel">
     <template v-if="!showDetail">
       <div v-for="group in schoolGroups" v-show="showContent">
         <div class="group-title" @click="toggleOpen(group)">
@@ -26,7 +26,7 @@
       </div>
     </template>
     <template v-else>
-      <div class="school-detail" v-show="showContent">
+      <div class="lofty-school-detail" v-show="showContent">
         <div class="back-to-list" @click="showDetail = false">
           <span class="lofty_iconfont lofty-icon-prev"></span>Back To Previous
         </div>
@@ -100,8 +100,8 @@ function showSchoolDetail(school) {
   showDetail.value = true
 }
 </script>
-<style scoped lang="scss">
-.school-panel {
+<style lang="scss">
+.lofty-school-panel {
   background: #fff;
   width: 400px;
   .group-title {
@@ -180,7 +180,7 @@ function showSchoolDetail(school) {
     background: rgba(218, 218, 218, 0.5);
   }
 }
-.school-detail {
+.lofty-school-detail {
   padding: 30px 20px;
   @include media-600 {
     padding-left: 0;

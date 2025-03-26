@@ -1,5 +1,5 @@
 <template>
-  <div class="swiper-calendar-view">
+  <div class="lofty-swiper-calendar-view">
     <swiper-container ref="swiper" class="swiper-calendar-container"
         :init="false"
         :space-between="10"
@@ -55,8 +55,8 @@ onMounted(()=>{
   initSwiper()
 })
 </script>
-<style scoped lang="scss">
-.swiper-calendar-view {
+<style lang="scss">
+.lofty-swiper-calendar-view {
   position: relative;
   .day-prev-button {
     left: 0;
@@ -95,7 +95,6 @@ onMounted(()=>{
     .day-num {
       font-size: 20px;
       font-family: 'font-bold';
-      margin: 5px 0;
       color: rgba(25, 25, 25, 1);
     }
   }

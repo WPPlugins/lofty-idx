@@ -1,6 +1,6 @@
 <template>
   <div class="market-report-three-data">
-    <div class="three-card-wrap">
+    <div class="lofty-three-card-wrap">
       <div class="card" v-for="(card, key) in data" :class="{active: activeKey === key || isMobile}" @click="changeCard(key)">
         <div class="title">{{ card.title }}</div>
         <div class="value">
@@ -100,8 +100,8 @@ async function getChartData() {
   chartKey.value = Date.now()
 }
 </script>
-<style scoped lang="scss">
-.three-card-wrap {
+<style lang="scss">
+.lofty-three-card-wrap {
   display: flex;
   gap: 5px;
   position: relative;

@@ -2,6 +2,8 @@ import Latlng from '../js/latlng';
 import mapUtil from '../js/mapUtil';
 import util from '@/util';
 import numberFormat, { formatNumberForFixed } from '@/common/format/number-format';
+import { toRaw } from "vue";
+
 export default {
     emits: ['markerReady', 'update:active'],
     props: {
@@ -24,7 +26,7 @@ export default {
             popStyle: {},
             pointerStyle: {},
             popBottom: false,
-            parentDom:null
+            parentDom: null
         };
     },
     inject: ['mapbox', 'isMobile'],
@@ -227,13 +229,13 @@ class Marker {
 
     draw() {
         if (this.marker) {
-            var domEle = document.createElement('div');
+            let domEle = document.createElement('div');
             domEle.className = 'marker-dom needsclick';
             this.markerClassName && domEle.classList.add(this.markerClassName)
             if (this.marker.className) {
                 domEle.classList.add(this.marker.className);
             }
-            var domIcon = new window.H.map.DomIcon(domEle, {
+            let domIcon = new window.H.map.DomIcon(domEle, {
                 onAttach: clonedElement => {
                     if (this.marker) {
                         this.marker.parentDom = clonedElement;
@@ -254,7 +256,11 @@ class Marker {
 
     destroy() {
         if (!this.map) return;
-        this.map.removeObject(this.domMarker);
+        const objects = this.map.getObjects();
+        const findMarker = objects.find(t => toRaw(t) === this.domMarker || t === this.domMarker)
+        if (findMarker) {
+            this.map.removeObject(findMarker);
+        }
         this.domMarker = null;
         this.map = null;
         this.lat = null;

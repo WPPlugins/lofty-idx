@@ -1,11 +1,11 @@
 <template>
   <div>
-    <div v-if="isMobile" class="logout-button" @click="logout">
+    <div v-if="isMobile" class="lofty-logout-button" @click="logout">
         <i class="lofty_iconfont lofty-icon-map_01"></i>
         <span>Logout</span>
     </div>
     <Tabs v-model="componentName" :tabs="tabs">
-      <span v-if="!isMobile" class="logout-button" @click="logout">
+      <span v-if="!isMobile" class="lofty-logout-button" @click="logout">
         <i class="lofty_iconfont lofty-icon-export"></i>
         <span>Logout</span>
       </span>
@@ -35,7 +35,7 @@ const tabs = [
 ]
 
 function logout() {
-  http.get('/logout').then(()=> {
+  http.get('/lofty-logout').then(()=> {
     window.location.reload()
   })
 }
@@ -46,8 +46,8 @@ function refresh() {
   })
 }
 </script>
-<style scoped lang="scss">
-.logout-button {
+<style lang="scss">
+.lofty-logout-button {
   display: flex;
   align-items: center;
   padding: 0 15px;

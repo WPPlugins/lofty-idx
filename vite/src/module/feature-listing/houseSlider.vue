@@ -38,7 +38,7 @@ function toggleCollect() {
   })
 }
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 @use "./icon-heart" as *;
 .lofty-feature-listing-house {
   height: 100%;
@@ -90,6 +90,7 @@ function toggleCollect() {
   .lofty-icon-heart-fill, .lofty-icon-heart{
     right: 30px;
     top: 110px;
+    font-size: 24px;
     @include media-600 {
       right: 20px;
       top: 180px;

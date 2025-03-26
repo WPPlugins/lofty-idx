@@ -2,7 +2,7 @@
   <div class="lofty-listing-slider">
     <img class="img-background" :src="backgroundImage" alt="">
     <div class="mask"></div>
-    <div v-if="list.length===1" class="single-house">
+    <div v-if="list.length===1" class="lofty-single-house">
       <house-slider :house="list[0]"></house-slider>
     </div>
     <swiper-container
@@ -112,8 +112,8 @@ function init() {
 const swiperRef = useTemplateRef('swiperRef')
 
 </script>
-<style scoped lang="scss">
-.single-house {
+<style lang="scss">
+.lofty-single-house {
   width: 100%;
   @include media-600 {
     height: 400px;

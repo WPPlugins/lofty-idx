@@ -1,3 +1,6 @@
+.lofty-feature-listing-page {
+  width: 100%;
+}
 .lofty-feature-listing-page .lofty-house-base span + span:before {
   content: "|";
   color: #fff;
@@ -20,5 +23,3 @@
     word-break: break-word;
   }
 }
-
-/*# sourceMappingURL=style.css.map */

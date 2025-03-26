@@ -203,6 +203,7 @@ export default {
     }
     .position-wrapper {
         padding: 8px 15px 20px 15px;
+        position: static;
         .select-container {
             display: flex;
             align-items: center;

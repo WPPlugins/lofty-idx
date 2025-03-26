@@ -1,6 +1,6 @@
 <template>
   <div class="lofty-feature-listing-grid">
-    <div class="grid-house-list">
+    <div class="lofty-grid-house-list">
       <house-grid :style="houseStyle"  v-for="house in list" :house="house" :key="house.id"></house-grid>
     </div>
     <div v-if="showMore" class="lofty-more" @click="moreClick">
@@ -25,8 +25,8 @@ const houseStyle = computed(()=>{
   }
 })
 </script>
-<style scoped lang="scss">
-.grid-house-list {
+<style lang="scss">
+.lofty-grid-house-list {
   display: flex;
   flex-wrap: wrap;
   font-size: 0;

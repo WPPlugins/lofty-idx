@@ -2,7 +2,7 @@
   <div class="lofty-market-report-title">
     <p class="page-title">Pending Listings</p>
   </div>
-  <div v-if="list.length>0 && !loading" class="lofty-listing">
+  <div v-if="list.length>0 && !loading" class="lofty-listing pending-listing">
     <house-card class="list-card" v-for="house in list" :house="house"></house-card>
   </div>
   <div v-if="list.length>0&&!loading" @click="moreClick" class="lofty-more">More</div>
@@ -54,9 +54,16 @@ function moreClick() {
   document.body.removeChild(a)
 }
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 @use './house' as *;
 .lofty-market-report-title {
   margin-top: 80px;
+}
+.pending-listing {
+  .lofty-icon-heart-fill, .lofty-icon-heart {
+    right: 10px;
+    bottom: 15px;
+    top: unset;
+  }
 }
 </style>

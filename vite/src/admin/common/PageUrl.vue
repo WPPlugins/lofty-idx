@@ -17,13 +17,15 @@
             <i class="lofty_iconfont lofty-icon-checked_bold"></i>
           </span>
         </template>
+        <i class="lofty_iconfont lofty-icon-copy_02" @click="copyLink"></i>
       </div>
     </template>
   </div>
 </template>
 
 <script setup>
-import {ref, watch} from 'vue'
+import {ref, watch} from 'vue';
+import { useCopy } from '@/hooks/useCopy.js'
 
 const {initialVal, pageConfig} = defineProps({
   initialVal: String,
@@ -64,7 +66,10 @@ const confirm=()=> {
 const openPage=()=> {
   window.open(`${domain.value}/${model.value}`, '_blank')
 }
-
+const { copyCode } = useCopy()
+const copyLink = ()=>{
+  copyCode(`${domain.value}/${model.value}`)
+}
 defineExpose({
   cancel,
   confirm

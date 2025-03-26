@@ -52,10 +52,11 @@ ul {
 }
 .lofty-btn.disabled {
   cursor: not-allowed!important;
-  opacity: 0.8;
+  opacity: 0.3;
 }
 .lofty-btn[disabled] {
   cursor: no-drop!important;
+  opacity: 0.3;
 }
 .lofty-hidden {
   display: none;
@@ -65,7 +66,7 @@ ul {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.lofty-link {
+.lofty-link, .lofty-a-link {
   color: rgba(76, 132, 255, 1);
   text-decoration: underline;
   cursor: pointer;

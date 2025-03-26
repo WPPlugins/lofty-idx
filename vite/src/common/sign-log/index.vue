@@ -1,15 +1,15 @@
 <template>
-  <pop ref="popRef" :on-close="close">
+  <pop ref="popRef" :on-close="close" :allowClose="allowClose">
     <login-form :callback="afterLogin" :account="account"></login-form>
   </pop>
 </template>
 <script setup>
 import LoginForm from '@/components/login-form/index.vue';
 import pop from '@/components/pop/index.vue';
-import util from "@/util/index.js";
-const popRef = useTemplateRef('popRef')
-
-const { callback, account } = defineProps({ callback : Function, account: String })
+import { userState } from "@/common/sign-log/user.js";
+const { callback, account } = defineProps({ callback : Function, account: String });
+const popRef = useTemplateRef('popRef');
+const allowClose = ref(true)
 function afterLogin() {
   if(callback) {
     callback()
@@ -18,11 +18,11 @@ function afterLogin() {
   popRef.value.$el.parentNode.remove()
 }
 function close() {
-  util.setStorage("no_popup", 1, 1000 * 60 * 60);
   popRef.value.$el.parentNode.remove()
 }
 
 onMounted(()=>{
   popRef.value.open();
+  allowClose.value = userState.commonData.triggerRule.allowClose
 })
 </script>

@@ -1,3 +1,7 @@
+.lofty-listing-detail-page {
+  width: 100%;
+}
+
 .lofty-listing-detail {
   position: relative;
 }
@@ -5,6 +9,7 @@
 .lofty-detail-info {
   width: 90%;
   margin: auto;
+  position: unset;
 }
 .lofty-detail-info .lofty-detail-address {
   font-size: 24px;
@@ -397,5 +402,3 @@
     right: 15px;
   }
 }
-
-/*# sourceMappingURL=detail.css.map */

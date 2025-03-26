@@ -37,8 +37,10 @@
       <div class="save-search-pop-container">
         <div class="title">SAVE THIS SEARCH</div>
         <div class="save-search-pop-content">
-          <label>Name This Search</label>
+          <div class="label">Name This Search</div>
           <input v-model="searchName" placeholder="Type Something"/>
+          <div class="label mt20">Property Alert</div>
+          <Select class="mt20" v-model="mailFrequency" :list="mailList"/>
         </div>
         <div class="save-search-footer">
           <div class="footer-cancel" @click="close">Cancel</div>
@@ -58,6 +60,7 @@ import MoreFilter from "@/components/search-bar/moreFilter.vue";
 import MobileFilter from "./mobileFilter.vue";
 import LocationSuggestion from "@/components/search-bar/suggestion.vue";
 import Pop from "@/components/pop/index.vue"
+import Select from "@/components/select/index.vue";
 const props = defineProps({
   id: String,
 })
@@ -166,6 +169,14 @@ const disabledSaveSearchBtn = computed(() => {
 });
 
 const searchName = ref("");
+const mailFrequency = ref(7)
+const mailList = [
+  {label: 'Instantly', value: 0},
+  {label: 'Daily', value: 1},
+  {label: 'Weekly', value: 7},
+  {label: 'Biweekly', value: 14},
+  {label: 'Monthly', value: 28}
+]
 async function handleSave() {
   let __searchName = searchName.value.trim();
   if (__searchName) {
@@ -201,7 +212,8 @@ async function handleSave() {
     console.log('searchCondition', searchCondition)
     const params = {
       saveName: __searchName,
-      searchCondition: JSON.stringify(searchCondition)
+      searchCondition: JSON.stringify(searchCondition),
+      mailFrequency: mailFrequency.value
     };
     try {
       const res = await http.post("/wp-plugin/save-search/saveSearch", {
@@ -305,7 +317,7 @@ function close() {
 .save-search-pop-content {
   padding: 20px 30px;
   border-bottom: solid 1px rgba(218, 218, 218, 0.5);
-  label {
+  div.label {
     font-size: 14px;
   }
   input {

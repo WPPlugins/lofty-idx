@@ -1,12 +1,12 @@
 <template>
-  <div v-if="isMobile" class="request-tour-mobile">
+  <div v-if="isMobile" class="lofty-lofty-request-tour-mobile">
     <div class="get-touch-submit-btn" @click="openMessagePop">GET IN TOUCH</div>
-    <div class="lofty-btn schedule-tour" @click="openSchedulePop" v-if="!sold">Schedule a Tour</div>
+    <div class="lofty-btn schedule-tour-lofty" @click="openSchedulePop" v-if="!sold">Schedule a Tour</div>
   </div>
   <div v-else :style="{position: position}" class="right-panel">
 
     <template v-if="!sold">
-      <div v-if="!isScheduled" class="request-tour right-container">
+      <div v-if="!isScheduled" class="lofty-request-tour lofty-right-container">
         <div class="title">
           REQUEST A TOUR
           <Tooltip>
@@ -25,19 +25,19 @@
           <div class="tab-type" :class="{active: tourType === 'virtual_tour'}" @click="tourType='virtual_tour'">Virtual Tour</div>
         </div>
         <swiper-calendar class="lofty-swiper-calendar" :id="id"></swiper-calendar>
-        <div class="lofty-btn schedule-tour" @click="openSchedulePop">Schedule a Tour</div>
+        <div class="lofty-btn schedule-tour-lofty" @click="openSchedulePop">Schedule a Tour</div>
       </div>
 
-      <div v-else class="is-scheduled right-container">
+      <div v-else class="is-scheduled lofty-right-container">
         <div class="title">Your Request was Received!</div>
         <div class="scheduled-desc">We'll be in touch to confirm our meeting</div>
         <div class="scheduled-date">{{formatDate(scheduleInfo.startTime)}}</div>
         <div class="scheduled-time">{{ dateFormat('hh:mmp', scheduleInfo.startTime) }} - {{ dateFormat('hh:mmp', scheduleInfo.endTime) }}</div>
-        <div class="lofty-btn schedule-tour" @click="openSchedulePop(true)">Schedule Again</div>
+        <div class="lofty-btn schedule-tour-lofty" @click="openSchedulePop(true)">Schedule Again</div>
       </div>
     </template>
 
-    <div class="get-touch right-container">
+    <div class="get-touch lofty-right-container">
       <div class="title">GET IN TOUCH</div>
       <div v-if="isLeaved" class="is-leaved">
         <div class="lofty_iconfont lofty-icon-success"></div>
@@ -167,7 +167,7 @@ onBeforeUnmount(()=>{
 })
 
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 .right-panel {
   top: 50px;
   right: 5%;
@@ -176,12 +176,12 @@ onBeforeUnmount(()=>{
 .is-scheduled {
   margin-top: 40px;
 }
-.request-tour {
+.lofty-request-tour {
   margin-top: 40px;
   height: 330px;
 }
 
-.request-tour-mobile {
+.lofty-lofty-request-tour-mobile {
   position: fixed;
   width: 100vw;
   bottom: 0;
@@ -213,7 +213,7 @@ onBeforeUnmount(()=>{
   font-size: 12px;
   font-family: 'font-regular';
 }
-.right-container {
+.lofty-right-container {
   border: rgba(218, 218, 218, 0.5) solid 1px;
   padding: 30px 20px;
   width: 350px;
@@ -227,8 +227,8 @@ onBeforeUnmount(()=>{
 }
 </style>
 <style lang="scss">
-.request-tour {
-  .tooltip {
+.lofty-request-tour {
+  .lofty-tooltip {
     left: -200px !important;
   }
 }
@@ -300,7 +300,7 @@ onBeforeUnmount(()=>{
 .lofty-swiper-calendar {
   margin-top: 20px;
 }
-.schedule-tour {
+.schedule-tour-lofty {
   margin-top: 30px;
   font-family: 'font-bold';
   font-size: 16px;

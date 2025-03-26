@@ -172,7 +172,7 @@ onMounted(getAllCriteriaList)
         color: $gray-800;
         margin: 0;
       }
-      .tooltip-wrapper{
+      .lofty-tooltip-wrapper{
         height: 16px;
         :deep(svg){
           path {

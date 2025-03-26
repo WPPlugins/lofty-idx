@@ -2,7 +2,7 @@ import http from "@/api";
 import axios from "axios";
 import util, { debounce, getQueryParams, objectToQuery } from '@/util';
 import { isValidValue } from "@/components/search-bar/util.js";
-import { showLoading } from "@/common/constant.js";
+import { showLoading } from "@/common/loading.js";
 import mapUtil from "@/components/map-here/js/mapUtil.js";
 import Latlng from "@/components/map-here/js/latlng.js";
 import formatHouse from "@/common/format/house-format.js";

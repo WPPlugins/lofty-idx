@@ -1,5 +1,5 @@
 <template>
-  <div class="home-valuation-step2">
+  <div class="lofty-home-valuation-step2">
     <div class="home-map-container">
       <StepMap :address="address"></StepMap>
     </div>
@@ -120,8 +120,8 @@ function resetError() {
   }, 3000)
 }
 </script>
-<style scoped lang="scss">
-.home-valuation-step2 {
+<style lang="scss">
+.lofty-home-valuation-step2 {
   display: flex;
   margin-top: 50px;
   padding: 0 40px 40px 40px;

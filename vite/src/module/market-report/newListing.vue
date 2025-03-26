@@ -115,12 +115,12 @@ onMounted(()=>{
 })
 </script>
 
-<style scoped lang="scss">
+<style lang="scss">
 .lofty-market-report-title {
   margin-top: 80px;
 }
 .lofty-status-tag {
-  width: 52px;
+  width: fit-content;
   height: 22px;
   position: absolute;
   right: 30px;

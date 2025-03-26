@@ -7,7 +7,7 @@ import HomeValuation from './index.vue'
 
 jQuery('.lofty-home-valuation-page').ready(function () {
     const modules = document.querySelectorAll('.lofty-home-valuation-page');
-    userState.checkLogin(()=>{
+    userState.initState(()=>{
         modules.forEach( m => {
             const moduleId = m.getAttribute('id')
             const module = createModule(moduleId)

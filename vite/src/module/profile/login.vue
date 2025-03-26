@@ -12,12 +12,6 @@ function callback() {
 </script>
 <style scoped lang="scss">
 .account-login-form {
-  width: fit-content;
   margin: auto;
-  :deep(.sign-title) {
-    font-size: 18px;
-    font-family: 'font-bold';
-    text-align: center;
-  }
 }
 </style>

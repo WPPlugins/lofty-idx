@@ -1,6 +1,6 @@
 <template>
   <div class="lofty-checkbox-inline" @click="toggleValue">
-    <div class="lofty-check">
+    <div class="lofty-check" :class="{checked: model}">
       <i :style="{visibility: model ? 'visible': 'hidden'}" class="lofty_iconfont lofty-icon-checked"></i></div>
   </div>
 </template>

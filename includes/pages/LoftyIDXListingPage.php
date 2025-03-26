@@ -3,7 +3,6 @@ namespace LoftyIDX\includes\pages;
 
 use LoftyIDX\includes\common\LoftyIDXListingHelper;
 use LoftyIDX\includes\common\LoftyIDXHouseHelper;;
-use LoftyIDX\includes\LoftyIDXHelpers;
 
 defined('ABSPATH') || exit;
 
