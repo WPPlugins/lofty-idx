@@ -2,6 +2,7 @@
 
 namespace LoftyIDX\includes\common;
 
+use LoftyIDX\includes\common\LoftyIDXListingHelper;
 use LoftyIDX\includes\LoftyIDXHelpers;
 use LoftyIDX\includes\common\LoftyIDXNumberFormatter;
 
@@ -9,6 +10,8 @@ defined('ABSPATH') || exit;
 
 class LoftyIDXHouseHelper
 {
+    public static $vowStatus = null;
+
     public static function getLng($key, $options = [])
     {
         $k = str_replace('common:house.', '', $key);
@@ -312,6 +315,10 @@ class LoftyIDXHouseHelper
         $isMobile = LoftyIDXHelpers::is_mobile();
 
         $mlsInfo = self::format_mls_info($data, $mls_list);
+        $targetMls = array_filter($mls_list, function($item) use($data) {
+            return $item['id'] === $data['mlsOrg']['id'];
+        });
+        $targetMls = reset($targetMls);
         $formatted = [
             'id' => $data['id'],
             'detailUrlTarget' => $isMobile ? '_self' : '_blank',
@@ -336,6 +343,7 @@ class LoftyIDXHouseHelper
             'latitude' => $data['latitude'],
             'longitude' => $data['longitude'],
             'showMls' => $mlsOrgHas74 && $data['mlsListingId'],
+            'showSoldPrice' => $targetMls['showSoldPrice'],
             'mlsid' => $data['mlsListingId'],
             'mlsLogo' => $mlsInfo['mlsLogo'],
             'soldDate' => $data['soldDate'],
@@ -384,7 +392,15 @@ class LoftyIDXHouseHelper
     /**
      * listing card data format
      */
-    public static function format_house_card(&$data) {
+    public static function format_house_card(&$data, $mlsList) {
+        $targetMls = array_filter($mlsList, function($item) use($data) {
+            return $item['id'] === $data['mlsOrg']['id'];
+        });
+        $targetMls = reset($targetMls);
+        $data['showSoldPrice'] = $targetMls['showSoldPrice'];
+        $data['isProtected'] = self::get_house_protected($data);
+        $data['loginStatus'] = isset($_COOKIE['lofty_idx_lead_id']);
+        $data['vowStatus'] = self::$vowStatus;
         $data['mlsOrg']['cardTemplate'] = preg_replace_callback('/#\{(.*?)}#/', function ($matches) use ($data) {
             $key = $matches[1];
             return $data[$key] ?? $matches[0];
@@ -415,52 +431,27 @@ class LoftyIDXHouseHelper
         $data['area'] = $area;
         $data['unit'] = $unit;
         $data['decimal'] = $decimal;
+        $data['showMls'] =  $data['mlsOrg']['mlsOrgHas74'] && $data['mlsListingId'];
     }
 
-    public static function modify_img_src($src)
+    public static function get_house_protected($house)
     {
-        $size = LoftyIDXHelpers::is_mobile() ? 600 : 1200;
-        $reg_image_size = "/\/(cdn|image|img).chime.me\//";
-        if (preg_match($reg_image_size, $src)) {
-            $arr = explode('/', $src);
-            $name = end($arr);
-            //  Remove the leading ' w or h and numbers and underscores
-            $name = preg_replace("/^(?:(?:w|h)\d+_)/", '', $name);
-            $arr[count($arr) - 1] = 'w' . $size . '_' . $name;
-            $src = implode('/', $arr);
+        $soldProtected = $house['mlsOrg']['soldProtected'];
+        $isLogin = isset($_COOKIE['lofty_idx_lead_id']);
+        if (is_null(self::$vowStatus) && $isLogin) {
+            self::$vowStatus = LoftyIDXListingHelper::getUserVowStatus();
         }
-        return $src;
-    }
+        // soldProtected 0 neither show ，1 mask only active，2 mask only sold，3 mask all
+        if (!$isLogin || !self::$vowStatus) {
+            $isSold = $house['listingStatus'] === 'Sold';
+            $isActive = $house['listingStatus'] === 'Active';
+            $isPending = $house['listingStatus'] === 'Pending';
 
-    public static function search_text($listing, $is_sold)
-    {
-        if (isset($listing["counts"]) && $listing["counts"] == 0) {
-            return '0 Properties';
+            return (in_array($soldProtected, [1, 5, 7]) && $isActive) ||
+                (in_array($soldProtected, [2, 5, 6]) && $isSold) ||
+                (in_array($soldProtected, [4, 6, 7]) && $isPending) ||
+                $soldProtected === 3;
         }
-        $counts = number_format($listing["counts"], 0, '.', ',');
-        $suffix = '';
-        $searchType = isset($listing["searchType"]) ? $listing["searchType"] : '';
-        if ($is_sold) {
-            if ($listing["counts"] == 1) {
-                return $counts . " Sold Property";
-            } else {
-                return $counts . " Sold Properties";
-            }
-        } elseif (!LoftyIDXHelpers::is_mobile()) {
-            switch ($searchType) {
-                case 'For Rent':
-                    $suffix = 'ForRent';
-                    break;
-                case 'For Sale':
-                    $suffix = 'ForSale';
-                    break;
-                case 'neighborhood':
-                    $suffix = 'AvailableNearby';
-                    break;
-                default:
-                    $suffix = 'Available';
-            }
-        }
-        return $listing["counts"] === 1 ? "1 Property " . $suffix : $counts . " Properties " . $suffix;
+        return false;
     }
 }

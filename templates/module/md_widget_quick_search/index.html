@@ -1,0 +1,26 @@
+{{ css('../../style/iconfont.css') }}
+{{ css('./style.css') }}
+{{ vite_js('src/module/widget-quick-search/index.js', ['jquery']) }}
+
+
+<div id='{{ moduleId }}' class='lofty-widget-quick-search-container'>
+  <div id="lofty-widget-quick-search-app">
+    <div class="lofty-widget-quick-search-preview {{ layout }}">
+      <div class="location-input-wrap">
+        <i class="lofty_iconfont lofty-icon-search"></i>
+        <input class="location-input" type="text" placeholder="Location Search">
+      </div>
+      {% for label in labels %}
+        <div class="lofty-query-label">
+          <span>{{ label }}</span>
+          <i class="lofty_iconfont lofty-icon-arrow_08_down"></i>
+        </div>
+      {% endfor %}
+      <button class="lofty-search-btn">Search</button>
+    </div>
+  </div>
+  <input id='lofty-data' value='{{ data }}' type='hidden'/>
+</div>
+
+{{ render_styles() }}
+{{ render_scripts()}}

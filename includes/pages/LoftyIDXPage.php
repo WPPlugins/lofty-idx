@@ -8,22 +8,21 @@ defined('ABSPATH') || exit;
 
 abstract class LoftyIDXPage
 {
+  protected $isLogin = false;
+
   protected $template = ''; // entry template path
 
   protected $moduleId = ''; // module id to inject frontend components
-
   protected $options=[];  // page options
-
   protected $customizationHelper=null;
 
   public function __construct($template='', $options=[])
   {
-    $this->template=$template;
-    $this->moduleId='module'.random_int(1, 99999);
+    $this->isLogin = isset($_COOKIE['lofty_idx_lead_id']);
+    $this->template = $template;
+    $this->moduleId = 'module'.random_int(1, 99999);
     $this->options=$options;
-
-    $this->customizationHelper=new LoftyIDXCustomizationHelper();
-
+    $this->customizationHelper = new LoftyIDXCustomizationHelper();
     $this->handleCustomization();
   }
 
@@ -81,7 +80,11 @@ abstract class LoftyIDXPage
 
     // inject custom css/js
     add_action('wp_head', function () use ($data){
-      $this->customizationHelper->injectCustomData($data);
+      $this->customizationHelper->injectCustomCss($data);
+    }, 500);
+
+    add_action('wp_footer', function () use ($data){
+          $this->customizationHelper->injectCustomJs($data);
     }, 500);
 
     // inject custom html, move to functions.php

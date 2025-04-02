@@ -7,6 +7,7 @@ use LoftyIDX\includes\common\LoftyIDXListingHelper;
 
 class LoftyIDXListingApi
 {
+    public static $mlsList = null;
     public static function index()
     {
         $params = LoftyIDXHelpers::get_request_param();
@@ -16,8 +17,6 @@ class LoftyIDXListingApi
                 'code' => 0,
                 'msg' => 'success'
             ],
-            //'path' => $params['path'],
-            // 'params'=>$params,
         ];
         if ($params['path'] === urldecode('/search/realTimeListings')) {
             try {
@@ -32,10 +31,11 @@ class LoftyIDXListingApi
                     wp_die();
                     return;
                 }
-
-                $mls_list = isset($params['mls_list_id']) ? json_decode($params['mls_list_id'], true) : [];
+                if (is_null(self::$mlsList)) {
+                    self::$mlsList = LoftyIDXListingHelper::get_mls_info();
+                }
                 $data["currentCount"] = count($data["listings"]);
-                $data["html"] = LoftyIDXListingHelper::render_listing_list($data, $mls_list, isset($params['listingType']) && $params['listingType'] === 'sold-listing');
+                $data["html"] = LoftyIDXListingHelper::render_listing_list($data, self::$mlsList, isset($params['listingType']) && $params['listingType'] === 'sold-listing');
 
                 $result['data'] = $data;
             } catch (\Exception $e) {

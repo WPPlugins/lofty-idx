@@ -4,7 +4,6 @@ namespace LoftyIDX\includes\providers;
 
 use LoftyIDX\includes\LoftyIDXHelpers;
 use LoftyIDX\includes\LoftyIDXFacades;
-use LoftyIDX\includes\LoftyIDXRouter;
 
 defined('ABSPATH') || exit;
 
@@ -180,7 +179,7 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
                         form.submit();
                         return;
                     }
-                    fetch(`/wp-admin/admin-ajax.php?action=lofty_idx&path=${encodeURIComponent('/wp-plugin/token/key/check')}`, {
+                    fetch(`/wp-admin/admin-ajax.php?action=lofty_idx&path=${encodeURIComponent('/token/key/check')}`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
@@ -221,13 +220,9 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
   public function register_custom_admin_menu()
   {
     $sub_menus = [
-      // 'Introduction'=> 'lofty-intro',
-      // 'Page Migration'=> 'lofty-page-migration',
       'IDX Pages' => 'lofty-idx-pages',
       'Lead Capture Settings'=> 'lofty-lead-capture-setting',
       'Shortcodes' => 'lofty-shortcodes',
-      // 'Customization'=> 'lofty-global-customization',
-      // 'Quick Search Widget'=> 'lofty-quick-search-widget'
     ];
 
     if (!LOFTY_DISABLE_CUSTOMIZATION) {
@@ -240,9 +235,6 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
       'Lofty IDX Plugin',
       'manage_options',
       'lofty-idx-setting',
-      // [$this, 'render_idx_setting_entry'],
-      // 'dashicons-admin-home', // icon
-      // 27
     );
 
     // Add each sub menus, wp not support three-level menu?
@@ -265,24 +257,6 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
     }
   }
 
-  public function render_intro_page()
-  {
-  ?>
-    <div class="wrap">
-      <h1>Introduction</h1>
-    </div>
-  <?php
-  }
-
-  public function render_page_migration_page()
-  {
-  ?>
-    <div class="wrap">
-      <h1>Page Migration</h1>
-    </div>
-  <?php
-  }
-
   public function render_idx_pages_page()
   {
     LoftyIDXFacades::view('admin/idx-pages/search/index');
@@ -296,15 +270,6 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
   public function render_shortcodes_page()
   {
     LoftyIDXFacades::view('admin/idx-pages/shortcodes/index');
-  }
-
-  public function render_quick_search_widget_page()
-  {
-  ?>
-    <div class="wrap">
-      <h1>Quick Search Widget</h1>
-    </div>
-<?php
   }
 
   public function render_global_customization_page()

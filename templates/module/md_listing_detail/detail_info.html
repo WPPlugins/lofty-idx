@@ -18,8 +18,10 @@
             {% endif %}
             <span class="lofty-house-market-text">{{ info.marketInfo }}</span>
         </p>
-        <p class="lofty-mls-info">{{ info.mlsInfo | raw }}</p>
-        {% if info.soldDate %}
+        {% if info.mlsOrg.listingProviderDirection == 1 %}
+            <p class="lofty-mls-info">{{ info.mlsInfo | raw }}</p>
+        {% endif %}
+        {% if info.soldDate and info.showSoldPrice %}
             <div class="lofty-price-box">
                 <p class="lofty-mls-price">{{ info.soldPrice }}</p>
                 <p class="lofty-initial-price">

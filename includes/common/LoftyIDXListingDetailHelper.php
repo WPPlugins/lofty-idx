@@ -15,18 +15,19 @@ class LoftyIDXListingDetailHelper
       'hiddenUpdateTime' => array(588, 383)
     );
 
-    public static function createTime($info)
+    public static function createTime($info, $mls_list)
     {
+        $targetMls = array_filter($mls_list, function($item) use($info) {
+            return $item['id'] === $info['mlsOrg']['id'];
+        });
+        $targetMls = reset($targetMls);
         $is_sold = $info["listingStatus"] === 'Sold';
-        $days_on_market = $info["daysOnMarket"];
+        $days_on_market = $targetMls["daysOnMarket"];
+        // daysOnMarket is 1 means hide
         if ($is_sold || $days_on_market) {
             return '';
         }
         if (isset($info['createTimeLong']) || isset($info['chimeFirstInserted'])) {
-            $date = isset($info['createTimeLong']) ? (int)$info['createTimeLong'] : (int)$info['chimeFirstInserted'];
-            $label = '';
-            $ms = '';
-
             if (isset($info['createTimeLong'])) {
                 $date = (int)$info['createTimeLong'];
                 $label = 'ON MARKET';
@@ -35,9 +36,6 @@ class LoftyIDXListingDetailHelper
                 $date = (int)$info['chimeFirstInserted'];
                 $label = 'ON SITE';
                 $ms = 'site';
-                if (isset($info['daysOnSite'])) {
-                    return '';
-                }
             }
             $today = time();
             $marketDate = $date;
@@ -47,7 +45,6 @@ class LoftyIDXListingDetailHelper
                 $dateOffset = (int)$info['daysOnSite'];
             }
             if ($day >= 0) {
-                $timeago = '';
                 if ($day > $dateOffset) {
                     $timeago = $day . ' days on ' . $ms;
                 } elseif ($day == 0) {
@@ -67,6 +64,7 @@ class LoftyIDXListingDetailHelper
     {
         $firstGroup = null;
         $info = !empty($listing_detail["info"]) ? $listing_detail["info"] : array();
+        $mlsOrg = $info['mlsOrg'];
         $listingGroups = $listing_detail["listingGroups"];
         if (!empty($listingGroups)) {
             $customFields = array(
@@ -76,6 +74,14 @@ class LoftyIDXListingDetailHelper
               )
             );
             $firstGroup = $listingGroups[0];
+            if ($mlsOrg['showPurchaseType'] == 0) {
+                $firstGroup["fields"] = array_filter(
+                    $firstGroup["fields"],
+                    function ($field) {
+                        return $field["name"] != 'Purchase Type';
+                    }
+                );
+            }
             foreach ($firstGroup["fields"] as $field) {
 
                 $name = strtolower($field["name"]);

@@ -15,6 +15,18 @@
       height: 30px!important;
     }
   }
+  .lofty-mobile-mls-logo {
+    display: none;
+    @include mobile {
+     display: block;
+    }
+  }
+  .lofty-pc-mls-logo {
+    display: block;
+    @include mobile {
+      display: none;
+    }
+  }
   .lofty-mls-disclaimer {
     margin-top: 15px;
     margin-bottom: 30px;

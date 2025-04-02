@@ -12,6 +12,22 @@
 .lofty-disclaimer-list .lofty-mls-logo img {
   height: 30px !important;
 }
+.lofty-disclaimer-list .lofty-mobile-mls-logo {
+  display: none;
+}
+@media (max-width: 767px) {
+  .lofty-disclaimer-list .lofty-mobile-mls-logo {
+    display: block;
+  }
+}
+.lofty-disclaimer-list .lofty-pc-mls-logo {
+  display: block;
+}
+@media (max-width: 767px) {
+  .lofty-disclaimer-list .lofty-pc-mls-logo {
+    display: none;
+  }
+}
 .lofty-disclaimer-list .lofty-mls-disclaimer {
   margin-top: 15px;
   margin-bottom: 30px;
@@ -22,5 +38,3 @@
   color: #aaa;
   word-break: break-word;
 }
-
-/*# sourceMappingURL=style.css.map */

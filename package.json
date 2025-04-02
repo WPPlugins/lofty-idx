@@ -1,0 +1,32 @@
+{
+  "name": "lofty-idx-web",
+  "private": true,
+  "version": "1.4.2",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview",
+    "docker:up": "docker-compose -f ./docker-compose.yml up -d",
+    "docker:down": "docker-compose -f ./docker-compose.yml down"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "echarts": "^5.5.1",
+    "lodash-es": "^4.17.21",
+    "martinez-polygon-clipping": "^0.7.4",
+    "swiper": "^11.1.14",
+    "uuid": "^11.0.3",
+    "vue": "^3.5.12"
+  },
+  "devDependencies": {
+    "@here/maps-api-for-javascript": "^1.61.3",
+    "@popperjs/core": "^2.11.8",
+    "@vitejs/plugin-vue": "^5.1.4",
+    "archiver": "^7.0.1",
+    "dotenv": "^16.3.1",
+    "sass": "^1.80.6",
+    "unplugin-auto-import": "^0.18.3",
+    "vite": "^5.4.10"
+  }
+}

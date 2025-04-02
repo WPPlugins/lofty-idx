@@ -15,7 +15,7 @@
   color: #505050;
 }
 
-.lofty-market-report-page.is-short-code {
+.lofty-market-report-page.lofty-not-page-key {
   padding: 0;
 }
 
@@ -35,5 +35,3 @@
     font-size: 14px;
   }
 }
-
-/*# sourceMappingURL=style.css.map */

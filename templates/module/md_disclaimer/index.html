@@ -2,8 +2,13 @@
     {% for item in mls_list %}
         <div class="lofty-mls-info">
             {% if item.logo %}
-                <p class="lofty-mls-logo">
+                <p class="lofty-mls-logo lofty-pc-mls-logo">
                     <img src="{{ item.logo }}" alt="">
+                </p>
+            {% endif %}
+            {% if item.logo %}
+                <p class="lofty-mls-logo lofty-mobile-mls-logo">
+                    <img src="{{ item.smallLogo }}" alt="">
                 </p>
             {% endif %}
             {% if item.declaimer %}

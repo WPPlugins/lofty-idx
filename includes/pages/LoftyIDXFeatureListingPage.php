@@ -61,7 +61,7 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
         $listingResult = LoftyIDXListingHelper::getActiveListing($params);
         if (isset($listingResult['listings']) && !empty($listingResult['listings'])) {
             foreach ($listingResult['listings'] as &$item) {
-                LoftyIDXHouseHelper::format_house_card($item);
+                LoftyIDXHouseHelper::format_house_card($item, $mls_list);
             }
         }
 
@@ -82,6 +82,10 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
 
     public function injectMetaTags()
     {
-        echo wp_kses($this->metaTags, ['meta' => ['name' => [], 'content' => []], 'title' => []]);
+        echo wp_kses($this->metaTags, [
+            'meta' => ['name' => [], 'content' => []],
+            'title' => [],
+            'link'=> ['rel'=>[], 'type'=>[], 'href'=>[]]
+        ]);
     }
 }

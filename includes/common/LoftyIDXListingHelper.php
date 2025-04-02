@@ -3,7 +3,6 @@
 namespace LoftyIDX\includes\common;
 
 use LoftyIDX\includes\LoftyIDX;
-use LoftyIDX\includes\LoftyIDXRouter;
 use LoftyIDX\includes\common\LoftyIDXHouseHelper;
 use LoftyIDX\includes\LoftyIDXHelpers;
 use LoftyIDX\includes\LoftyIDXFacades;
@@ -103,7 +102,7 @@ class LoftyIDXListingHelper
         $html  = '';
         if (isset($listing['listings']) && count($listing['listings']) > 0) {
             foreach ($listing["listings"] as $item) {
-                LoftyIDXHouseHelper::format_house_card($item);
+                LoftyIDXHouseHelper::format_house_card($item, $mls_list);
                 $html .= LoftyIDXFacades::view('module/md_house_card/index.html', ['house'=> $item], true);
             }
             return $html;
@@ -162,6 +161,17 @@ class LoftyIDXListingHelper
         return $site_config;
     }
 
+    public static function getUserVowStatus()
+    {
+        $proxy = LoftyIDX::get_instance()->services['proxy'];
+        $data = $proxy->get_data('/wp-plugin/save-data/common-info');
+        if(isset($data['data']['leadUser'])) {
+            return $data['data']['leadUser']['vowListingStatus'];
+        } else {
+            return false;
+        }
+    }
+
     public static function getSiteConfigFeatureListing()
     {
         $proxy = LoftyIDX::get_instance()->services['proxy'];
@@ -175,34 +185,31 @@ class LoftyIDXListingHelper
 
     public static function filterMetaTags($tags = '')
     {
-        $strippedTags = strip_tags($tags, '<title><meta>');
-
-        $pattern = '/<(title)>([^<]*)<\/title>|<(meta)\s+([^>]+)(\s*\/)?>/is';
-
+        $strippedTags = strip_tags($tags, '<title><meta><link>');
+        $pattern = '/<(title)>([^<]*)<\/title>|<(meta)\s+([^>]+)(\s*\/)?>|<(link)\s+([^>]+)(\s*\/)?>/is';
         // Perform regex matching
         preg_match_all($pattern, $strippedTags, $matches, PREG_SET_ORDER);
-
         // $extractedTags = [];
         $finalTags = [];
-
         foreach ($matches as $match) {
-            if (!empty($match[1]) && !empty($match[2])) {
+            if (!empty($match[1]) && !empty($match[2]) && in_array("title", $match)) {
                 // Title tag
                 $titleTag = '<title>' . trim($match[2]) . '</title>';
                 $finalTags[] = $titleTag;
-            } elseif (!empty($match[3])) {
+            } elseif (!empty($match[3]) && in_array("meta", $match)) {
                 // Meta tag - parse attributes
                 // Parse attributes within the meta tag
                 preg_match_all('/(\w+)=[\'"]([^\'"]*)[\'"]/', $match[4], $attrMatches, PREG_SET_ORDER);
-
                 $attributePairs = [];
                 foreach ($attrMatches as $attr) {
                     $attributePairs[] = sprintf('%s="%s"', $attr[1], htmlspecialchars($attr[2]));
                 }
-
                 // Construct full meta tag
                 $metaTag = '<meta ' . implode(' ', $attributePairs) . ' />';
                 $finalTags[] = $metaTag;
+            } elseif (in_array("link", $match)) {
+                $linkTag = $match[0];
+                $finalTags[] = $linkTag;
             }
         }
 

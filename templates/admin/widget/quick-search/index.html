@@ -1,0 +1,16 @@
+{{ vite_js('src/admin/widget/quickSearch/index.js') }}
+{{ css('../../../style/iconfont.css') }}
+{{ css('./style.css') }}
+
+{{ render_scripts()}}
+{{ render_styles() }}
+
+<div id='{{ moduleId }}' class='lofty-admin-widget-quick-search'>
+    <div id="admin-app"></div>
+    <input id='lofty-data' value='{{ data }}' type='hidden'/>
+</div>
+<script>
+    if(window.loftyWidgetAdminRender) {
+        window.loftyWidgetAdminRender()
+    }
+</script>

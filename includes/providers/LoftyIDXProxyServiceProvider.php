@@ -92,7 +92,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
             $path = $params['path'];
             $request_method = strtolower(sanitize_key(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET'));
 
-            if($request_method === 'post' && trim($path, '/') === 'wp-plugin/token/key/check'){
+            if($request_method === 'post' && trim($path, '/') === 'token/key/check'){
                 return $this->post_data('/token/key/check', $params);
             }
 

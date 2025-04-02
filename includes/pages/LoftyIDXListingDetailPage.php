@@ -53,7 +53,7 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
         'lat' => $info['latitude'],
         'lng' => $info['longitude']
     ];
-    $info['marketInfo'] = LoftyIDXListingDetailHelper::createTime($original_info);
+    $info['marketInfo'] = LoftyIDXListingDetailHelper::createTime($original_info, $mls_list);
     $info['mlsInfo'] = LoftyIDXHouseHelper::get_provider_html($original_info['mlsOrg']['template'] ?? null, $original_info);
     $info['bedInfo'] = LoftyIDXHouseHelper::get_bed_bath_sqft_text($original_info);
     $info['firstGroup'] = $first_groups;
@@ -61,6 +61,7 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
     $info['detailsDescribe'] = $original_info['detailsDescribe'];
     $info['tourLink'] = $original_info['link'];
     $info['updateTimeLong'] = $original_info['updateTimeLong'];
+    $info['mlsOrg'] = $original_info['mlsOrg'];
     $data['data']['info'] = $info;
     $isActiveMls = LoftyIDXHouseHelper::is_active_mls($original_info, $mls_list);
 
@@ -86,7 +87,8 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
   {
     echo wp_kses($this->metaTags, [
         'meta'=> ['name'=> [], 'content'=> [], 'property'=>[]],
-        'title'=> []
+        'title'=> [],
+        'link'=> ['rel'=>[], 'type'=>[], 'href'=>[]]
     ]);
   }
 }
