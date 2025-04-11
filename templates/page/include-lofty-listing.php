@@ -22,7 +22,7 @@ get_header();
         ?>
     </div>
 
-    <div class="lofty-idx-plugin-content lofty-not-page-key">
+    <div class="lofty-idx-plugin-content lofty-is-shortcode">
         <?php
         $page->render();
         ?>

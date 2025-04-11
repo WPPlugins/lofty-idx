@@ -5,7 +5,7 @@
     justify-content: space-between;
     margin-bottom: 40px;
     .page-title {
-      font-family: 'font-play-bold';
+      font-family: var(--lofty-font-play-bold);
       font-size: 34px;
       line-height: 51px;
       font-weight: 700;
@@ -16,7 +16,7 @@
     }
   }
 }
-.lofty-market-report-page.lofty-not-page-key {
+.lofty-market-report-page.lofty-is-shortcode {
   padding: 0;
 }
 @media (max-width: 600px) {

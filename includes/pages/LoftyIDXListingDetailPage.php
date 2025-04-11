@@ -37,14 +37,14 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
     $meta_tags = $page_info['metaTag'] ?? '';
     // add og:title, image tags for page share
     $meta_tags .= implode(PHP_EOL, [
-      '<meta property="og:title" content="{{og:title}}">',
-      '<meta property="og:description" content="{{og:description}}">',
-      '<meta property="og:image" content="{{og:image}}">',
+      '<meta property="og:title" content="{og:title}">',
+      '<meta property="og:description" content="{og:description}">',
+      '<meta property="og:image" content="{og:image}">',
       '<meta property="og:image:width" content="1200">',
       '<meta property="og:image:height" content="600">',
     ]);
     $seo_params = $data['data']['seoParamMap'] ?? [];
-    $result = preg_replace_callback('/\{\{([^}]+)\}\}/', function ($matches) use ($seo_params) {
+    $result = preg_replace_callback('/\{([^}]+)}/', function ($matches) use ($seo_params) {
       return $seo_params[$matches[1]] ?? $matches[0];
     }, $meta_tags);
     $this->metaTags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
@@ -85,8 +85,9 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
 
   public function injectMetaTags()
   {
+    parent:: removeSiteTitle();
     echo wp_kses($this->metaTags, [
-        'meta'=> ['name'=> [], 'content'=> [], 'property'=>[]],
+        'meta'=> ['name'=> [], 'content'=> [], 'itemprop'=>[], 'property'=>[]],
         'title'=> [],
         'link'=> ['rel'=>[], 'type'=>[], 'href'=>[]]
     ]);

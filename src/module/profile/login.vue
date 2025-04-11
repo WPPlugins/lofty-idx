@@ -10,7 +10,7 @@ function callback() {
   window.location.reload()
 }
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 .account-login-form {
   margin: auto;
 }

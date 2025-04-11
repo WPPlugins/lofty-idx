@@ -14,7 +14,7 @@
       <div class="lofty-line"></div>
       <date-picker v-if="isDate"
                    v-model:date="max"
-                   :placeholder="minPlaceholder"
+                   :placeholder="maxPlaceholder"
                    @input="syncValue"
                    valueFormat="timestamp">
       </date-picker>

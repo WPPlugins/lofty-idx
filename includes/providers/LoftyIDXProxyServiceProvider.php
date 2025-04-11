@@ -141,7 +141,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
             // handle website logout, not wp logout
             if($request_method === 'get' && trim($path, '/') === 'lofty-logout'){
                 setcookie('lofty_idx_lead_id', '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN);
-                // wp_logout();
+                setcookie('lofty_idx_virtual_user_id', '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN);
                 return $this->success(true);
             }
 
@@ -328,13 +328,20 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         ) {
             $default_headers['Including-Inactive-Mls'] = 'true';
         }
+        $headers = getallheaders();
         if (!isset($default_headers['Including-Inactive-Mls'])) {
-            $headers = getallheaders();
             if (isset($headers['Including-Inactive-Mls'])) {
                 $default_headers['Including-Inactive-Mls'] = $headers['Including-Inactive-Mls'];
             }
         }
-
+        if (isset($headers['trackingpagekey'])) {
+            $default_headers['trackingpagekey'] = $headers['trackingpagekey'];
+        }
+        if(!isset($_COOKIE['lofty_idx_virtual_user_id'])) {
+            $uniqueId = uniqid('wp_');
+            setcookie('lofty_idx_virtual_user_id', $uniqueId, time() + (10 * 365 * 24 * 60 * 60), "/");
+        }
+        $default_headers['loftyVirtualUserId'] = $_COOKIE['lofty_idx_virtual_user_id'];
         $lead_id = "";
         if (isset($params['wpLead'])) {
             $lead_id = $params['wpLead'];

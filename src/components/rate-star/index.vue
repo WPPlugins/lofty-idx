@@ -25,15 +25,17 @@ const starStyle = computed(() => {
 })
 </script>
 
-<style scoped lang="scss">
+<style lang="scss">
 .lofty-rate-stars {
   display: flex;
-  .lofty-icon-star-fill {
-    cursor: pointer;
-    color: rgba(218, 218, 218, 1);
-  }
-  .active {
-    color: rgba(255, 166, 0, 1);
+  .lofty_iconfont{
+    &.lofty-icon-star-fill {
+      cursor: pointer;
+      color: rgba(218, 218, 218, 1);
+    }
+    &.active {
+      color: rgba(255, 166, 0, 1);
+    }
   }
 }
 </style>

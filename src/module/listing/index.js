@@ -4,7 +4,7 @@ import { initStore } from './store.js'
 import { createApp } from 'vue'
 import SearchBar from "./searchBar.vue";
 import ListingFilter from "./listingFilter.vue";
-import ListingPage from './listingPage.vue';
+import ListingPagination from './listingPagination.vue';
 import ListingMap from './listingMap.vue';
 import { userState } from "@/common/sign-log/user.js";
 import { listingTrigger } from '@/common/popup-trigger.js';
@@ -31,7 +31,7 @@ jQuery('.lofty-listing-page').ready(function() {
       const config = module.getModuleData()
       createApp(SearchBar, { id }).mount($('#lofty-listing-search'))
       createApp(ListingFilter, { id }).mount($('#lofty_filter_container'))
-      createApp(ListingPage, { id }).mount($('#lofty_pagination_container'))
+      createApp(ListingPagination, { id }).mount($('#lofty_pagination_container'))
       if (config.hasMap) {
         createApp(ListingMap, { id }).mount($('#lofty-map-container'))
       }

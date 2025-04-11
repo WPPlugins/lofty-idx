@@ -5,7 +5,7 @@
         @mouseenter="mouseenter"
         class="w-100 trigger">
       <slot></slot>
-      <i v-if="!hideArrow" :class="['lofty_iconfont', icon, {reverse: show}]"></i>
+      <i v-if="!hideArrow" :class="['lofty_iconfont', 'float-right', icon, {reverse: show}]"></i>
     </div>
     <div v-show="show" ref="menu"
          @mouseenter="mouseenter"
@@ -148,7 +148,7 @@ defineExpose({
 const vOutClick = directive
 </script>
 
-<style scoped lang="scss">
+<style lang="scss">
 @use "@/styles/common/variables" as *;
 
 .lofty-dropdown {
@@ -199,10 +199,12 @@ const vOutClick = directive
     }
   }
   .lofty_iconfont {
-    float: right;
     font-size: 10px;
     font-weight: bold;
     color: $gray-900;
+  }
+  .float-right {
+    float: right;
   }
 }
 </style>

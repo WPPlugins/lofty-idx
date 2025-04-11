@@ -224,7 +224,7 @@ async function threePartyLogin(user) {
 }
 
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 .sign-title {
   font-size: 22px;
   font-weight: 700;

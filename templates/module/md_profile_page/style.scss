@@ -11,7 +11,7 @@
 
 .lofty-detail-title {
   margin-top: 40px;
-  font-family: 'font-play-bold';
+  font-family: var(--lofty-font-play-bold);
   font-size: 34px;
   @include mobile {
     margin-top: 15px;

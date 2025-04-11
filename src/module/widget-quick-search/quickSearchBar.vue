@@ -39,9 +39,11 @@ const {
   config
 } = store[props.id]
 
+console.log('config', config)
 const twoLine = computed(()=>config.layout === 'two-line' || isMobile)
-const [showConfigs, mobileConfigs ] = [ref([]), ref([])]
-const locationConfig = ref({})
+const [showConfigs, mobileConfigs, locationConfig ] = [ref([]), ref([]), ref({})]
+const { quick_listing_filters } = config
+const list = [];
 async function init() {
   const res = await http.get('/search/center/conditions', { data: {isSold: false}})
   res.data.configs.forEach(config => {
@@ -50,15 +52,21 @@ async function init() {
       if(con.name === 'location') {
         locationConfig.value = con
       }
+      if(quick_listing_filters.includes(con.name)) {
+        list.push(con);
+        if(['multiSelect', 'singleSelect'].includes(con.inputType) && !condition[con.name]) {
+          condition[con.name] = []
+        }
+      }
     })
   })
-  config.quick_listing_filters.forEach(con => {
-    if(['multiSelect', 'singleSelect'].includes(con.inputType) && !condition[con.name]) {
-      condition[con.name] = []
+  showConfigs.value = list
+  mobileConfigs.value = list
+  if(config.condition) {
+    for(let key in config.condition) {
+      condition[key] = config.condition[key]
     }
-  })
-  showConfigs.value = config.quick_listing_filters || []
-  mobileConfigs.value = config.quick_listing_filters || []
+  }
 }
 
 function search() {

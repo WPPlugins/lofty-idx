@@ -238,7 +238,7 @@ const swiperRef = useTemplateRef('swiperRef')
   cursor: pointer;
   border: solid 1px #111;
   line-height: 50px;
-  font-family: 'font-regular';
+  font-family: var(--lofty-font-regular);
   text-align: center;
   @include media-600 {
     max-width: calc(100% - 30px);

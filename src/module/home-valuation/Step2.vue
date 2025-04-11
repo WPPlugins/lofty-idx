@@ -156,7 +156,7 @@ function resetError() {
     .step2-title {
       margin-top: 10px;
       font-size: 34px;
-      font-family: 'font-bold';
+      font-family: var(--lofty-font-bold);
       color: rgba(25, 25, 25, 1);
     }
     .step2-desc {
@@ -181,7 +181,7 @@ function resetError() {
     padding-left: 10px;
     font-size: 16px;
     color: rgba(25, 25, 25, 1);
-    font-family: "font-regular";
+    font-family: var(--lofty-font-regular);
     outline: none;
     transition: border-color 0.3s ease;
     border-radius: 0;
@@ -235,7 +235,7 @@ function resetError() {
     margin-left: 10px;
     font-size: 12px;
     line-height: 18px;
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
     color: rgba(80, 80, 80, 1);
     position: relative;
     bottom: 3px;

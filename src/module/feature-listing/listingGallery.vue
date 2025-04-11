@@ -81,7 +81,7 @@ const backgroundImage = LoftyIdxUtils.static_url(BgImage);
     justify-content: center;
     align-items: end;
     gap: 20px;
-    font-family: "font-play-bold";
+    font-family: var(--lofty-font-play-bold);
     @include media-600 {
       align-items: flex-start;
       width: 100%;
@@ -100,7 +100,7 @@ const backgroundImage = LoftyIdxUtils.static_url(BgImage);
         flex-direction: column;
         gap: 5px;
         font-size: 34px;
-        font-family: "font-play-bold";
+        font-family: var(--lofty-font-play-bold);
       }
     }
     .line {

@@ -78,7 +78,7 @@ const isAny = computed(()=>{
 })
 </script>
 
-<style scoped lang="scss">
+<style lang="scss">
 .lofty-multi-select-box {
   border: 1px solid #dddddd;
   padding: 8px 15px;

@@ -19,7 +19,6 @@ import formatHouse from "@/common/format/house-format.js";
 import HouseCard from "@/components/house-card/index.vue"
 import store from "@/module/market-report/store.js";
 import { isMobile } from "@/util/index.js";
-import { userState } from "@/common/sign-log/user.js";
 const { id } = defineProps({ id: String })
 const { featureListingName, getPageSize } = store[id]
 

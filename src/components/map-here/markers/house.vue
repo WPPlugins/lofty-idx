@@ -1,6 +1,7 @@
 <template>
     <Teleport v-if="parentDom" :to="parentDom">
         <div
+            ref="marker"
             class="marker-house map-marker"
             :class="{ active: active === fmLatlng, hidden: data.destroyed }"
             @mouseenter="onMouseEnter"

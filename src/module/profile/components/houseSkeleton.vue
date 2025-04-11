@@ -7,7 +7,7 @@
 <script setup>
 import skeletonImage from '@/static/house-skeleton.png';
 </script>
-<style lang="scss" scoped>
+<style lang="scss">
 img.lofty-house-skeleton {
   width: 100%;
 }

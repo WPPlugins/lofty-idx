@@ -26,7 +26,8 @@ export default {
             popStyle: {},
             pointerStyle: {},
             popBottom: false,
-            parentDom: null
+            parentDom: null,
+            zIndex: 1
         };
     },
     inject: ['mapbox', 'isMobile'],
@@ -192,11 +193,20 @@ export default {
             this.$emit('update:active', this.fmLatlng);
             const mouseEnterEvent = this.events && this.events.mouseEnter;
             mouseEnterEvent && mouseEnterEvent.call(this, this.data);
+            const parentNode = this.$refs?.marker?.parentNode;
+            if (this.$refs.marker && parentNode) {
+                this.zIndex = parentNode.style.zIndex;
+                parentNode.style.zIndex = 999;
+            }
         },
         onMouseLeave() {
             this.$emit('update:active', '');
             const mouseLeaveEvent = this.events && this.events.mouseLeave;
             mouseLeaveEvent && mouseLeaveEvent.call(this, this.data);
+            const parentNode = this.$refs?.marker?.parentNode;
+            if (this.$refs.marker && parentNode) {
+                parentNode.style.zIndex = this.zIndex;
+            }
         },
         onClick() {
             this.$emit('update:active', this.fmLatlng);

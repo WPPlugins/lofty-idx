@@ -1,3 +1,16 @@
+:root {
+  --lofty-font-bold: "font-bold";
+  --lofty-font-regular-serif: "font-serif-regular";
+  --lofty-font-regular: "font-regular";
+  --lofty-font-medium: "font-medium";
+  --lofty-font-play-bold: "font-play-bold";
+  --lofty-font-play-medium: "font-play-medium";
+  --lofty-font-mon-regular: "font-mon-regular";
+  --lofty-font-mon-medium: "font-mon-medium";
+  --lofty-font-mon-bold: "font-mon-bold";
+  --lofty-font-light: "font-light";
+}
+
 @font-face {
   font-family: "font-light";
   font-display: block;
@@ -51,7 +64,7 @@
 *[class^=lofty-] {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
-  font-family: "font-regular";
+  font-family: var(--lofty-font-regular);
 }
 
 p,
@@ -75,7 +88,7 @@ a {
   width: 100%;
 }
 
-.lofty-listing-page.lofty-not-page-key {
+.lofty-listing-page.lofty-is-shortcode {
   padding: 40px 0;
 }
 

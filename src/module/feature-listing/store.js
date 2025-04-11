@@ -1,9 +1,10 @@
 import http from '@/api'
 import formatHouse from "@/common/format/house-format.js";
+import { isMobile } from "@/util/index.js";
 
 const store = {}
 function createStore(module) {
-    const data = module.getModuleData()
+    const data = module.getModuleData();
     const state = {
         module,
         data,
@@ -12,22 +13,41 @@ function createStore(module) {
         list: ref([]),
         showMore: ref(data.layoutConfig.showButton),
         moreText: ref(data.layoutConfig.buttonText),
+        isShortCode: !!data.shortcode_config.layout,
+        shortcode_config: data.shortcode_config,
     }
     const methods = {
         async searchList() {
             const params = {
                 pageSize: data.layoutConfig.default,
-                page: 1,
-                listingType: 'featured-listing',
-                featureListingName: data.featureListingName || 'WP_CUSTOM_FEATURED_LISTING'
+                page: 1
             }
-            const res = await http.get('/search/realTimeListings', { data: params })
-            res.listings.forEach(item => formatHouse(item))
-            state.list.value = res.listings
+            if (state.isShortCode && state.shortcode_config.condition) {
+                params.condition = JSON.stringify(state.shortcode_config.condition)
+            } else  {
+                params.listingType = 'featured-listing'
+                params.featureListingName = data.featureListingName || 'WP_CUSTOM_FEATURED_LISTING'
+            }
+            const options = {
+                action: 'lofty_idx_api',
+                data: params,
+                headers: {}
+            }
+            if (!state.isShortCode) {
+                options.headers.trackingpagekey = 'featured_listing'
+            }
+            const res = await http.get('/search/realTimeListings', options);
+            res.data.listings.forEach(item => formatHouse(item))
+            state.list.value = res.data.listings
         },
         moreClick() {
             const a = document.createElement('a')
-            a.href = `/listing/?featureListingName=${data.featureListingName}&pageKey=search`
+            a.target = isMobile ? '_self' : '_blank';
+            if (state.isShortCode) {
+                a.href = `/listing/?pageKey=search&condition=${encodeURIComponent(JSON.stringify(state.shortcode_config.condition || {}))}`
+            } else {
+                a.href = `/listing/?featureListingName=${data.featureListingName}&pageKey=search`
+            }
             document.body.appendChild(a)
             a.click()
             document.body.removeChild(a)

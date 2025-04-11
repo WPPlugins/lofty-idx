@@ -15,7 +15,7 @@ const { tabs } = defineProps({
 })
 const model = defineModel()
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 .lofty-tabs {
   display: flex;
   width: 100%;

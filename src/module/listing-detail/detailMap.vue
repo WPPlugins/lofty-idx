@@ -231,7 +231,7 @@ onMounted(()=>{
   }
   .school-disclaimer {
     font-size: 12px;
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
     margin-top: 20px;
     color: rgba(168, 168, 168, 1);
     a.disclaimer {

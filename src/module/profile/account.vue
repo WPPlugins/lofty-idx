@@ -185,7 +185,7 @@ async function updateProfile() {
 }
 
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 .lofty-form-panel {
   display: flex;
   flex-wrap: wrap;
@@ -199,7 +199,7 @@ async function updateProfile() {
   }
   .form-title {
     font-size: 18px;
-    font-family: "font-regular";
+    font-family: var(--lofty-font-regular);
     font-weight: 600;
     margin-bottom: 20px;
     @include media-600 {
@@ -226,7 +226,7 @@ async function updateProfile() {
       padding-left: 10px;
       font-size: 16px;
       color: rgba(25, 25, 25, 1);
-      font-family: "font-regular";
+      font-family: var(--lofty-font-regular);
       outline: none;
       transition: border-color 0.3s ease;
       &:focus {
@@ -272,7 +272,7 @@ async function updateProfile() {
   height: 50px;
   font-size: 16px;
   line-height: 50px !important;
-  font-family: 'font-mon-regular';
+  font-family: var(--lofty-font-mon-regular);
   @include media-600 {
     width: 100%;
     margin-top: 20px;

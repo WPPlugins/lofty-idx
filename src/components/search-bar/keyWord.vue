@@ -36,7 +36,7 @@ function removeTag(index) {
   model.value = [...model.value]
 }
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 @use "@/styles/media" as *;
 .lofty-keyword {
   display: flex;

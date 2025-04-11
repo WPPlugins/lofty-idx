@@ -5,7 +5,7 @@ Author URL: https://lofty.com
 Tags: Listing Search, Property Search, Lofty Platform, IDX, MLS
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -45,14 +45,12 @@ You can contact us through send us an email [wpidxsupport@lofty.com](mailto:wpid
 == Installation ==
 
 **If you are a Lofty user, or building a website on behalf of a Lofty user:**
-
 1. Go to Lofty > Marketplace to purchase the WordPress IDX plugin and connect your WordPress domain.
 2. Install and activate the Lofty IDX plugin through WordPress.
 3. Navigate to Lofty > Website > Settings > API Key to retrieve your unique API Key, then paste it into WordPress > Settings > Lofty IDX Settings.
 4. Click the Lofty IDX Plugin menu to access the Lofty-synced pages, Shortcodes, and Customizations.
 
 **If you are not a Lofty user yet:**
-
 Please email us at [wpidxsupport@lofty.com](mailto:wpidxsupport@lofty.com) for assistance.
 
 
@@ -121,3 +119,7 @@ Yes, the plugin integrates seamlessly with Lofty CRM. Leads are automatically im
 * MLS Compliance Support – Ensures your listings follow MLS rules and display guidelines automatically.
 * Lofty Quick Search Widget – A streamlined, customizable search tool that lets users quickly find listings on your site.
 * Generated Shortcodes Now Support Variable Editing – You can now modify variables directly within generated shortcodes for greater flexibility and control.
+
+= 1.4.3 =
+* Optimized ShortCode Editor: Added meta-tag input field for each ShortCode
+* Allow easy replacement of Lofty's default font by defining it in CSS :root variables.

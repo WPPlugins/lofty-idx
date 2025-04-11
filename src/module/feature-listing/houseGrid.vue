@@ -91,13 +91,13 @@ function toggleCollect() {
     }
     .lofty-house-price {
       font-size: 26px;
-      font-family: 'font-serif-regular';
+      font-family: var(--lofty-font-regular-serif);
       color: inherit;
     }
     .lofty-house-base {
       margin: 14px 0 10px 0;
       font-size: 14px;
-      font-family: 'font-light';
+      font-family: var(--lofty-font-light);
       color: inherit;
       @include media-600 {
         margin: 10px 0 10px 0;
@@ -105,7 +105,7 @@ function toggleCollect() {
     }
     .lofty-feature-address, .lofty-house-id {
       font-size: 14px;
-      font-family: 'font-light';
+      font-family: var(--lofty-font-light);
       color: inherit;
       @include media-600 {
         width: 100%;
@@ -125,7 +125,7 @@ function toggleCollect() {
     }
     .lofty-mls-text {
       font-size: 12px;
-      font-family: 'font-light';
+      font-family: var(--lofty-font-light);
       font-style: italic;
       color: rgba(255,255,255,0.6);
     }

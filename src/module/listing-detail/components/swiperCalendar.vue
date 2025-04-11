@@ -85,7 +85,7 @@ onMounted(()=>{
     padding-top: 16px;
     font-size: 14px;
     color: rgba(80, 80, 80, 1);
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
     cursor: pointer;
     box-sizing: border-box;
     &:hover {
@@ -94,7 +94,7 @@ onMounted(()=>{
     }
     .day-num {
       font-size: 20px;
-      font-family: 'font-bold';
+      font-family: var(--lofty-font-bold);
       color: rgba(25, 25, 25, 1);
     }
   }

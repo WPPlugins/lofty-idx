@@ -49,11 +49,16 @@ function createStore(module) {
                 window.location.reload()
                 return
             }
-            const params = {
-                listingId: state.listingId,
-                isSold: state.sold
+            const options = {
+                data: {
+                    listingId: state.listingId,
+                    isSold: state.sold
+                },
+                headers: {
+                    trackingpagekey: state.sold ? 'sold_listing_detail' : 'listing_detail'
+                }
             }
-            const { data } = await http.get('/listing/detail', {data: params})
+            const { data } = await http.get('/listing/detail', options)
             state.collectStatus.value = data.collectStatus
             state.info.value = data.info
             state.location.name = data.info.streetAddress

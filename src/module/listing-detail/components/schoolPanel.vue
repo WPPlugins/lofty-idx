@@ -108,7 +108,7 @@ function showSchoolDetail(school) {
     display: flex;
     justify-content: space-between;
     font-size: 16px;
-    font-family: 'font-bold';
+    font-family: var(--lofty-font-bold);
     padding: 20px 20px 10px 20px;
     cursor: pointer;
     align-items: center;
@@ -196,7 +196,7 @@ function showSchoolDetail(school) {
   }
   .school-title {
     margin-top: 30px;
-    font-family: 'font-bold';
+    font-family: var(--lofty-font-bold);
   }
   .detail-info {
     margin-top: 20px;
@@ -207,12 +207,12 @@ function showSchoolDetail(school) {
   }
   .label {
     font-size: 14px;
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
     color: rgba(168, 168, 168, 1);
   }
   .value {
     font-size: 14px;
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
     color: rgba(80, 80, 80, 1);
     line-height: 24px;
   }

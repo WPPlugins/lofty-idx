@@ -41,7 +41,7 @@
 </template>
 
 <script setup>
-import {ref, computed, onMounted, reactive, watchEffect, toRaw, inject, watch} from 'vue';
+import {ref, computed, onMounted, inject} from 'vue';
 import http from '@/api/index.js';
 import FilterGroup from "./FilterGroup.vue";
 import {IconQuestion, IconArrowUp} from '@/admin/icons/index.js'
@@ -68,7 +68,7 @@ const { siteConfig, maxGroupNumber, isSold, config } = defineProps({
   },
 });
 
-const allCriterias = ref([]);
+const allCriterias = ref({});
 const loading=ref(false)
 
 // each group's conditions
@@ -125,7 +125,7 @@ const criteriaList=computed(()=> {
   }
   return filteredList
 })
-
+const emits = defineEmits(['ready'])
 // apis
 async function getAllCriteriaList() {
   try {
@@ -136,7 +136,15 @@ async function getAllCriteriaList() {
     if (response?.status?.code !== 0) {
       throw new Error(`HTTP error! status: ${response?.status?.msg}`);
     } else {
-      allCriterias.value = response.data || [];
+      response.data.conditions = response.data.conditions.filter(item => item.inputType !== 'suggestion' || item.name === 'location');
+      allCriterias.value = response.data;
+      let dateFields = [];
+      response.data.conditions.forEach(item => {
+        if(item.inputType === 'inputBox' && item.dataType === 'date') {
+          dateFields.push(item.name)
+        }
+      })
+      emits('ready', dateFields)
     }
   } catch (error) {
     console.error('Error fetching all criterias:', error);

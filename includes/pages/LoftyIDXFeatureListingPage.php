@@ -5,8 +5,6 @@ namespace LoftyIDX\includes\pages;
 use LoftyIDX\includes\common\LoftyIDXListingHelper;
 use LoftyIDX\includes\common\LoftyIDXHouseHelper;;
 
-use LoftyIDX\includes\LoftyIDXHelpers;
-
 defined('ABSPATH') || exit;
 
 class LoftyIDXFeatureListingPage extends LoftyIDXPage
@@ -16,6 +14,7 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
     protected $siteInfo = [];
     protected $configInfo = [];
     protected $featureListingName = '';
+    protected $isShortCode = false;
 
     public function __construct($template = '', $options = [])
     {
@@ -24,21 +23,23 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
             'enable_header' => true,
             'enable_footer' => true
         ], $options);
-        $this->parseSiteConfig();
+        $this->isShortCode = isset($this->options['shortcode_config']);
+        $this->getMetaTags();
+        add_action('wp_head', [$this, 'injectMetaTags']);
     }
 
-    public function parseSiteConfig()
+    public function getMetaTags()
     {
         $this->siteConfig = LoftyIDXListingHelper::getSiteConfigFeatureListing();
         if (!empty($this->siteConfig) && isset($this->siteConfig['data']) && isset($this->siteConfig['data']['pluginPage'])) {
             $this->siteInfo = $this->siteConfig['data']['pluginPage'];
             $this->configInfo = $this->siteConfig['data']['pageConfigMap'];
             // featureListingName use encoded listing filter params name, or fixed name
-            $this->featureListingName = $this->options['shortcode_config']['listing_filters_name'] ?? $this->siteConfig['data']['featureListingName'] ?? '';
+            $this->featureListingName = $this->siteConfig['data']['featureListingName'] ?? '';
              // handle seo params
-            $tags=$this->siteInfo['metaTag'] ?? '';
+            $tags = $this->isShortCode ? $this->options['shortcode_config']['meta'] : $this->siteInfo['metaTag'];
             $seo_params = $this->siteConfig['data']['seoParamMap'] ?? [];
-            $result = preg_replace_callback('/\{\{([^}]+)\}\}/', function ($matches) use ($seo_params) {
+            $result = preg_replace_callback('/\{([^}]+)}/', function ($matches) use ($seo_params) {
                 return $seo_params[$matches[1]] ?? $matches[0];
             }, $tags);
             $this->metaTags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
@@ -50,7 +51,7 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
         $is_compliance = LoftyIDXListingHelper::get_is_mls_compliance();
         $mls_list = LoftyIDXListingHelper::get_mls_info($is_compliance);
         $shortcode_config = $this->options['shortcode_config'] ?? [];
-
+        $shortcode_class = isset($shortcode_config['layout']) ? 'lofty-is-shortcode' : '';
         $params = [
             'listingType' => 'featured-listing',
             'featureListingName' => $this->featureListingName,
@@ -70,20 +71,24 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
             'layout' => $shortcode_config['layout'] ?? $this->configInfo['featuredListingStyle'],
             'layoutConfig' => $shortcode_config['layout_config'] ?? $this->configInfo[$this->configInfo['featuredListingStyle']],
             'featureListingName' => $this->featureListingName,
-            // 'shortcode_config'=> $shortcode_config
+            'shortcode_config'=> $shortcode_config,
+            'shortcode_class' => $shortcode_class,
         ]);
 
         return [
             'moduleId' => $this->moduleId,
             'list' => $listingResult['listings'],
+            'layout' => $shortcode_config['layout'] ?? $this->configInfo['featuredListingStyle'],
+            'shortcode_class' => $shortcode_class,
             'data' => $data
         ];
     }
 
     public function injectMetaTags()
     {
+        parent:: removeSiteTitle();
         echo wp_kses($this->metaTags, [
-            'meta' => ['name' => [], 'content' => []],
+            'meta'=> ['name'=> [], 'content'=> [], 'itemprop'=>[], 'property'=>[]],
             'title' => [],
             'link'=> ['rel'=>[], 'type'=>[], 'href'=>[]]
         ]);

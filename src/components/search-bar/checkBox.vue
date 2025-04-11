@@ -46,7 +46,7 @@ function change(val) {
 }
 </script>
 
-<style scoped lang="scss">
+<style lang="scss">
 .lofty-checkbox-compo {
   display: flex;
   align-items: center;

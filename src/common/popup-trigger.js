@@ -82,7 +82,7 @@ function listDetailTrigger() {
     }
 }
 function featureListingTrigger() {
-    if (userState.loginStatus.value) {
+    if (userState.loginStatus.value || document.querySelector('.lofty-is-shortcode')) {
         return
     }
     const triggerRule = userState.commonData.triggerRule;

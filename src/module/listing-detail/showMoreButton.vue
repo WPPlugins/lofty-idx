@@ -21,7 +21,7 @@ function toggle() {
   div.style.display = showMore.value ? 'block': 'none'
 }
 </script>
-<style scoped>
+<style>
 .showMoreButton  {
   width: 100%;
   height: 36px;

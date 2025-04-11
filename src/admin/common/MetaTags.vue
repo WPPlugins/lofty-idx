@@ -30,18 +30,18 @@
 import Dropdown from "@/components/dropdown/index.vue";
 import http from '@/api/index.js';
 import { throttle } from '@/util/index.js'
-const { type, readonly } = defineProps({type: String, readonly: Boolean})
+const { type, readonly, isShortCode } = defineProps({type: String, readonly: Boolean, isShortCode: Boolean})
 
 const list = ref([])
 getList()
 async function getList() {
   const res = await http.get(`/wp-plugin/seo/original-param`);
   list.value = res.data.common
+  if (isShortCode) {
+    list.value = list.value.filter(item => item !== 'Page Name')
+  }
   if (type) {
-    list.value = res.data.common.concat(res.data[type] || [])
-    if(type === 'marketReport') {
-      list.value = list.value.filter(item => item !== 'Page Name')
-    }
+    list.value = list.value.concat(res.data[type] || [])
   }
 }
 const model = defineModel()
@@ -131,7 +131,7 @@ function getValueString() {
   textarea.innerHTML = editorRich.value.innerHTML;
   let result = textarea.value.replace(
       /<span class="lofty-variable-tag" contenteditable="false">(.*?)<span class="lofty_iconfont lofty-icon-close"><\/span>\s*<\/span>/g,
-      (match, name) => `{{${name}}}`
+      (match, name) => `{${name}}`
   );
   result = result.replace(/<(?!meta\b|title\b|\/title\b|br\b|link\b)[^>]*>/gi, '');
   result = result.replace(/<br\s*\/?>/gi, '\n');
@@ -158,6 +158,7 @@ watch(() => model.value, (html) => {
 <style scoped lang="scss">
 .meta-tag-title {
   display: flex;
+  margin-bottom: 10px;
   label {
     font-size: 11px;
     color: $gray-800;

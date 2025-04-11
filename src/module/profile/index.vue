@@ -10,7 +10,11 @@
         <span>Logout</span>
       </span>
     </Tabs>
-    <component :is="config[componentName]" @refresh="refresh" :key="componentKey"></component>
+    <component :is="config[componentName]"
+               @refresh="refresh"
+               :key="componentKey"
+               v-model="isFirstView"
+    ></component>
   </div>
 </template>
 
@@ -35,11 +39,14 @@ const tabs = [
 ]
 
 function logout() {
-  http.get('/lofty-logout').then(()=> {
-    window.location.reload()
+  http.get('/lofty-logout').then(res => {
+    if(res.data) {
+      window.location.reload()
+    }
   })
 }
 const componentKey = ref(1)
+const isFirstView = ref(true)
 function refresh() {
   userState.getCommonInfo().then(()=>{
     componentKey.value = Date.now()

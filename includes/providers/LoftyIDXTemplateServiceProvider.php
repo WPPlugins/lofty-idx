@@ -67,7 +67,6 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
     public function template_load($template)
     {
         global $wp_query;
-
         if (!empty($wp_query->query_vars['lofty_page']) || !empty($wp_query->query_vars['name'])) {
             // when page url dynamically changed, lofty_page maybe null, name param maybe not normalized
             $page = $wp_query->query_vars['lofty_page'] ?? $wp_query->query_vars['name'];
@@ -113,6 +112,7 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
             if(is_array($target_route)){
                 $template_file = LOFTY_IDX_PATH . 'templates/' .   $target_route["template"];
                 if (file_exists($template_file)) {
+                    status_header(200);
                     return $template_file;
                 }
             }
@@ -161,7 +161,7 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
             wp_safe_redirect($new_url);
             exit;
         }
-        return  $new_url;
+        return $new_url;
     }
 
     public function add_custom_scripts()

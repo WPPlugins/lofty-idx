@@ -147,7 +147,7 @@ function clearLocation() {
       }
       &::placeholder {
         font-size: 16px;
-        font-family: 'font-regular';
+        font-family: var(--lofty-font-regular);
         color: rgb(168, 168, 168);
         @include media-600 {
           font-size: 14px;

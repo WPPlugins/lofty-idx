@@ -45,7 +45,7 @@ onBeforeUnmount(()=>{
   resizeObserver.unobserve(chart.value);
 })
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 .lofty-chart-container {
   width: 100%;
   height: 100%;

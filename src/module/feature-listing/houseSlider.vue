@@ -111,7 +111,7 @@ function toggleCollect() {
     position: absolute;
     top: 25px;
     right: 30px;
-    font-family: 'font-serif-regular';
+    font-family: var(--lofty-font-regular-serif);
     font-size: 24px;
     color: #fff;
     z-index: 10;
@@ -141,7 +141,7 @@ function toggleCollect() {
       word-break: break-word;
       color: inherit;
       a {
-        font-family: 'font-play-medium';
+        font-family: var(--lofty-font-play-medium);
         text-decoration: none;
       }
       @include media-600 {
@@ -154,13 +154,13 @@ function toggleCollect() {
         white-space: nowrap;
         text-overflow: ellipsis;
         a {
-          font-family: 'font-regular';
+          font-family: var(--lofty-font-regular);
         }
       }
     }
     .lofty-house-base {
       margin-top: 10px;
-      font-family: 'font-regular';
+      font-family: var(--lofty-font-regular);
       font-size: 14px;
       color: inherit;
       span+span {
@@ -185,7 +185,7 @@ function toggleCollect() {
     }
     .lofty-house-id {
       margin-top: 10px;
-      font-family: 'font-regular';
+      font-family: var(--lofty-font-regular);
       font-size: 14px;
       color: inherit;
       @include media-600 {
@@ -213,7 +213,7 @@ function toggleCollect() {
     }
     .lofty-mls-text {
       font-size: 12px;
-      font-family: 'font-light';
+      font-family: var(--lofty-font-light);
       font-style: italic;
       color: rgba(255,255,255,0.8);
       @include media-600 {

@@ -128,7 +128,7 @@ async function getChartData() {
       font-weight: 700;
       color: #191919;
       line-height: 20px;
-      font-family: "font-bold";
+      font-family: var(--lofty-font-bold);
       @include media-600 {
         font-size: 14px;
       }
@@ -139,7 +139,7 @@ async function getChartData() {
       line-height: 60px;
       font-weight: 400;
       color: #191919;
-      font-family: 'font-serif-regular';
+      font-family: var(--lofty-font-regular);
       @include media-600 {
         font-size: 34px;
         margin-top: 0;
@@ -147,7 +147,7 @@ async function getChartData() {
       }
       .rate-number {
         font-size: 16px;
-        font-family: 'font-medium';
+        font-family: var(--lofty-font-medium);
         margin-left: 20px;
         @include media-600 {
           font-size: 14px;

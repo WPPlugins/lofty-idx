@@ -85,7 +85,7 @@ function changeStep2() {
   .title {
     margin-top: 40px;
     font-size: 34px;
-    font-family: 'font-play-bold';
+    font-family: var(--lofty-font-play-bold);
     text-align: center;
     z-index: 20;
     position: relative;
@@ -96,7 +96,7 @@ function changeStep2() {
   .desc {
     margin-top: 20px;
     font-size: 16px;
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
     text-align: center;
     padding: 0 15px;
     z-index: 20;
@@ -146,7 +146,7 @@ function changeStep2() {
       font-size: 18px;
     }
     .step-desc {
-      font-family: 'font-regular';
+      font-family: var(--lofty-font-regular);
       color: rgba(255, 255, 255, 0.8);
       height: 34px;
       @include media-600 {

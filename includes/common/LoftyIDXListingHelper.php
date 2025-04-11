@@ -42,14 +42,13 @@ class LoftyIDXListingHelper
         }
         // append extra params, e.g shortcodes params
         if(!empty($extra_params)){
-            $options=array_merge($options, $extra_params);
+            $options = array_merge($options, $extra_params);
         }
         $options = self::mergeSearchOptions($options, $params);
-        $listing = $forwarder->get_data(
+        return $forwarder->get_data(
             'search/realTimeListings',
             $options
         );
-        return $listing;
     }
 
     public static function getSoldListing($params = null, $extra_params=null)
@@ -66,11 +65,10 @@ class LoftyIDXListingHelper
             $options=array_merge($options, $extra_params);
         }
         $options = self::mergeSearchOptions($options, $params);
-        $listing = $forwarder->get_data(
+        return $forwarder->get_data(
             'search/realTimeListings',
             $options
         );
-        return $listing;
     }
 
     public static function getSaveSearchTags($params = null, $extra_params=null)

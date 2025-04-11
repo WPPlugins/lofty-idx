@@ -1,5 +1,4 @@
 import inputBox from "./inputBox.vue";
-// import checkBox from "./checkBox.vue";
 import checkBox from "./radioSelect.vue";
 import singleSelect from "./singleSelect.vue";
 import multiSelect from "./multiSelect.vue";

@@ -211,7 +211,7 @@ onBeforeUnmount(()=>{
 }
 .help-tip {
   font-size: 12px;
-  font-family: 'font-regular';
+  font-family: var(--lofty-font-regular);
 }
 .lofty-right-container {
   border: rgba(218, 218, 218, 0.5) solid 1px;
@@ -222,7 +222,7 @@ onBeforeUnmount(()=>{
     text-align: center;
     font-size: 20px;
     color: rgba(25, 25, 25, 1);
-    font-family: "font-bold";
+    font-family: var(--lofty-font-bold);
   }
 }
 </style>
@@ -237,18 +237,18 @@ onBeforeUnmount(()=>{
   color: rgba(17, 17, 17, 1);
   .scheduled-desc {
     font-size: 14px;
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
     color: rgba(80, 80, 80, 1);
     margin-top: 10px;
   }
   .scheduled-date {
     font-size: 24px;
-    font-family: 'font-bold';
+    font-family: var(--lofty-font-bold);
     margin-top: 20px;
   }
   .scheduled-time {
     font-size: 24px;
-    font-family: 'font-bold';
+    font-family: var(--lofty-font-bold);
     margin-top: 10px;
   }
 }
@@ -261,7 +261,7 @@ onBeforeUnmount(()=>{
     margin: 20px 0;
     border: solid 1px #DADADA;
     padding: 10px;
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
     &:focus {
       border-color: rgba(17, 17, 17, 1);
     }
@@ -287,7 +287,7 @@ onBeforeUnmount(()=>{
     justify-content: center;
     cursor: pointer;
     height: 32px;
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
     color: rgba(80, 80, 80, 1);
   }
   .active {
@@ -302,7 +302,7 @@ onBeforeUnmount(()=>{
 }
 .schedule-tour-lofty {
   margin-top: 30px;
-  font-family: 'font-bold';
+  font-family: var(--lofty-font-bold);
   font-size: 16px;
 }
 .get-touch-submit-btn {
@@ -313,7 +313,7 @@ onBeforeUnmount(()=>{
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'font-bold';
+  font-family: var(--lofty-font-bold);
   font-size: 16px;
   &:hover {
     background: rgba(17, 17, 17, 0.051);

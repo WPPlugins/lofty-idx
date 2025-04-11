@@ -6,7 +6,7 @@
         Copy to clipboard
       </button>
     </template>
-    <MetaTags class="market-form-groups" ref="metaTags" v-model="metaTagHtml" type="marketReport"/>
+    <MetaTags class="market-form-groups" ref="metaTags" v-model="metaTagHtml" type="marketReport" isShortCode/>
     <ListingFilter class="market-report-short-code" :maxGroupNumber="1" :config="listingConfig" />
     <ReportConfig @update="updateConfig" />
   </PageLayout>

@@ -205,10 +205,9 @@ function closeSuggestion() {
       width: 100%;
       flex: 1;
       margin: 0;
-      font-family: inherit;
-      font-size: inherit;
-      line-height: inherit;
-      background: inherit;
+      font-family: "font-regular";
+      font-size: 16px;
+      line-height: 20px;
       text-overflow: ellipsis;
       white-space: nowrap;
       padding: 0 5px;

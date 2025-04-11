@@ -64,7 +64,7 @@
 }
 .lofty-detail-info .lofty-mls-price {
   font-size: 48px;
-  font-family: "font-bold";
+  font-family: var(--lofty-font-bold);
   line-height: 58px;
   text-align: left;
   color: #111111;
@@ -242,7 +242,7 @@
 
 .lofty-detail-title {
   margin-top: 80px;
-  font-family: "font-play-bold";
+  font-family: var(--lofty-font-play-bold);
   font-size: 34px;
 }
 @media (max-width: 600px) {
@@ -254,7 +254,7 @@
 
 .lofty-info-title {
   font-size: 16px;
-  font-family: "font-bold";
+  font-family: var(--lofty-font-bold);
   line-height: 20px;
   margin-top: 40px;
 }
@@ -388,7 +388,7 @@
   color: #fff;
   font-size: 12px;
   height: 22px;
-  font-family: "font-mon-bold";
+  font-family: var(--lofty-font-mon-bold);
   border: none;
   padding: 4px 8px;
   line-height: 12px;

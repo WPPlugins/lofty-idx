@@ -49,7 +49,7 @@ function close() {
     text-align: center;
     font-size: 20px;
     color: rgba(25, 25, 25, 1);
-    font-family: "font-bold";
+    font-family: var(--lofty-font-bold);
     .lofty-icon-close {
       position: absolute;
       right: 20px;

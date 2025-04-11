@@ -107,7 +107,7 @@ function toggleCollect() {
       font-size: 26px;
       line-height: 1.2;
       padding: 10px 20px;
-      font-family: "font-bold";
+      font-family: var(--lofty-font-bold);
       background: linear-gradient(90deg, #5f3808 0%, rgba(95, 56, 8, 0) 100%);
       @include media-600 {
         padding: 10px 20px 10px 15px;

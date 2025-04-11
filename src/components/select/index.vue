@@ -55,7 +55,7 @@ function changeSelect(item) {
   model.value = item.value;
 }
 </script>
-<style lang="scss" scoped>
+<style lang="scss">
 .lofty-select-wrapper {
   background: #ffffff;
   border: 1px solid #DADADA;

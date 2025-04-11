@@ -63,18 +63,26 @@ const pageSize = ref(getPageSize())
 const totalPage = ref(1)
 const counts = ref(0)
 const loading = ref(true);
+const model = defineModel();
 getList();
 async function getList() {
   loading.value = true
-  const params = { pageIndex: pageIndex.value, pageSize: pageSize.value }
-  const res = await http.get(`/lead/profile/favorite-listing/list`, { data: params });
+  const options = {
+    data: { pageIndex: pageIndex.value, pageSize: pageSize.value },
+    headers: {}
+  }
+  if (model.value) {
+    options.headers.trackingpagekey = 'profile'
+    model.value = false
+  }
+  const res = await http.get(`/lead/profile/favorite-listing/list`, options);
   loading.value = false
-  if(res.status.code === 0) {
+  if (res.status.code === 0) {
     list.value = res.data.listings
     list.value.forEach(houseFormat)
     totalPage.value = res.data.totalPage
     counts.value = res.data.counts
-    if(pageIndex.value === 1) {
+    if (pageIndex.value === 1) {
       showRecommend.value = list.value.length > 0
       showRecommend.value && getRecommendList()
     }

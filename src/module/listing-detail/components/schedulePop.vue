@@ -157,7 +157,7 @@ const endOpen = ref(false)
     text-align: center;
     font-size: 20px;
     color: rgba(25, 25, 25, 1);
-    font-family: "font-bold";
+    font-family: var(--lofty-font-bold);
     .lofty-icon-close {
       position: absolute;
       right: 20px;
@@ -170,7 +170,7 @@ const endOpen = ref(false)
   margin-top: 20px;
   margin-bottom: 8px;
   font-size: 14px;
-  font-family: 'font-medium';
+  font-family: var(--lofty-font-medium);
   color: rgba(80, 80, 80, 1);
 }
 .lofty-dropdown-time {

@@ -19,15 +19,15 @@ class LoftyIDXWidgetQuickSearch extends WP_Widget {
         $layout = '';
         if(isset($instance['config'])) {
             $layout = $instance['config']->layout;
-            $labels = array_map(function($item) {
-                return $item->label;
-            }, $instance['config']->quick_listing_filters);
+            $labels = $instance['config']->quick_listing_filters;
         }
         LoftyIDXFacades::view('module/md_widget_quick_search/index',
-            ['moduleId'=>$this->id,
+            [
+             'moduleId'=>$this->id,
              'data'=>json_encode($instance['config']),
              'layout'=> $layout,
-             'labels'=> $labels]
+             'labels'=> $labels
+            ]
         );
     }
 

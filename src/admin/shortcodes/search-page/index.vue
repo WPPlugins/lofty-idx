@@ -2,192 +2,61 @@
   <PageLayout title="Search" description="Generate and configure the shortcode of search page, then create a new WordPress page and insert the shortcode into it.">
     <template #button>
       <span v-if="copied">Copied!</span>
-      <button v-else :class="['btn-save', {'disable': saving}]" @click.prevent="onCopy">Copy to clipboard</button>
+      <button v-else class="btn-save" @click.prevent="onCopy">Copy to clipboard</button>
     </template>
     <div class="form-groups">
-      <div class="form-group">
-        <label>SEARCH TYPE</label>
-        <div>
-          <label style="margin-right: 30px">
-            <input type="radio" v-model="searchType" value="search" />
-            Search
-          </label>
-          <label>
-            <input type="radio" v-model="searchType" value="quick_search" />
-            Quick Search
-          </label>
-        </div>
+      <MetaTags class="listing-groups" ref="metaTags" v-model="metaTagHtml" isShortCode/>
+      <div class="form-group mt20">
+        <label>LAYOUT</label>
+        <LayoutConfig v-model="layout" />
       </div>
-
-      <template v-if="searchType === 'search'">
-        <div class="form-group">
-          <label>LAYOUT</label>
-          <LayoutConfig v-model="layout" />
-        </div>
-        <ListingFilter :site-config="pageConfig" class="filters-wrap"/>
-      </template>
-
-      <template v-else>
-        <div class="form-group">
-          <label>LAYOUT</label>
-          <Select
-              :options="[{label: 'Universal', value: 'universal'}, {label: 'Two-line layout', value: 'two-line'}]"
-              :initial-condition="[quick_layout]"
-              @update:condition="val=> quick_layout=val[0]"
-          />
-        </div>
-        <div class="form-group">
-          <label style="width: 100%">{{ 'Show Listing Filter'.toUpperCase() }}</label>
-          <MultiSelect
-              :initial-condition="quick_listing_filters"
-              @update:condition="val=> quick_listing_filters = val"
-              :get-option-func="getQuickSearchFilters"
-              any-label="None"
-          />
-        </div>
-      </template>
+      <ListingFilter @ready="dateFields=$event"
+          class="market-report-short-code search-page-filter"
+          :maxGroupNumber="1"/>
     </div>
   </PageLayout>
 </template>
 
 <script setup>
-import {ref,provide, toRaw} from 'vue'
-import http from '@/api';
+import { ref, provide, useTemplateRef} from 'vue'
 import ListingFilter from '@/admin/common/ListingFilter.vue';
-import Select from '@/admin/common/components/singleSelect.vue'
-import MultiSelect from '@/admin/common/components/multiSelect.vue'
-import { showToast } from '@/admin/ui/constant.js'
 import PageLayout from "@/admin/common/PageLayout.vue";
 import LayoutConfig from "@/admin/common/Layout.vue"
-
-const searchType=ref('search')
-const copied=ref(false)
-const saving=ref(false)
+import MetaTags from "@/admin/common/MetaTags.vue";
+import { base64Encode } from "@/admin/utils.js";
+import { getStringFromCondition } from '../common.js';
+import { useCopy } from '@/hooks/useCopy.js';
+const { copyCode, copied } = useCopy();
 
 // search config
-const layout=ref('map-grid')
-const allConditions=ref([])
+const layout = ref('map-grid')
+const allConditions = ref([])
 provide('allConditions', allConditions)
 
-// quick search config
-const quick_layout=ref('universal')
-const quick_listing_filters=ref([])
-let quick_listing_options=[]
-
-const pageConfig=ref({})
-
-async function getQuickSearchFilters(options){
-  if(options.value.length > 0) return;
-  const url=`/wp-plugin/admin/listing-search/quickSearch/conditions`
-  try {
-    const response = await http.get(url);
-    if (response?.status?.code !== 0) {
-      throw new Error(`HTTP error! status: ${response?.status?.msg}`);
-    }
-    options.value=response.data
-    quick_listing_options=response.data
-  } catch (error) {
-  }
-}
-
-async function saveShortcodeSearchConditions(values=[]) {
-  try {
-    saving.value=true
-    const res = await http.post('/wp-plugin/admin/listing-search/short-code/saveOrUpdate', {
-      data: {
-        values
-      }
-    })
-    if (res.status.code !== 0) {
-      throw Error(res.status.message)
-    }
-    return res.data
-  } catch (err) {
-    showToast('Save shortcode config failed: ' + err.message, {err: true})
-  } finally {
-    saving.value=false
-  }
-}
-async function onCopy(){
-  let config={};
+// page-config
+const metaTagHtml = ref('')
+const metaTagsRef = useTemplateRef('metaTags')
+let dateFields = []
+function onCopy(){
   let shortcode='';
-
-  if(saving.value) return
-
-  if(searchType.value === 'search'){
-    const values=allConditions.value.map((group)=> {
-      return {data: toRaw(group.data || {})}
-    }).filter(Boolean);
-    try{
-      const res=await saveShortcodeSearchConditions(values)
-      config={
-        search_type: searchType.value,
-        layout: layout.value,
-        listing_filters: values,
-        listing_filters_name: res,
-      }
-      shortcode=`[lofty_idx_listing_page search_type=${config.search_type} layout=${config.layout} listing_filters_name=${res}]`
-      await copyShortcode(shortcode);
-    } catch (err){
-      showToast('Failed to copy shortcode: ' + err.message, {err: true})
-    }
-
-  } else {
-    const list = quick_listing_filters.value.join(',')
-    shortcode=`[lofty_idx_listing_page search_type=${searchType.value} layout=${quick_layout.value} quick_listing_filters="${list}"]`
-    await copyShortcode(shortcode);
+  const meta = base64Encode(metaTagsRef.value.getValueString());
+  let str = '';
+  if(allConditions.value[0]) {
+    const condition = allConditions.value[0].data
+    str = getStringFromCondition(condition, dateFields)
   }
+  shortcode=`[lofty_idx_listing_page layout=${layout.value} ${str} meta="${meta}"]`
+  copyCode(shortcode);
 }
 
-async function copyShortcode(code=''){
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    try {
-      await navigator.clipboard.writeText(code);
-      copied.value = true;
-      setTimeout(() => {
-        copied.value = false;
-      }, 2000);
-    } catch (err) {
-      // Fallback method
-      fallbackCopyTextToClipboard(code);
-    }
-  } else {
-    // Fallback for browsers without clipboard API
-    fallbackCopyTextToClipboard(code);
-  }
-}
-
-function fallbackCopyTextToClipboard(text) {
-  const textArea = document.createElement("textarea");
-  textArea.value = text;
-
-  // Avoid scrolling to bottom
-  textArea.style.top = "0";
-  textArea.style.left = "0";
-  textArea.style.position = "fixed";
-
-  document.body.appendChild(textArea);
-  textArea.focus();
-  textArea.select();
-
-  try {
-    const successful = document.execCommand('copy');
-    if (successful) {
-      copied.value = true;
-      setTimeout(() => {
-        copied.value = false;
-      }, 2000);
-    }
-  } catch (err) {
-    console.error('Unable to copy', err);
-  }
-  document.body.removeChild(textArea);
-}
 </script>
 
 <style lang="scss" scoped>
 .form-groups {
   padding: 22px 20px 20px;
+}
+.search-page-filter {
+  padding-left: 0;
 }
 .form-group {
   display: flex;
@@ -206,8 +75,4 @@ function fallbackCopyTextToClipboard(text) {
   }
 }
 
-.filters-wrap {
-  border-top: none;
-  padding: 0 0 30px;
-}
 </style>

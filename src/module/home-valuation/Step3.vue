@@ -194,9 +194,9 @@ function pushLocation() {
         margin-left: 20px;
         font-size: 18px;
         line-height: 27px;
-        font-family: 'font-regular';
+        font-family: var(--lofty-font-regular);
         .street {
-          font-family: 'font-bold';
+          font-family: var(--lofty-font-bold);
         }
       }
     }
@@ -209,7 +209,7 @@ function pushLocation() {
       .thank-you {
         font-size: 16px;
         line-height: 27px;
-        font-family: 'font-regular';
+        font-family: var(--lofty-font-regular);
       }
     }
     .agent-info {
@@ -235,7 +235,7 @@ function pushLocation() {
         .agent-name {
           color: rgb(25,25,25);
           font-size: 18px;
-          font-family: 'font-bold';
+          font-family: var(--lofty-font-bold);
           margin-bottom: 10px;
           @include media-600 {
             margin-bottom: 8px;
@@ -259,14 +259,14 @@ function pushLocation() {
         .agent-phone, .agent-email {
           color: rgba(80, 80, 80, 1);
           font-size: 14px;
-          font-family: 'font-regular';
+          font-family: var(--lofty-font-regular);
         }
       }
     }
   }
 }
 .result-detail {
-  font-family: 'font-regular';
+  font-family: var(--lofty-font-regular);
   .step3-title {
     color: rgba(80, 80, 80, 1);
     font-size: 14px;
@@ -282,7 +282,7 @@ function pushLocation() {
       }
     }
     .house-price {
-      font-family: 'font-serif-regular';
+      font-family: var(--lofty-font-regular-serif);
       font-size: 40px;
       line-height: 60px;
       @include media-600 {
@@ -304,7 +304,7 @@ function pushLocation() {
       margin-left: 10px;
       cursor: pointer;
       font-size: 14px;
-      font-family: 'font-regular';
+      font-family: var(--lofty-font-regular);
     }
   }
   .price-change {
@@ -317,12 +317,12 @@ function pushLocation() {
     .label-title {
       color: rgba(80, 80, 80, 1);
       font-size: 14px;
-      font-family: 'font-regular';
+      font-family: var(--lofty-font-regular);
       margin-bottom: 15px;
     }
     .money {
       font-size: 16px;
-      font-family: 'font-regular';
+      font-family: var(--lofty-font-regular);
       font-weight: 500;
       margin-left: 6px;
     }

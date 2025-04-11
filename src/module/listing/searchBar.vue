@@ -1,5 +1,5 @@
 <template>
-  <div class="lofty-listing-search" :class="{'two-line': twoLine}">
+  <div class="lofty-listing-search">
     <LocationSuggestion
         class="location-suggestion"
         v-model="condition.location"
@@ -11,7 +11,6 @@
                   :condition="condition"
                   :mobileConfigs="mobileConfigs"
                   :uiConfig="uiConfig"
-                  :isQuickSearch="isQuickSearch"
                   :counts="counts"
                   @saveSearch="saveSearch"
                   ></MobileFilter>
@@ -29,7 +28,7 @@
                    :moreConfigs="moreConfigs"
                    :uiConfig="uiConfig"
                    :condition="condition"></more-filter>
-      <button v-if="!isQuickSearch && !sold" class="save-search lofty-btn" :disabled="disabledSaveSearchBtn" @click="saveSearch">
+      <button v-if="!sold" class="save-search lofty-btn" :disabled="disabledSaveSearchBtn" @click="saveSearch">
         <span>Save Search</span>
       </button>
     </div>
@@ -82,15 +81,8 @@ const {
   mapSyncList,
   mapSyncType,
   removeMapTag,
-  shortCodeConfig
+  isShortCode
 } = store[props.id]
-
-const isQuickSearch = computed(()=>{
-  return shortCodeConfig.value.search_type === 'quick_search'
-})
-const twoLine = computed(()=>{
-  return isQuickSearch.value && (shortCodeConfig.value.layout === 'two-line' || isMobile)
-})
 const [ configs, showConfigs, moreConfigs, mobileConfigs ] = [ref([]), ref([]), ref([]), ref([])]
 const customTag = computed(()=>{
   if(mapSyncList.value) {
@@ -106,10 +98,15 @@ const customTag = computed(()=>{
 })
 
 const locationConfig = ref({});
-const quick_listing_filters = shortCodeConfig.value.quick_listing_filters || [];
-const quickSearchConfigs = []
 async function init() {
-  const res = await http.get('/search/center/conditions', { data: {isSold: sold.value}})
+  const options = {
+    data: { isSold: sold.value },
+    headers: {}
+  }
+  if (!isShortCode.value) {
+    options.headers.trackingpagekey = sold.value ? 'sold_listing' : 'search'
+  }
+  const res = await http.get('/search/center/conditions', options)
   res.data.configs.forEach(config => {
     let delLocationIndex = null
     config.conditions.forEach((con,index) => {
@@ -123,9 +120,6 @@ async function init() {
       }
       if(['multiSelect', 'singleSelect', 'keyWord'].includes(con.inputType) && !condition[con.name]) {
         condition[con.name] = []
-      }
-      if(quick_listing_filters.includes(con.name)) {
-        quickSearchConfigs.push(con)
       }
     })
     // delete location
@@ -149,11 +143,6 @@ async function init() {
       moreConfigs.value.push(group)
     }
   })
-  if(isQuickSearch.value) {
-    moreConfigs.value = []
-    showConfigs.value = quickSearchConfigs
-    mobileConfigs.value = quickSearchConfigs
-  }
   watch(condition, () => {
     currPage.value = 1
     searchList()
@@ -214,7 +203,6 @@ async function handleSave() {
       }
     }
     formatLocation(searchCondition)
-    console.log('searchCondition', searchCondition)
     const params = {
       saveName: __searchName,
       searchCondition: JSON.stringify(searchCondition),
@@ -271,6 +259,7 @@ function close() {
 .location-suggestion {
   margin-right: 20px;
   flex: 1;
+  height: 50px;
   @include media-600 {
     margin-right: 10px;
   }
@@ -297,7 +286,7 @@ function close() {
     width: 100vw;
   }
   .title {
-    font-family: 'font-bold';
+    font-family: var(--lofty-font-bold);
     font-size: 16px;
     line-height: 26px;
     color: rgb(25,25,25);
@@ -355,22 +344,6 @@ function close() {
   }
   .footer-save {
     width: 100px;
-  }
-}
-.two-line {
-  flex-wrap: wrap;
-  .location-suggestion {
-    width: 100%;
-    margin-right: 0!important;
-  }
-  .lofty-multi-filter {
-    width: 100%;
-    margin-top: 10px;
-    gap: 10px;
-    .lofty-dropdown {
-      flex: 1;
-      margin-right: 0;
-    }
   }
 }
 .save-search-pop {

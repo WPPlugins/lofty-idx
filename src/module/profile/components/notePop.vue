@@ -126,7 +126,7 @@ onMounted(()=>{
   .note-title {
     font-size: 16px;
     height: 50px;
-    font-family: 'font-bold';
+    font-family: var(--lofty-font-bold);
     color: rgba(25, 25, 25, 1);
     border-bottom: rgba(218, 218, 218, 0.5) solid 1px;
     padding-left: 20px;
@@ -186,7 +186,7 @@ onMounted(()=>{
       .house-address {
         font-size: 16px;
         line-height: 24px;
-        font-family: 'font-regular';
+        font-family: var(--lofty-font-regular);
         display: -webkit-box;
         white-space: normal;
         overflow: hidden;
@@ -203,7 +203,7 @@ onMounted(()=>{
         font-size: 14px;
         color: rgba(80, 80, 80, 1);
         margin-top: 20px;
-        font-family: 'font-regular';
+        font-family: var(--lofty-font-regular);
         @include media-600 {
           margin-top: 10px;
           font-size: 12px;
@@ -223,7 +223,7 @@ onMounted(()=>{
       right: 20px;
       color: rgba(17, 17, 17, 1);
       font-size: 20px;
-      font-family: 'font-bold';
+      font-family: var(--lofty-font-bold);
       @include media-600 {
         top: 130px;
         right: 0;
@@ -237,9 +237,9 @@ onMounted(()=>{
     display: flex;
     color: rgba(25, 25, 25, 1);
     font-size: 18px;
-    font-family: 'font-bold';
+    font-family: var(--lofty-font-bold);
     .note-share {
-      font-family: 'font-regular';
+      font-family: var(--lofty-font-regular);
       margin-left: auto;
       color: rgba(80, 80, 80, 1);
       font-size: 14px;
@@ -250,7 +250,7 @@ onMounted(()=>{
     font-size: 14px;
     line-height: 21px;
     color: rgba(85, 85, 85, 1);
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
   }
   textarea {
     width: 100%;
@@ -260,7 +260,7 @@ onMounted(()=>{
     font-size: 14px;
     border: rgba(218, 218, 218, 1) solid 1px;
     border-radius: 0;
-    font-family: "font-regular";
+    font-family: var(--lofty-font-regular);
     outline: none;
     transition: border-color 0.3s ease;
     resize: none;
@@ -276,7 +276,7 @@ onMounted(()=>{
   .note-date {
     font-size: 12px;
     color: rgba(168, 168, 168, 1);
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
   }
   .lofty_iconfont {
     font-size: 16px;

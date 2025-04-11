@@ -126,7 +126,7 @@ onMounted(()=>{
   .lofty-page-title {
     color: #111111;
     font-size: 20px;
-    font-family:'font-bold';
+    font-family: var(--lofty-font-bold);
     line-height: 30px;
     text-align: left;
     @include media-600 {
@@ -205,7 +205,7 @@ onMounted(()=>{
     border-radius: 25px;
     padding: 8px 20px;
     background: #fff;
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
     box-shadow: 0 10px 15px 0 #1919181A;
     z-index: 100;
     font-size: 14px;

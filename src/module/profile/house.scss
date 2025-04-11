@@ -47,7 +47,7 @@ $gap: 16px;
     margin-top: 20px;
     margin-bottom: 20px;
     font-size: 18px;
-    font-family: 'font-bold';
+    font-family: var(--lofty-font-bold);
     color: #191919;
     @include media-600 {
       font-size: 16px;
@@ -57,7 +57,7 @@ $gap: 16px;
   .desc {
     font-size: 14px;
     color: rgba(168, 168, 168, 1);
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
   }
   .get-start {
     margin: 30px auto;

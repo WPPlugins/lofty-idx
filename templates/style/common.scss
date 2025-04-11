@@ -1,3 +1,5 @@
+@import "./global-var.scss";
+
 @font-face {
   font-family: "font-light";
   font-display: block;
@@ -61,7 +63,7 @@
 *[class^="lofty-"] {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
-  font-family: "font-regular";
+  font-family: var(--lofty-font-regular);
 }
 p,
 ul {
@@ -80,7 +82,7 @@ a {
   padding: 40px 50px;
   width: 100%;
 }
-.lofty-listing-page.lofty-not-page-key {
+.lofty-listing-page.lofty-is-shortcode {
   padding: 40px 0;
 }
 @media (min-width: 1800px) {

@@ -81,7 +81,7 @@ function openPreviewPop(index) {
 }
 </script>
 
-<style scoped lang="scss">
+<style lang="scss">
 .swiper-container {
   width: 100%;
   display: flex;

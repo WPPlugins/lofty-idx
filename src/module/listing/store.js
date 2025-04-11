@@ -12,10 +12,11 @@ import { showSignIn } from "@/common/sign-log/index.js";
 
 
 const timezone = util.getTimeZone()
-let [cancelList, cancelMap] = [null, null]
 const store = {}
 function createStore(module) {
     const state = {
+        cancelList: null,
+        cancelMap: null,
         module,
         hasMap: ref(true),
         showMap: ref(!util.isMobile),
@@ -65,15 +66,16 @@ function createStore(module) {
         drawing: ref(false),
         geometry: ref([]),
         // other scene config
-        shortCodeConfig: ref({})
+        shortCodeConfig: ref({}),
+        isShortCode: computed(()=>!!state.shortCodeConfig.value.layout)
     }
     const methods = {
         searchList: debounce(async function () {
             try {
-                if (cancelList) {
-                    cancelList.cancel("search-list canceled due to new request.");
+                if (state.cancelList) {
+                    state.cancelList.cancel("search-list canceled due to new request.");
                 }
-                cancelList = axios.CancelToken.source()
+                state.cancelList = axios.CancelToken.source()
                 const data = {
                     condition: JSON.stringify(helper.formatCondition()),
                     pageSize: state.pageSize.value,
@@ -102,9 +104,9 @@ function createStore(module) {
                 const options = {
                     action: 'lofty_idx_api',
                     data,
-                    cancelToken: cancelList.token
+                    cancelToken: state.cancelList.token
                 }
-                const list = state.module.$(".lofty-listing")
+                const list = state.module.$(".lofty-listing");
                 const hideLoading = showLoading(list);
                 list.classList.add("lofty-empty-listing");
                 helper.asyncListConditionToUrl(data);
@@ -125,10 +127,10 @@ function createStore(module) {
                 return
             }
             try {
-                if (cancelMap) {
-                    cancelMap.cancel("search-map canceled due to new request.");
+                if (state.cancelMap) {
+                    state.cancelMap.cancel("search-map canceled due to new request.");
                 }
-                cancelMap = axios.CancelToken.source()
+                state.cancelMap = axios.CancelToken.source()
                 if(state.mapSyncList.value && state.needMapPath.value) {
                     await methods.getMapPath()
                     state.currPage.value = 1
@@ -150,7 +152,7 @@ function createStore(module) {
                 const options = {
                     action: 'lofty_idx_api',
                     data: data,
-                    cancelToken: cancelMap.token,
+                    cancelToken: state.cancelMap.token,
                 }
                 methods.searchSchool(state.schoolData)
                 helper.asyncMapConditionToUrl()
@@ -285,6 +287,9 @@ function createStore(module) {
             }
         },
         asyncListConditionToUrl(data) {
+            if(state.isShortCode.value) {
+                return
+            }
             let pathname = window.location.pathname;
             let obj =  getQueryParams();
             Object.entries(data).forEach(([key, value]) => {
@@ -299,7 +304,7 @@ function createStore(module) {
                     obj[key] = val;
                 }
                 obj.address = encodeURIComponent(state.address.value);
-                if(!document.querySelector('.lofty-not-page-key')) {
+                if(!document.querySelector('.lofty-is-shortcode')) {
                     obj.pageKey = state.sold.value ? 'sold_listing': 'search'
                 }
             });
@@ -307,6 +312,9 @@ function createStore(module) {
             window.history.pushState(null, "", pathname);
         },
         asyncMapConditionToUrl() {
+            if(state.isShortCode.value) {
+                return
+            }
             let pathname = window.location.pathname;
             let obj =  getQueryParams();
             // obj是一个对象，值都是字符串
@@ -363,6 +371,14 @@ function createStore(module) {
                 state.currPage.value = +url.currPage || 1
                 state.pageSize.value = +url.pageSize || 12
                 state.zoom.value = +url.zoom || 14
+            }
+        },
+        initConditionFromShortCode() {
+            const { condition } = state.shortCodeConfig.value
+            if(condition) {
+                for(let key in condition) {
+                    state.condition[key] = condition[key]
+                }
             }
         },
         dealAggregationData(list) {
@@ -430,7 +446,6 @@ function createStore(module) {
             }
         }
     }
-    helper.initConditionFromUrl()
     const data = module.getModuleData()
     state.counts.value = data.counts || 0
     state.mlsList = reactive(data.mls_list)
@@ -440,6 +455,11 @@ function createStore(module) {
     state.hasMap.value = data.hasMap
     state.shortCodeConfig.value = data.shortcode_config || {}
     state.featureListingName.value = data.featureListingName || ''
+    if(state.shortCodeConfig.value.layout) { // is-shortCode
+        helper.initConditionFromShortCode()
+    } else {
+        helper.initConditionFromUrl()
+    }
     methods.searchList()
     return {
         ...state,

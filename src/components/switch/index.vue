@@ -12,7 +12,7 @@ function change() {
   emits('change', !model.value)
 }
 </script>
-<style scoped lang="scss">
+<style lang="scss">
 .lofty-switch {
   display: inline-block;
   width: 40px;

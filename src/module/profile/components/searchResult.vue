@@ -226,7 +226,7 @@ async function changeFrequency() {
     align-items: center;
     color: rgba(25, 25, 25, 1);
     font-size: 18px;
-    font-family: 'font-bold';
+    font-family: var(--lofty-font-bold);
     .lofty-icon-delete {
       display: inline-block;
       text-align: center;
@@ -243,20 +243,20 @@ async function changeFrequency() {
     .search-date {
       margin-left: auto;
       color: rgba(168, 168, 168, 1);
-      font-family: 'font-regular';
+      font-family: var(--lofty-font-regular);
       font-size: 14px;
     }
     .alert-select {
       margin-left: 20px;
       .mail-label {
         font-size: 14px;
-        font-family: 'font-mon-regular';
+        font-family: var(--lofty-font-mon-regular);
         color: rgba(168, 168, 168, 1);
         font-weight: 500;
       }
       .mail-value {
         font-size: 14px;
-        font-family: 'font-mon-medium';
+        font-family: var(--lofty-font-mon-medium);
         font-weight: 500;
         color: rgb(25,25,25);
         margin: 0 6px;
@@ -280,10 +280,10 @@ async function changeFrequency() {
     font-size: 14px;
     label {
       color: rgba(80, 80, 80, 1);
-      font-family: 'font-regular';
+      font-family: var(--lofty-font-regular);
     }
     .value {
-      font-family: 'font-bold';
+      font-family: var(--lofty-font-bold);
       color: rgba(25, 25, 25, 1);
       font-weight: 700;
     }
@@ -298,7 +298,7 @@ async function changeFrequency() {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'font-mon-regular';
+  font-family: var(--lofty-font-mon-regular);
   font-size: 16px;
   &:hover {
     background: rgba(0, 0, 0, 0.1);

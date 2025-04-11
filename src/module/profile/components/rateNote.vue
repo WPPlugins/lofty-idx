@@ -20,7 +20,7 @@
       <i v-if="!isNoted" class="lofty_iconfont lofty-icon-blog_01"></i>
       <span v-if="!isNoted">Note</span>
       <span v-else>
-        <span style="font-family: 'font-medium'">Noted：</span>
+        <span>Noted：</span>
         <span>{{house.leadListingNote}}</span>
       </span>
     </div>
@@ -103,6 +103,9 @@ async function update() {
     .lofty_iconfont {
       font-size: 12px;
       margin-right: 4px;
+      &.lofty-icon-star{
+        color: #fff;
+      }
     }
   }
   .rating-panel {
@@ -112,6 +115,7 @@ async function update() {
     background: #fff;
     .rating-panel-title {
       margin-bottom: 20px;
+      font-size: 15px;
     }
   }
 }

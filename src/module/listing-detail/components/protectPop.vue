@@ -80,7 +80,7 @@ onMounted(()=>{
   .title {
     font-size: 16px;
     height: 50px;
-    font-family: 'font-bold';
+    font-family: var(--lofty-font-bold);
     color: rgba(25, 25, 25, 1);
     border-bottom: rgba(218, 218, 218, 0.5) solid 1px;
     padding-left: 20px;
@@ -90,7 +90,7 @@ onMounted(()=>{
   .protect-content {
     padding: 20px 30px;
     font-size: 14px;
-    font-family: 'font-regular';
+    font-family: var(--lofty-font-regular);
     line-height: 27px;
     li {
       list-style: disc;
@@ -114,7 +114,7 @@ onMounted(()=>{
       line-height: 40px;
       text-align: center;
       font-size: 14px;
-      font-family: 'font-regular';
+      font-family: var(--lofty-font-regular);
       cursor: pointer;
     }
     .footer-cancel {

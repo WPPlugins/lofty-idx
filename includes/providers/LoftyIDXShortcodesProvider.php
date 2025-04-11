@@ -2,16 +2,19 @@
 
 namespace LoftyIDX\includes\providers;
 
+use DateTime;
 use LoftyIDX\includes\pages\LoftyIDXListingPage;
 use LoftyIDX\includes\pages\LoftyIDXFeatureListingPage;
 use LoftyIDX\includes\pages\LoftyIDXMarketReportPage;
 use LoftyIDX\includes\pages\LoftyIDXHomeValuationPage;
+use LoftyIDX\includes\pages\LoftyIDXQuickSearchPage;
 
 defined('ABSPATH') || exit;
 
 class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
 {
     const SHORTCODE_LISTING_PAGE = "lofty_idx_listing_page";
+    const SHORTCODE_QUICK_SEARCH = "lofty_idx_quick_search";
     const SHORTCODE_FEATURED_LISTING = "lofty_idx_featured_listing";
     const SHORTCODE_SOLD_LISTING = "lofty_idx_sold_listing";
     const SHORTCODE_MARKET_REPORT = "lofty_idx_market_report";
@@ -32,6 +35,7 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
     public function registerShortcodes()
     {
       add_shortcode(self::SHORTCODE_LISTING_PAGE, [$this, 'getListingPage']);
+      add_shortcode(self::SHORTCODE_QUICK_SEARCH, [$this, 'getQuickSearch']);
       add_shortcode(self::SHORTCODE_FEATURED_LISTING, [$this, 'getFeaturedListingPage']);
       add_shortcode(self::SHORTCODE_SOLD_LISTING, [$this, 'getSoldListingPage']);
       add_shortcode(self::SHORTCODE_MARKET_REPORT, [$this, 'getMarketReportPage']);
@@ -41,30 +45,55 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
     public function getListingPage($attrs=[])
     {
       $page_attrs = shortcode_atts([
-        'search_type' => 'search',
         'layout' => 'grid',
+        'meta'=> '',
       ], $attrs);
-
-      $type=$page_attrs['search_type'];
-      $listing_filters_name=$attrs['listing_filters_name'];
-      $quick_listing_filters=$attrs['quick_listing_filters'];
-      if ($type === 'quick_search') {
-        $quick_listing_filters =  explode(",", $quick_listing_filters);
-      }
-
-      $extra_params=[];
-      if($type === 'search'){
-        $extra_params['listing_filters_name']=$listing_filters_name;
-      } else {
-        $extra_params['quick_listing_filters']=$quick_listing_filters;
-      }
-
-      $page=new LoftyIDXListingPage('module/md_result_listing/index', [
+      $extra_params = [];
+      $extra_params['meta'] = base64_decode($page_attrs['meta']);
+      $extra_params['condition'] = $this->getShortCodeCondition($attrs);
+      $page = new LoftyIDXListingPage('module/md_result_listing/index', [
         'enable_header'=> false,
         'enable_footer'=> false,
         'shortcode_config'=> array_merge($page_attrs, $extra_params)
       ]);
-      return $page->render(true, true);
+      return $page->render(true);
+    }
+
+    public function getQuickSearch($attrs=[])
+    {
+        $page_attrs = shortcode_atts([
+            'layout' => 'universal',
+            'meta'=> '',
+        ], $attrs);
+        $extra_params = [];
+        $extra_params['meta'] = base64_decode($page_attrs['meta']);
+        $extra_params['quick_listing_filters'] =  explode(",", $attrs['quick_listing_filters']);
+        $extra_params['condition'] = $this->getShortCodeCondition($attrs);
+        $page = new LoftyIDXQuickSearchPage('module/md_widget_quick_search/index', [
+            'enable_header'=> false,
+            'enable_footer'=> false,
+            'shortcode_config'=> array_merge($page_attrs, $extra_params)
+        ]);
+        return $page->render(true);
+    }
+
+    public function getSoldListingPage($attrs=[])
+    {
+        $page_attrs = shortcode_atts([
+            'layout' => 'map-grid',
+            'meta'=> ''
+        ], $attrs);
+        $extra_params = [
+            'meta' => base64_decode($page_attrs['meta']),
+            'condition' => $this->getShortCodeCondition($attrs)
+        ];
+        $page = new LoftyIDXListingPage('module/md_result_listing/index', [
+            'enable_header'=> false,
+            'enable_footer'=> false,
+            'shortcode_config'=> array_merge($page_attrs, $extra_params),
+            'is_sold_page'=> true
+        ]);
+        return $page->render(true);
     }
 
     public function getFeaturedListingPage($attrs=[])
@@ -74,7 +103,7 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         'button_text' => 'More',
         'title' => '',
         'layout_config'=> '',
-        'listing_filters_name' => '',
+        'meta' => '',
       ], $attrs);
       $layout_config = $this->string2json($page_attrs['layout_config']);
       $layout_config['buttonText'] = $page_attrs['button_text'];
@@ -84,28 +113,16 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         $layout_config=[];
       }
 
-      $page=new LoftyIDXFeatureListingPage('module/md_feature_listing/index', [
+      $page = new LoftyIDXFeatureListingPage('module/md_feature_listing/index', [
         'enable_header'=> false,
         'enable_footer'=> false,
-        'shortcode_config'=> array_merge($page_attrs, ['layout_config'=> $layout_config])
-      ]);
-      return $page->render(true, true);
-    }
-
-    public function getSoldListingPage($attrs=[])
-    {
-      $page_attrs = shortcode_atts([
-        'layout' => 'map-grid',
-        'listing_filters_name'=> ''
-      ], $attrs);
-
-      $page=new LoftyIDXListingPage('module/md_result_listing/index', [
-        'enable_header'=> false,
-        'enable_footer'=> false,
-        'shortcode_config'=> array_merge($page_attrs),
-        'is_sold_page'=> true
-      ]);
-      return $page->render(true, true);
+        'shortcode_config'=> array_merge($page_attrs, [
+            'layout_config'=> $layout_config,
+            'meta'=> base64_decode($page_attrs['meta']),
+            'condition'=> $this->getShortCodeCondition($attrs)
+            ]
+        )]);
+      return $page->render(true);
     }
 
     public function getMarketReportPage($attrs=[])
@@ -134,13 +151,14 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         'enable_footer'=> false,
         'shortcode_config'=> $layout_config
       ]);
-      return $page->render(true, true);
+      return $page->render(true);
     }
 
     public function getHomeValuationPage($attrs=[])
     {
         $layout_config = [
             'imgUrl'=> $attrs['img_url'],
+            'meta'=> base64_decode($attrs['meta']),
             'config'=> [
                 'step1'=> [
                     'title'=> $attrs['step1_title'],
@@ -170,6 +188,39 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         return $page->render(true, true);
     }
 
+    public function getShortCodeCondition($attrs=[])
+    {
+        $condition = [];
+        $location = [];
+        $conditionAttrs = array_diff_key($attrs, array_flip(["layout", "meta", "quick_listing_filters", "button_text", "title", "layout_config"]));
+        foreach ($conditionAttrs as $key => $value) {
+            // 将key转为正常的形式,see src/admin/shortcodes/search-page/index.vue line 111
+            if(strpos($key, "location_") === 0) {
+                if ($value) {
+                    $location[$this->convertToUpperCase(substr($key, 9))] = explode("|", $value);
+                }
+            } elseif (strpos($key, "list_") === 0) {
+                if ($value) {
+                    $condition[$this->convertToUpperCase(substr($key, 5))] = explode("|", $value);
+                }
+            } elseif (strpos($key, "date_") === 0) {
+                $date_array = explode(",", $value);
+                $timestamp_array = array_map(function($date) {
+                    $datetime = DateTime::createFromFormat("Y/m/d", str_replace("\/", "/", $date));
+                    return $datetime ? ($datetime->getTimestamp() * 1000) : null; // 转换为毫秒
+                }, $date_array);
+                $condition[$this->convertToUpperCase(substr($key, 5))] = implode(",", $timestamp_array);
+            } else {
+                // 字符串 $value 如果是 "true" 或者 "false" 那就转化为对应的布尔值 否则就保持不变
+                $condition[$this->convertToUpperCase($key)] = ["true" => true, "false" => false][$value] ?? $value;
+            }
+        }
+        if(!empty($location)) {
+            $condition['location'] = $location;
+        }
+        return $condition;
+    }
+
     // 将 {default:6,showButton:true,buttonText:More123} 这种字符串转为标准的jsonString
     public function string2json($input)
     {
@@ -184,5 +235,12 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         }, $input);
         // 3. 将字符串转化为数组或对象
         return json_decode($json_string, true);  // 使用 true 表示返回关联数组
+    }
+
+    public function convertToUpperCase($string)
+    {
+        return preg_replace_callback('/-(\w)/', function($matches) {
+            return strtoupper($matches[1]);
+        }, $string);
     }
 }

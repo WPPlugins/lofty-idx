@@ -169,10 +169,8 @@ const checkedCriterias = computed(()=> {
 const isKeyChecked=(key)=> (conditions.value || {}).hasOwnProperty(key)
 
 const onChangeCheckedCriteria = (name, checked)=> {
-  console.log(`group ${props.index} checked conditions changed: `, name, checked)
   if(checked){
     const item=props.allCriterias.find(c => c.name === name)
-    // todo: based on item inputType/dataType to set initial value
     let initVal={}
     if(['inputBox','text','checkBox'].includes(item.inputType)){
       initVal=''  // min-max
@@ -206,7 +204,6 @@ watch(()=> props, val=> {
 
 const updateCondition=(name, value)=> {
   const newValue=toRaw(value);
-  console.log(`group-${props.index} set condition: `, name, newValue);
   if(!deepCompare(toRaw(conditions.value[name]), newValue)){
     conditions.value={...conditions.value, [name]: newValue}
   }
@@ -249,7 +246,6 @@ async function getListingCount(){
     id: props.siteConfig?.id || '',
     values: [{
       data: rawData,
-      // uiConfig: {},
       onlyId: uuid()
     }],
     timezone: getTimezoneOffsetString()
@@ -289,10 +285,6 @@ async function getListingCount(){
 onMounted(getListingCount)
 
 watch(conditions, async (newConds, oldConds)=> {
-  const newRawConds=toRaw(newConds)
-  const oldRawConds=toRaw(oldConds)
-  console.log('diff conds: ', newRawConds, oldRawConds)
-
   // sync group conditions
   allConditions.value.splice(props.index, 1, {
     data: conditions.value,
@@ -305,7 +297,6 @@ watch(conditions, async (newConds, oldConds)=> {
 }, {deep: true})
 
 watch(countListing, (val)=> {
-  console.log('count change: ', val)
   const cur=allConditions.value[props.index]
   cur.listingCount=val
 })

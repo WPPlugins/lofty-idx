@@ -227,7 +227,7 @@ onMounted(()=>{
   justify-content: center;
   cursor: pointer;
   border: solid 1px #111;
-  font-family: 'font-regular';
+  font-family: var(--lofty-font-regular);
   @include media-600 {
     margin-top: 20px;
   }

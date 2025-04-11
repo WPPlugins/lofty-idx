@@ -10,6 +10,12 @@ export const Menus = [
         visible: true,
       },
       {
+        title: "Quick Search",
+        path: "quick-search",
+        component: "QuickSearch",
+        visible: true,
+      },
+      {
         title: "Featured Listings",
         path: "featured-listings",
         component: "FeaturedListings",

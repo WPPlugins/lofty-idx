@@ -32,7 +32,7 @@ function closeDrawer() {
 }
 </script>
 
-<style scoped lang="scss">
+<style lang="scss">
 .lofty-drawer {
   position: fixed;
   width: 100%;

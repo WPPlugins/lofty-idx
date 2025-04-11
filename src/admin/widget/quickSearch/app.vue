@@ -1,5 +1,5 @@
 <template>
-  <!--这个组件被一个form表单包裹着，所以不要写原生的form表单元素-->
+  <!--这个组件被wordpress里面的一个原生的form表单包裹着，所以不要写原生的form表单元素-->
   <div class="lofty-admin-widget-config" :style="{height: open ? '350px': 'unset'}">
     <div class="form-group">
       <label>LAYOUT</label>
@@ -39,15 +39,11 @@ const universalSrc = LoftyIdxUtils.static_url(universalImg);
 const twoLineSrc = LoftyIdxUtils.static_url(twoLineImg);
 const { id, initData } = defineProps({ id: String, initData: Object})
 const quick_layout = ref(initData.layout || 'universal');
-const quick_listing_filters = ref((initData.quick_listing_filters || []).map(item => item.name))
-const quick_listing_options = ref([])
-const selectedOption = computed(()=>{
-  return quick_listing_options.value.filter(v=> quick_listing_filters.value.includes(v.value || v.name))
-})
+const quick_listing_filters = ref((initData.quick_listing_filters || []))
 const open = ref(false);
 const widgetId = id.split('-')[1];
 const disableSave = ref(true)
-watch([quick_layout, selectedOption], async ()=>{
+watch([quick_layout, quick_listing_filters], async ()=>{
   disableSave.value = false
 })
 
@@ -61,7 +57,7 @@ async function saveConfig() {
       widget_id: widgetId,
       config: {
         layout: quick_layout.value,
-        quick_listing_filters: selectedOption.value
+        quick_listing_filters: quick_listing_filters.value
       }
     }
   })
@@ -74,7 +70,6 @@ async function getQuickSearchFilters(options){
   const url=`/wp-plugin/admin/listing-search/quickSearch/conditions`
   const response = await http.get(url);
   options.value = response.data
-  quick_listing_options.value = response.data
 }
 
 </script>

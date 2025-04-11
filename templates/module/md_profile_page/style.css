@@ -5,9 +5,10 @@
 
 .lofty-detail-title {
   margin-top: 40px;
-  font-family: "font-play-bold";
+  font-family: var(--lofty-font-play-bold);
   font-size: 34px;
 }
+
 @media (max-width: 600px) {
   .lofty-detail-title {
     margin-top: 15px;
@@ -24,5 +25,3 @@
     padding-right: 15px;
   }
 }
-
-/*# sourceMappingURL=style.css.map */

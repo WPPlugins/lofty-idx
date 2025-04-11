@@ -18,6 +18,7 @@ class LoftyIDXMarketReportPage extends LoftyIDXPage
             'enable_footer' => true
         ], $options);
         $this->proxy = LoftyIDX::get_instance()->services['proxy'];
+        add_action('wp_head', [$this, 'injectMetaTags']);
     }
 
     public function getContextData()
@@ -48,12 +49,13 @@ class LoftyIDXMarketReportPage extends LoftyIDXPage
             "Market Report Title"=> $title,
             "Market Report Location"=> $location
         ]);
-        $result = preg_replace_callback('/\{\{([^}]+)\}\}/', function($matches) use ($valueMap) {
+        $result = preg_replace_callback('/\{([^}]+)}/', function($matches) use ($valueMap) {
             return $valueMap[$matches[1]] ?? $matches[0];
         }, $meta);
         $meta_tags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
+        parent:: removeSiteTitle();
         echo wp_kses($meta_tags, [
-            'meta'=> ['name'=> [], 'content'=> []],
+            'meta'=> ['name'=> [], 'content'=> [], 'itemprop'=>[], 'property'=>[]],
             'title'=> [],
             'link'=> ['rel'=>[], 'type'=>[], 'href'=>[]]
         ]);

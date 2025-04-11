@@ -1,0 +1,1 @@
+import{g as e,h as r}from"./_plugin-vue_export-helper.DHIRkcV2.js";import{u as s}from"./user.D3ltAFCi.js";const u=async()=>{const a=e();if(a.isRevisitLead==="1"&&a.data&&!s.loginStatus.value){const t=await r.get("/register/alert-user-login",{data:a});t.data.user&&(s.user.value=t.data.user)}};export{u as a};
