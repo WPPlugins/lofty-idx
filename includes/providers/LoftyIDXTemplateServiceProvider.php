@@ -2,7 +2,6 @@
 
 namespace LoftyIDX\includes\providers;
 
-use LoftyIDX\includes\LoftyIDXHelpers;
 use LoftyIDX\includes\LoftyIDXRouter;
 use Twig\Loader\FilesystemLoader;
 use Twig\Environment;
@@ -49,7 +48,7 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
 
     public function init_hooks()
     {
-        add_action('init', [$this, 'add_rewrite_rules']);
+        // add_action('init', [$this, 'add_rewrite_rules']);
         add_filter('query_vars', [$this, 'register_query_vars']);
         add_filter('template_include', array($this, 'template_load'));
         add_action('wp_head', array($this, 'set_header'));
@@ -70,7 +69,6 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
         if (!empty($wp_query->query_vars['lofty_page']) || !empty($wp_query->query_vars['name'])) {
             // when page url dynamically changed, lofty_page maybe null, name param maybe not normalized
             $page = $wp_query->query_vars['lofty_page'] ?? $wp_query->query_vars['name'];
-
             $routes = LoftyIDXRouter::getRoutes();
             
             // if pageKey in query string, replace path and redirect url

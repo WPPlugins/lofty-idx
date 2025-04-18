@@ -10,9 +10,7 @@
         <label>LAYOUT</label>
         <LayoutConfig v-model="layout" />
       </div>
-      <ListingFilter @ready="dateFields=$event"
-          class="market-report-short-code search-page-filter"
-          :maxGroupNumber="1"/>
+      <ListingFilter class="search-page-filter" @ready="dateFields=$event"/>
     </div>
   </PageLayout>
 </template>
@@ -23,9 +21,8 @@ import ListingFilter from '@/admin/common/ListingFilter.vue';
 import PageLayout from "@/admin/common/PageLayout.vue";
 import LayoutConfig from "@/admin/common/Layout.vue"
 import MetaTags from "@/admin/common/MetaTags.vue";
-import { base64Encode } from "@/admin/utils.js";
-import { getStringFromCondition } from '../common.js';
 import { useCopy } from '@/hooks/useCopy.js';
+import { formatShortConditions } from '../common.js';
 const { copyCode, copied } = useCopy();
 
 // search config
@@ -38,17 +35,15 @@ const metaTagHtml = ref('')
 const metaTagsRef = useTemplateRef('metaTags')
 let dateFields = []
 function onCopy(){
-  let shortcode='';
-  const meta = base64Encode(metaTagsRef.value.getValueString());
-  let str = '';
-  if(allConditions.value[0]) {
-    const condition = allConditions.value[0].data
-    str = getStringFromCondition(condition, dateFields)
+  const data = {
+    layout: layout.value,
+    meta: metaTagsRef.value.getValueString(),
+    conditions: formatShortConditions(allConditions.value, dateFields),
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
   }
-  shortcode=`[lofty_idx_listing_page layout=${layout.value} ${str} meta="${meta}"]`
+  const shortcode=`[lofty_idx_listing_page][[${JSON.stringify(data, null, 2)}]][/lofty_idx_listing_page]`
   copyCode(shortcode);
 }
-
 </script>
 
 <style lang="scss" scoped>

@@ -13,15 +13,20 @@ abstract class LoftyIDXPage
   protected $template = ''; // entry template path
 
   protected $moduleId = ''; // module id to inject frontend components
-  protected $options=[];  // page options
-  protected $customizationHelper=null;
+  protected $options = [];  // page options
+  protected $customizationHelper = null;
+  protected $allowedTags = [
+      'meta'=> ['name'=> [], 'content'=> [], 'itemprop'=>[], 'property'=>[]],
+      'title' => [],
+      'link'=> ['rel'=>[], 'type'=>[], 'href'=>[]]
+  ];
 
   public function __construct($template='', $options=[])
   {
     $this->isLogin = isset($_COOKIE['lofty_idx_lead_id']);
     $this->template = $template;
     $this->moduleId = 'module'.random_int(1, 99999);
-    $this->options=$options;
+    $this->options = $options;
     $this->customizationHelper = new LoftyIDXCustomizationHelper();
     $this->injectCommonCss();
     $this->handleCustomization();
@@ -80,43 +85,20 @@ abstract class LoftyIDXPage
     wp_enqueue_style($css_handle);
   }
 
-  public function render($return_output=false, $inject_meta_tags=false)
+  public function render()
   {
-    if(!$return_output){
-      // init ctx data as early as possible
-      // when call get_header will trigger `get_header`, `wp_head`
-      // and sometime some data not prepared when fired wp_head action
       $ctx_data = $this->getContextData();
-
-      if (isset($this->options['enable_header']) && $this->options['enable_header'] === true) {
-        // render wp built-in header
-        get_header();
-        // trigger wp_head action, custom styles/scripts can be inserted into page
-        // wp native template file already called wp_head(), no need call again here
-        // wp_head();
-      }
-  
+      get_header();
       LoftyIDXFacades::view($this->template, $ctx_data);
-  
-      if(isset($this->options['enable_footer']) && $this->options['enable_footer'] === true){
-        // render wp built-in footer
-        get_footer();
-      }
-    } else {
-      // when return output, should enable output buffer, which used in shortcode
+      get_footer();
+  }
+
+  public function renderShortCode()
+  {
       ob_start();
-
-      $meta_tags = '';
-      if(method_exists($this, 'injectMetaTags') && $inject_meta_tags){
-        $meta_tags = $this->injectMetaTags();
-      }
-
       $output = LoftyIDXFacades::view($this->template, $this->getContextData(), true);
-
       ob_end_clean();
-
-      return $meta_tags . $output;
-    }
+      return $output;
   }
 
   public function handleCustomization()
@@ -125,11 +107,12 @@ abstract class LoftyIDXPage
       return;
     }
     // only apply to all frontend pages
-    $data=LoftyIDXCustomizationHelper::getCustomData();
+    $data = LoftyIDXCustomizationHelper::getCustomData();
 
     // inject custom css/js
     add_action('wp_head', function () use ($data){
       $this->customizationHelper->injectCustomCss($data);
+      $this->customizationHelper->injectCustomHead($data);
     }, 500);
 
     add_action('wp_footer', function () use ($data){
@@ -137,7 +120,7 @@ abstract class LoftyIDXPage
     }, 500);
 
     // inject custom html, move to functions.php
-    $this->customizationHelper->injectCustomHtml($data);
+    // $this->customizationHelper->injectCustomHtml($data);
   }
 
   public function removeSiteTitle()

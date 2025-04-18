@@ -296,8 +296,8 @@ class LoftyIDXHouseHelper
             ];
         }
         return [
-            // 'provided' => '',
-            // 'mlsLogo' => ''
+             'provided' => '',
+             'mlsLogo' => ''
         ];
     }
 

@@ -2,9 +2,6 @@
 
 namespace LoftyIDX\includes\extensions;
 
-// use Twig\Extension\GlobalsInterface;
-// use Twig\Extension\AbstractExtension;
-// use Twig\Source;
 use Twig\Environment;
 use Twig\TwigFunction;
 use LoftyIDX\includes\LoftyIDXHelpers;

@@ -18,19 +18,14 @@ function createStore(module) {
     }
     const methods = {
         async searchList() {
-            const params = {
-                pageSize: data.layoutConfig.default,
-                page: 1
-            }
-            if (state.isShortCode && state.shortcode_config.condition) {
-                params.condition = JSON.stringify(state.shortcode_config.condition)
-            } else  {
-                params.listingType = 'featured-listing'
-                params.featureListingName = data.featureListingName || 'WP_CUSTOM_FEATURED_LISTING'
-            }
             const options = {
                 action: 'lofty_idx_api',
-                data: params,
+                data: {
+                    pageSize: data.layoutConfig.default,
+                    page: 1,
+                    listingType: 'featured-listing',
+                    featureListingName : data.featureListingName || 'WP_CUSTOM_FEATURED_LISTING'
+                },
                 headers: {}
             }
             if (!state.isShortCode) {
@@ -43,11 +38,7 @@ function createStore(module) {
         moreClick() {
             const a = document.createElement('a')
             a.target = isMobile ? '_self' : '_blank';
-            if (state.isShortCode) {
-                a.href = `/listing/?pageKey=search&condition=${encodeURIComponent(JSON.stringify(state.shortcode_config.condition || {}))}`
-            } else {
-                a.href = `/listing/?featureListingName=${data.featureListingName}&pageKey=search`
-            }
+            a.href = `/listing/?featureListingName=${data.featureListingName}&pageKey=search`
             document.body.appendChild(a)
             a.click()
             document.body.removeChild(a)

@@ -17,7 +17,7 @@
                 }"
             >
                 <template v-if="!Array.isArray(num)">
-                    <a @click.prevent="selectPage(num)">{{ num }}</a>
+                    <a @click.prevent="selectPage(num)" :href="getPageLink(num)">{{ num }}</a>
                 </template>
                 <im-popper
                     v-else

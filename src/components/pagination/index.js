@@ -136,6 +136,12 @@ export default {
         }
     },
     methods: {
+        getPageLink(num) {
+            const { origin, pathname, search } = window.location
+            const u = new URL(`${pathname}${search}`, origin);
+            u.searchParams.set('currPage', num);
+            return u.toString().replace(origin, '');
+        },
         selectPage(num, e) {
             if (Array.isArray(num)) {
                 return;

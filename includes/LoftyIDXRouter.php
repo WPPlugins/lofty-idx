@@ -55,17 +55,11 @@ class LoftyIDXRouter
         ],
     ];
 
-    public static function is_plain_permalink()
-    {
-        return get_option('permalink_structure') === '';
-    }
-
     public  static function getRoutes($from_api = true)
     {
         if (!$from_api) {
             return self::defaultRoutes;
         }
-
         $proxy = LoftyIDX::get_instance()->services['proxy'];
         $resp = $proxy->get_data('/admin/common/page/router');
 
@@ -109,52 +103,5 @@ class LoftyIDXRouter
             }
         }
         return array_unique($all_keys);
-    }
-
-    public static function encode_params($value = '')
-    {
-        if (!isset($value)) {
-            return  '';
-        }
-        $value = str_replace(' ', '_', $value);
-    }
-
-    public static function generate_url($options = array())
-    {
-        if (!isset($options['name'])) {
-            return '';
-        }
-        $name = $options["name"];
-        $params = isset($options["params"]) ? $options["params"] : [];
-        $query = isset($options["query"]) ? $options["query"] : [];
-        $routes = LoftyIDXRouter::getRoutes();
-        if (array_key_exists($name, $routes)) {
-            $route_config = $routes[$name];
-            if (! isset($route_config["url"])) {
-                return '';
-            }
-
-            $url =  $route_config["url"];
-            if (LoftyIDXRouter::is_plain_permalink()) {
-                $url = "/";
-                $query = array_merge($query, $params);
-                $query["lofty_page"] = $name;
-            } else {
-                foreach ($params as $key => $value) {
-                    $url = str_replace(":$key", $value, $url);
-                }
-            }
-
-            $qs = [];
-            foreach ($query as $key => $value) {
-                $qs[] = urlencode($key) . '=' . urlencode($value);
-            }
-
-            if (count($qs) > 0) {
-                $url .= '?' . implode('&', $qs);
-            }
-
-            return $url;
-        }
     }
 }

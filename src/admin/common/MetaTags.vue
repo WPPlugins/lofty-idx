@@ -17,11 +17,11 @@
 
    <div class="meta-tag-content"
         ref="editorRich"
-        :contenteditable="!readonly"
         :placeholder="placeholder"
         @keyup="inputFilter"
         @keydown="inputFilter"
         @click.stop="clickEditor"
+        contenteditable
    ></div>
   </div>
 </template>
@@ -30,7 +30,7 @@
 import Dropdown from "@/components/dropdown/index.vue";
 import http from '@/api/index.js';
 import { throttle } from '@/util/index.js'
-const { type, readonly, isShortCode } = defineProps({type: String, readonly: Boolean, isShortCode: Boolean})
+const { type, isShortCode } = defineProps({type: String, isShortCode: Boolean})
 
 const list = ref([])
 getList()

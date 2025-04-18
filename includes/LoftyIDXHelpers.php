@@ -41,23 +41,6 @@ class LoftyIDXHelpers
             }
         }
         return $value;
-        // return self::normalizeEmptyObject($value);
-    }
-
-    public static function normalizeEmptyObject($value) {
-        // If value is an array, recursively process its elements
-        if (is_array($value)) {
-            foreach ($value as $k => &$v) {
-                // Recursively normalize each element
-                $v = self::normalizeEmptyObject($v);
-            }
-
-            // If the entire array is empty, return an empty object
-            return empty($value) ? new \stdClass() : $value;
-        }
-
-        // Return the original value if it's not an array or empty array
-        return $value;
     }
 
     public static function get_request_param($param_name = null, $allowed_params = null)
@@ -265,23 +248,15 @@ class LoftyIDXHelpers
         return bin2hex($bytes);
     }
 
-    public static function sanitize_boolean_param($param_name, $default = false)
+    public static function respond($code, $message, $data = null)
     {
-        if (!isset($_GET[$param_name])) {
-            return $default;
-        }
-
-        $value = sanitize_text_field(wp_unslash($_GET[$param_name]));
-
-        // Convert various true/false representations
-        if (in_array($value, ['true', '1', 'yes', 'on'], true)) {
-            return true;
-        }
-
-        if (in_array($value, ['false', '0', 'no', 'off'], true)) {
-            return false;
-        }
-
-        return $default;
+        wp_send_json([
+            'status' => [
+                'code' => $code,
+                'message' => $message,
+            ],
+            'data' => $data
+        ]);
+        wp_die();
     }
 }

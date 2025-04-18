@@ -39,7 +39,7 @@ const {
   config
 } = store[props.id]
 
-console.log('config', config)
+console.log('quick-search-config', config)
 const twoLine = computed(()=>config.layout === 'two-line' || isMobile)
 const [showConfigs, mobileConfigs, locationConfig ] = [ref([]), ref([]), ref({})]
 const { quick_listing_filters } = config
@@ -62,16 +62,14 @@ async function init() {
   })
   showConfigs.value = list
   mobileConfigs.value = list
-  if(config.condition) {
-    for(let key in config.condition) {
-      condition[key] = config.condition[key]
-    }
-  }
 }
 
 function search() {
   const a = document.createElement('a')
   a.href = `/listing/?pageKey=search&condition=${encodeURIComponent(JSON.stringify(condition))}`
+  if(config.featureListingName) {
+    a.href = `/listing/?pageKey=search&featureListingName=${config.featureListingName}&condition=${encodeURIComponent(JSON.stringify(condition))}`
+  }
   a.target = isMobile ? '_self' : '_blank';
   document.body.appendChild(a)
   a.click()

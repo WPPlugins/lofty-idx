@@ -373,14 +373,6 @@ function createStore(module) {
                 state.zoom.value = +url.zoom || 14
             }
         },
-        initConditionFromShortCode() {
-            const { condition } = state.shortCodeConfig.value
-            if(condition) {
-                for(let key in condition) {
-                    state.condition[key] = condition[key]
-                }
-            }
-        },
         dealAggregationData(list) {
             list.forEach(item => {
                 item.key = `key-${item.latitude}${item.longitude}${Date.now()}`
@@ -455,9 +447,7 @@ function createStore(module) {
     state.hasMap.value = data.hasMap
     state.shortCodeConfig.value = data.shortcode_config || {}
     state.featureListingName.value = data.featureListingName || ''
-    if(state.shortCodeConfig.value.layout) { // is-shortCode
-        helper.initConditionFromShortCode()
-    } else {
+    if(!state.shortCodeConfig.value.layout) { // is-shortCode
         helper.initConditionFromUrl()
     }
     methods.searchList()

@@ -15,11 +15,17 @@ class LoftyIDXCustomizationHelper
 
     const allowedJsAttrs = [
         'type' => true,
-        // 'src' => false,
         'defer' => true,
         'async' => true,
         'id' => true,
         'class' => true
+    ];
+
+    const allowedHeadTags = [
+        'meta'=> ['name'=> [], 'content'=> [], 'itemprop'=>[], 'property'=>[]],
+        'title' => [],
+        'link'=> ['rel'=>[], 'type'=>[], 'href'=>[]],
+        'script'=>['type'=>[], 'defer'=>[], 'async'=>[], 'id'=>[], 'class'=>[], 'src'=>[]]
     ];
 
     protected $custom_css = '';
@@ -30,6 +36,7 @@ class LoftyIDXCustomizationHelper
     private $injected = [
         'css' => false,
         'js' => false,
+        'head' => false,
         'html' => [
             'css' => false,
             'js' => false,
@@ -66,10 +73,7 @@ class LoftyIDXCustomizationHelper
                 update_option(self::CUSTOM_JS_KEY, $val);
             }
             if ($key === 'html') {
-                $allowed_html = wp_kses_allowed_html('post');
-                $allowed_html['script'] = self::allowedJsAttrs;
-                $allowed_html['style'] = [];
-                $clean_html = wp_kses($val, $allowed_html);
+                $clean_html = wp_kses($val, self::allowedHeadTags);
                 update_option(self::CUSTOM_HTML_KEY, $clean_html);
             }
         }
@@ -80,7 +84,6 @@ class LoftyIDXCustomizationHelper
      */
     public function injectCustomCss($data = [])
     {
-        // $data=self::getCustomData();
         if (!$this->injected['css']) {
             $raw_style = $data['custom_css'];
             $clean_style = sprintf("<style>\n%s\n</style>", wp_strip_all_tags(trim($raw_style)));
@@ -96,6 +99,15 @@ class LoftyIDXCustomizationHelper
             $clean_scripts = $this->extractScripts($data['custom_js']);
             echo wp_kses($clean_scripts, ['script' => self::allowedJsAttrs]);
             $this->injected['js'] = true;
+        }
+    }
+
+    public function injectCustomHead($data = [])
+    {
+        if (!$this->injected['head']) {
+            $head_content = $data['custom_html'] ?? '';
+            echo wp_kses($head_content, self::allowedHeadTags);
+            $this->injected['head'] = true;
         }
     }
 

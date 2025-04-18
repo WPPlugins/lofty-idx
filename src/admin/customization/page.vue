@@ -54,7 +54,7 @@
           <div class="form-group">
             <div class="title">
               <div>add code to Page head</div>
-              <div>Add CSS overrides scripts and other HTML to the head of the page</div>
+              <div>Add meta, title, link, and script elements to the &lt;head&gt; tag of all idx pages.</div>
             </div>
             <textarea
                 name="page-head-html"

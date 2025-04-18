@@ -7,7 +7,7 @@ export default {
     let data = {
       action: action,
       path: url,
-      _ajax_nonce: LoftyIdxUtils.ajax_nonce || Date.now(),
+      // _ajax_nonce: LoftyIdxUtils.ajax_nonce || Date.now(),
       ...options.data,
     };
     let header = options.headers || {};
@@ -41,7 +41,7 @@ export default {
     };
     const data = {
       ...(options.data || {}),
-      _ajax_nonce: LoftyIdxUtils.ajax_nonce || Date.now(),
+      // _ajax_nonce: LoftyIdxUtils.ajax_nonce || Date.now(),
     };
     return new Promise(function (resolve, reject) {
       axios({

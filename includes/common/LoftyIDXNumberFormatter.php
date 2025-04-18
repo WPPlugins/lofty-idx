@@ -8,12 +8,6 @@ class LoftyIDXNumberFormatter
 {
     public const NUMBER_UNITS = ['', 'K', 'M'];
 
-    public const regFormatFloat = '/(?<=\d)(?=(\d{3})+\.)/';
-
-    public const regFormatInteger = '/(?<=\d)(?=(\d{3})+$)/';
-
-    public const regFormatZero = '/\.0+(?=([^\d]*$))/';
-
     public static function numberFormat($num, $units, $fixed, $prefix = '')
     {
         //  use  is_numeric()  Check if a variable is a number or a string of numbers
@@ -46,9 +40,6 @@ class LoftyIDXNumberFormatter
         } elseif (!is_nan($fixed)) {
             $num = number_format($num, $fixed, '.', ',');
         }
-        $num =  $prefix .  preg_replace('/(\.0+)$/', '', $num);
-        // $num = $prefix . preg_replace('/(?<=\d)(?=(\d{3})+\.)/', '$&,', $num);
-
-        return  $num ;
+        return $prefix .  preg_replace('/(\.0+)$/', '', $num);
     }
 }

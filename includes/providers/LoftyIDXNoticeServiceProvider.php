@@ -18,7 +18,5 @@ class LoftyIDXNoticeServiceProvider implements LoftyIDXBaseProvider
         $this->init_hooks();
     }
 
-    public function init_hooks()
-    {
-    }
+    public function init_hooks() {}
 }

@@ -51,8 +51,10 @@ function lofty_save_widget_callback() {
     $params = LoftyIDXHelpers::get_request_param();
     $path = ltrim($params['path'], '/');
     $method = strtolower(sanitize_key(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET'));
-
     if ($method === 'post' && $path === 'widget/save/quickSearch') {
+        if (!current_user_can('manage_options') ) {
+            LoftyIDXHelpers::respond(401, 'permission denied', false);
+        }
         $widget_id = $params['widget_id'];
         $config = $params['config'];
         $all_instances = get_option('widget_lofty_widget_quick_search', array());
@@ -61,21 +63,10 @@ function lofty_save_widget_callback() {
         }
         $all_instances[$widget_id]['config'] = $config;
         update_option('widget_lofty_widget_quick_search', $all_instances);
-        return respond(200, 'success', true);
+        LoftyIDXHelpers::respond(200, 'success', true);
     }
 }
 
-function respond($code, $message, $data = null)
-{
-        wp_send_json([
-          'status' => [
-            'code' => $code,
-            'message' => $message,
-          ],
-          'data' => $data
-        ]);
-        wp_die();
-}
 add_action('widgets_init', 'register_lofty_widget');
 add_action('wp_ajax_lofty_widget_save', 'lofty_save_widget_callback');
 ?>

@@ -13,10 +13,7 @@ class LoftyIDXQuickSearchPage extends LoftyIDXPage
 
     public function __construct($template = '', $options = []) {
         parent::__construct($template, $options);
-        $this->options = array_merge([
-            'enable_header' => true,
-            'enable_footer' => true
-        ], $options);
+        $this->options = $options;
         $this->proxy = LoftyIDX::get_instance()->services['proxy'];
         add_action('wp_head', [$this, 'injectMetaTags']);
     }
@@ -45,10 +42,6 @@ class LoftyIDXQuickSearchPage extends LoftyIDXPage
         }, $meta);
         $meta_tags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
         parent:: removeSiteTitle();
-        echo wp_kses($meta_tags, [
-            'meta'=> ['name'=> [], 'content'=> [], 'itemprop'=>[], 'property'=>[]],
-            'title'=> [],
-            'link'=> ['rel'=>[], 'type'=>[], 'href'=>[]]
-        ]);
+        echo wp_kses($meta_tags, $this->allowedTags);
     }
 }

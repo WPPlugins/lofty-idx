@@ -68,7 +68,8 @@ async function submit() {
   if(res.status.code === 210003) {
     showSignIn(()=>{
       next()
-    }, form.account)
+    }, form.account, 'login')
+    util.toast(res.status.msg, 3000)
   } else {
     register()
   }

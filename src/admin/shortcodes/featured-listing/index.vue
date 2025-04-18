@@ -6,11 +6,7 @@
     </template>
     <div class="form-groups">
       <MetaTags class="listing-groups" ref="metaTags" v-model="metaTagHtml" isShortCode/>
-      <ListingFilter
-          class="market-report-short-code"
-          @ready="dateFields=$event"
-          :maxGroupNumber="1"
-          style="padding-left: 0"/>
+      <ListingFilter @ready="dateFields=$event" style="padding-left: 0"/>
       <StyleConfig :config="defaultStyleConfig" @update="updateStyleConfig" ref="styleConfig" style="padding-left: 0"></StyleConfig>
     </div>
   </PageLayout>
@@ -23,39 +19,33 @@ import StyleConfig from "@/admin/idx-pages/featured-listings/styleConfig.vue";
 import PageLayout from "@/admin/common/PageLayout.vue";
 import { useCopy } from '@/hooks/useCopy.js'
 import defaultStyleConfig from './default-style-config';
-import { getStringFromCondition } from '../common.js';
 import MetaTags from "@/admin/common/MetaTags.vue";
-import {base64Encode} from "@/admin/utils.js";
+import {formatShortConditions} from "@/admin/shortcodes/common.js";
 
 const allConditions = ref([])
 provide('allConditions', allConditions)
 // page-config
 const metaTagHtml = ref('')
 const metaTagsRef = useTemplateRef('metaTags')
-let dateFields = []
 const { copied, copyCode} = useCopy()
 const styleConfigRef = useTemplateRef('styleConfig')
 const styleData = ref({})
 function updateStyleConfig(styleConfigData){
   styleData.value=styleConfigData
 }
+let dateFields = []
 function onCopy(){
-  let shortcode = '';
-  const meta = base64Encode(metaTagsRef.value.getValueString());
-  let str = '';
-  if(allConditions.value[0]) {
-    const condition = allConditions.value[0].data
-    str = getStringFromCondition(condition, dateFields)
-  }
   const curStyleConfig = styleConfigRef.value.getCurrentConfig()
-  const { featuredListingStyle: layout } = curStyleConfig
+  const layout = curStyleConfig.featuredListingStyle
   const layoutConfig = JSON.parse(JSON.stringify(curStyleConfig[layout] || {}));
-  const buttonText = layoutConfig.buttonText;
-  const title = layoutConfig.title;
-  delete layoutConfig.buttonText;  // 为什么单独处理这个呢？因为这个字符串可能包含有空格，需要用双引号包裹起来，这样的话shortCode才可以识别
-  delete layoutConfig.title;
-  const encodeLayoutConfig = JSON.stringify(layoutConfig).replace(/"/g, '');
-  shortcode=`[lofty_idx_featured_listing layout=${layout} button_text="${buttonText}" title="${title||''}" layout_config="${encodeLayoutConfig}" ${str} meta="${meta}"]`
+  const data = {
+    layout: layout,
+    layout_config: layoutConfig,
+    meta: metaTagsRef.value.getValueString(),
+    conditions: formatShortConditions(allConditions.value, dateFields),
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+  }
+  const shortcode=`[lofty_idx_featured_listing][[${JSON.stringify(data, null, 2)}]][/lofty_idx_featured_listing]`
   copyCode(shortcode);
 }
 </script>

@@ -12,13 +12,7 @@ class LoftyIDXInstall
       return;
     }
 
-    // self::remove_admin_notice();
     self::create_options();
-    // self::setup_environment();
-    // self::create_cron_jobs();
-    // if (!has_action('lofty_idx_flush_rewrite_rules')) {
-    //   flush_rewrite_rules();
-    // }
     /**
      * Flush the rewrite rules after install or update;
      */
@@ -33,7 +27,7 @@ class LoftyIDXInstall
      * Run after the admin is installed or updated;
      */
     do_action('lofty_idx_admin_installed');
-    
+
   }
 
   public static function uninstall()

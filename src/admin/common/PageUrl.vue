@@ -76,7 +76,7 @@ defineExpose({
 })
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 .page-url {
   display: flex;
   align-items: center;

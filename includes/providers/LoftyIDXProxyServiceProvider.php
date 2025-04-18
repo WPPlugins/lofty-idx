@@ -5,6 +5,7 @@ namespace LoftyIDX\includes\providers;
 use LoftyIDX\includes\LoftyIDXHelpers;
 use LoftyIDX\apis\LoftyIDXListingApi;
 use LoftyIDX\includes\common\LoftyIDXCustomizationHelper;
+use LoftyIDX\includes\common\LoftyIDXApiCache;
 use LoftyIDX\includes\LoftyIDXRouter;
 
 defined('ABSPATH') || exit;
@@ -12,8 +13,6 @@ defined('ABSPATH') || exit;
 class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
 {
     protected $container = null;
-
-    protected $request = null;
 
     protected $count = 1;
 
@@ -65,12 +64,14 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
                 return $this->success(LoftyIDXCustomizationHelper::getCustomData());
             }
             if ($method === 'post' && $path === 'set-custom-data') {
+                if (!current_user_can('manage_options') ) {
+                    return $this->fail('permission denied');
+                }
                 $config=$params['config'];  // stdClass
                 $custom_css=$config->custom_css;
                 $custom_js=$config->custom_js;
                 $custom_html=$config->custom_html;
 
-                // todo: validate and cleanup custom data
                 LoftyIDXCustomizationHelper::setCustomData([
                     'css' => $custom_css,
                     'js'=> $custom_js,
@@ -102,26 +103,10 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
                 return $this->fail('Missing path parameter');
             }
 
-            if (strtolower(trim($path, '/')) === 'checklogin') {
-                // read lofty_idx_lead_id from cookie
-                $lead_id = "";
-                if (isset($params['lead_id'])) {
-                    $lead_id = $params['lead_id'];
-                } elseif (isset($_COOKIE['lofty_idx_lead_id'])) {
-                    $lead_id = sanitize_text_field(wp_unslash($_COOKIE['lofty_idx_lead_id']));
-                }
-                if (empty($lead_id)) {
-                    return $this->success(['is_logged_in' => false]);
-                }
-                return $this->success([
-                  'lead_id' => $lead_id,
-                  'is_logged_in' => true,
-                ]);
-            }
-
             if($request_method === 'get' && trim($path, '/') === 'update-routes'){
                 do_action('lofty_idx_uninstall_rewrite_rules');
                 do_action('lofty_idx_flush_rewrite_rules');
+                LoftyIDXApiCache::deleteApiCacheData('admin/common/page/router');
                 return $this->success(true);
             }
 
@@ -157,11 +142,18 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
 
             if ($request_method === 'get') {
                 $url = add_query_arg($args, $url);
-                $response = wp_remote_get($url, [
-                    'headers' => $default_headers,
-                    'timeout' => 30,
-                ]);
-                return $this->handle_response($response);
+                $cacheData = LoftyIDXApiCache::getApiCacheData($path);
+                if($cacheData === false) {
+                    $response = wp_remote_get($url, [
+                        'headers' => $default_headers,
+                        'timeout' => 30,
+                    ]);
+                    if (isset($response['response']['code']) && $response['response']['code'] == 200) {
+                        LoftyIDXApiCache::setApiCacheData($path, $response);
+                    }
+                    return $this->handle_response($response);
+                }
+                return $this->handle_response($cacheData);
             } elseif ($request_method === 'post') {
                 $response = wp_remote_post($url, [
                     'headers' => $default_headers, 
@@ -191,7 +183,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         $menu_name = 'Lofty IDX';
         $menu_exists = wp_get_nav_menu_object($menu_name);
 
-        $routes=LoftyIDXRouter::getRoutes();
+        $routes = LoftyIDXRouter::getRoutes();
 
         if (!$menu_exists) {
             $menu_id = wp_create_nav_menu($menu_name);
@@ -262,14 +254,15 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         $url = $this->api_url . $path;
         $settings = get_option('lofty_idx_settings');
         $default_headers = [];
-        if ($path !== 'admin/common/page/router' ||
-            (!empty($settings) && isset($settings['lofty_idx_api_key']))) {
+        if ($path !== 'admin/common/page/router' || (!empty($settings) && isset($settings['lofty_idx_api_key']))) {
             $default_headers = $this->set_default_headers();
         }
         unset($args['path']);
         $url = add_query_arg($args, $url);
-        $response = wp_remote_get($url, ['headers' => $default_headers, 'timeout'=> 30]);
-        // var_dump(wp_json_encode($response));die;
+        $response = LoftyIDXApiCache::getApiCacheData($path);
+        if($response === false) {
+            $response = wp_remote_get($url, ['headers' => $default_headers, 'timeout'=> 30]);
+        }
         if (is_wp_error($response) || $response['response']['code'] != 200) {
             return false;
         }
@@ -286,20 +279,26 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         $url = $this->api_url . $path;
         unset($params['path']);
         unset($params['action']);
+        $default_headers = [
+            'Content-Type' => 'application/json',
+        ];
+        if ($path !== 'token/key/check') {
+            $default_headers = $this->set_default_headers();
+        }
         $response = wp_remote_post($url, [
-            'headers' => [
-                'Content-Type' => 'application/json'
-            ],
+            'headers' => $default_headers,
             'timeout'=> 30,
             'body'=> wp_json_encode($params)
         ]);
         if ($path === 'token/key/check') {
             $this->initLoftyNavMenu($response['body']);
+            return $this->handle_response($response);
         }
         if (is_wp_error($response) || $response['response']['code'] != 200) {
             return false;
         }
-        return $this->handle_response($response);
+        $body = wp_remote_retrieve_body($response);
+        return json_decode($body, true);
     }
 
     public function set_default_headers()
@@ -366,19 +365,15 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         $response = (array)$response;
         $code = $response['response']['code'];
         $message = $response['response']['message'];
-
         if (is_wp_error($response) || $code != 200) {
             return $this->fail($message);
         }
-
         $body = wp_remote_retrieve_body($response);
         $data = json_decode($body, false); //  Decoding the Response body For array
-
         if (isset($data->data) && isset($data->data->user) && !empty($data->data->user->id)) {
             $expiration_time = strtotime('+30 days');
             setcookie('lofty_idx_lead_id', $data->data->user->id, $expiration_time, '/');
         }
-
         return wp_send_json($data, 200);
     }
 

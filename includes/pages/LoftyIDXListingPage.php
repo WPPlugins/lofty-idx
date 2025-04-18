@@ -2,7 +2,10 @@
 namespace LoftyIDX\includes\pages;
 
 use LoftyIDX\includes\common\LoftyIDXListingHelper;
-use LoftyIDX\includes\common\LoftyIDXHouseHelper;;
+use LoftyIDX\includes\common\LoftyIDXHouseHelper;
+use LoftyIDX\includes\LoftyIDX;
+
+;
 
 defined('ABSPATH') || exit;
 
@@ -17,21 +20,31 @@ class LoftyIDXListingPage extends LoftyIDXPage
   public function __construct($template='', $options=[])
   {
     parent::__construct($template, $options);
-    $this->options = array_merge([
-      'enable_header'=> true,
-      'enable_footer'=> true
-    ], $options);
+    $this->options = $options;
     $this->isShortCode = isset($this->options['shortcode_config']);
     $this->getMetaTags();
     add_action('wp_head', [$this, 'injectMetaTags']);
   }
 
+  public function getSiteConfig()
+  {
+      $proxy = LoftyIDX::get_instance()->services['proxy'];
+      if ($this->sold){
+          $site_config=$proxy->get_data('/wp-plugin/admin/sold-listing/init-info');
+      } else {
+          $site_config=$proxy->get_data('/wp-plugin/admin/listing-search/searchCondition/init-info');
+      }
+      if($site_config === false){
+          return [];
+      }
+      return $site_config;
+  }
   public function getMetaTags()
   {
     if (isset($this->options['is_sold_page']) && $this->options['is_sold_page'] === true) {
         $this->sold = true;
     }
-    $this->siteConfig = LoftyIDXListingHelper::getSiteConfig($this->sold);
+    $this->siteConfig = $this->getSiteConfig();
     if (isset($this->siteConfig['data']['pluginPage']) && !empty($this->siteConfig)) {
         $site_info = $this->siteConfig['data']['pluginPage'];
         $this->siteInfo = $site_info;
@@ -55,18 +68,16 @@ class LoftyIDXListingPage extends LoftyIDXPage
     $mls_list = LoftyIDXListingHelper::get_mls_info($is_compliance);
     $compliance_class = $is_compliance === true ? 'lofty-mls-compliance' : '';
     $extra = [];
-    $params = null;
     if ($this->isShortCode) {
-        $params = [];
-        $params['condition'] = json_encode($this->options['shortcode_config']['condition']);
         $shortcode_class = 'lofty-is-shortcode';
+        $extra['featureListingName'] = $this->options['shortcode_config']['featureListingName'] ?? '';
     } elseif (isset($_GET['featureListingName'])) {
         $extra['featureListingName'] = sanitize_text_field(wp_unslash($_GET['featureListingName']));
     }
     if ($this->sold) {
-      $listingResult = LoftyIDXListingHelper::getSoldListing($params, $extra);
+      $listingResult = LoftyIDXListingHelper::getSoldListing(null, $extra);
     } else {
-      $listingResult = LoftyIDXListingHelper::getActiveListing($params, $extra);
+      $listingResult = LoftyIDXListingHelper::getActiveListing(null, $extra);
     }
     if (!empty($listingResult['listings'])) {
         foreach ($listingResult['listings'] as &$item) {
@@ -111,10 +122,7 @@ class LoftyIDXListingPage extends LoftyIDXPage
   public function injectMetaTags()
   {
      parent:: removeSiteTitle();
-     echo wp_kses($this->metaTags, [
-         'meta'=> ['name'=> [], 'content'=> [], 'itemprop'=>[], 'property'=>[]],
-         'title'=> [],
-         'link'=> ['rel'=>[], 'type'=>[], 'href'=>[]]
-     ]);
+     echo wp_kses($this->metaTags, $this->allowedTags);
   }
+
 }

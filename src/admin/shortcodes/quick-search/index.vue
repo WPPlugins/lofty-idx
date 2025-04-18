@@ -23,9 +23,7 @@
             any-label="None"
         />
       </div>
-      <ListingFilter @ready="dateFields=$event"
-                     class="market-report-short-code search-page-filter"
-                     :maxGroupNumber="1"/>
+      <ListingFilter @ready="dateFields=$event" class="search-page-filter"/>
     </div>
   </PageLayout>
 </template>
@@ -37,10 +35,9 @@ import Select from '@/admin/common/components/singleSelect.vue'
 import MultiSelect from '@/admin/common/components/multiSelect.vue'
 import PageLayout from "@/admin/common/PageLayout.vue";
 import MetaTags from "@/admin/common/MetaTags.vue";
-import { base64Encode } from "@/admin/utils.js";
 import { useCopy } from '@/hooks/useCopy.js'
 import ListingFilter from "@/admin/common/ListingFilter.vue";
-import { getStringFromCondition } from "@/admin/shortcodes/common.js";
+import {formatShortConditions} from "@/admin/shortcodes/common.js";
 const { copyCode, copied } = useCopy()
 
 // quick search config
@@ -52,22 +49,21 @@ provide('allConditions', allConditions)
 // page-config
 const metaTagHtml = ref('')
 const metaTagsRef = useTemplateRef('metaTags')
-let dateFields = []
 async function getQuickSearchFilters(options){
   if(options.value.length > 0) return;
   const response = await http.get('/wp-plugin/admin/listing-search/quickSearch/conditions');
   options.value = response.data
 }
+let dateFields = []
 function onCopy(){
-  let shortcode='';
-  const meta = base64Encode(metaTagsRef.value.getValueString());
-  let str = '';
-  if(allConditions.value[0]) {
-    const condition = allConditions.value[0].data
-    str = getStringFromCondition(condition, dateFields)
+  const data = {
+    layout: layout.value,
+    quick_listing_filters: quick_listing_filters.value.join(','),
+    meta: metaTagsRef.value.getValueString(),
+    conditions: formatShortConditions(allConditions.value, dateFields),
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
   }
-  const list = quick_listing_filters.value.join(',')
-  shortcode=`[lofty_idx_quick_search layout=${layout.value} quick_listing_filters="${list}" ${str} meta=${meta}]`
+  const shortcode=`[lofty_idx_quick_search][[${JSON.stringify(data, null, 2)}]][/lofty_idx_quick_search]`
   copyCode(shortcode);
 }
 </script>

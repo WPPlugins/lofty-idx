@@ -2,6 +2,8 @@
 
 namespace LoftyIDX\includes\common;
 
+use DateTime;
+use DateTimeZone;
 use LoftyIDX\includes\LoftyIDX;
 use LoftyIDX\includes\common\LoftyIDXHouseHelper;
 use LoftyIDX\includes\LoftyIDXHelpers;
@@ -83,11 +85,10 @@ class LoftyIDXListingHelper
             $options=array_merge($options, $extra_params);
         }
         $options = self::mergeSearchOptions($options, $params);
-        $result = $forwarder->get_data(
+        return $forwarder->get_data(
             'save-search/tags',
             $options
         );
-        return $result;
     }
 
     public static function render_listing_empty()
@@ -108,10 +109,35 @@ class LoftyIDXListingHelper
         return self::render_listing_empty();
     }
 
-    public static function getBaseUrl($url)
+    public static function getFeaturedListingName($conditions, $timezone)
     {
-        $parts = explode("/", $url);
-        return array_pop($parts);
+        $forwarder = LoftyIDX::get_instance()->services['proxy'];
+        $params = [];
+        foreach ($conditions as $item) {  // 遍历数组
+            $data = [];
+            foreach ($item as $key => $value) { // 遍历对象
+                if(strpos($key, "date_") === 0) {
+                    $date_array = explode(",", $value);
+                    $timestamp_array = array_map(function($date) use ($timezone) {
+                        $datetime = DateTime::createFromFormat("Y/m/d", $date, new DateTimeZone($timezone));
+                        if ($datetime) {
+                            $datetime->setTime(0, 0, 0);  // 设置时间为 00:00:00
+                            return $datetime->getTimestamp() * 1000; // 转换为毫秒
+                        }
+                        return '';
+                    }, $date_array);
+                    $data[str_replace('date_', '', $key)] = implode(",", $timestamp_array);
+                } else {
+                    $data[$key] = $value;
+                }
+            }
+            $params[] = ['data' => (object)$data];
+        }
+        $resp = $forwarder->post_data(
+            'admin/listing-search/short-code/saveOrUpdate',
+            ['values' => $params]
+        );
+        return $resp['data'];
     }
 
     public static function get_is_mls_compliance()
@@ -145,20 +171,6 @@ class LoftyIDXListingHelper
         return empty($mls['data']) ? [] : [$mls['data']];
     }
 
-    public static function getSiteConfig($is_sold=false)
-    {
-        $proxy = LoftyIDX::get_instance()->services['proxy'];
-        if($is_sold){
-            $site_config=$proxy->get_data('/wp-plugin/admin/sold-listing/init-info');
-        } else {
-            $site_config=$proxy->get_data('/wp-plugin/admin/listing-search/searchCondition/init-info');
-        }
-        if($site_config === false){
-            return [];
-        }
-        return $site_config;
-    }
-
     public static function getUserVowStatus()
     {
         $proxy = LoftyIDX::get_instance()->services['proxy'];
@@ -169,18 +181,6 @@ class LoftyIDXListingHelper
             return false;
         }
     }
-
-    public static function getSiteConfigFeatureListing()
-    {
-        $proxy = LoftyIDX::get_instance()->services['proxy'];
-        $site_config = $proxy->get_data('/wp-plugin/admin/featured-listing/init-info');
-
-        if($site_config === false){
-            return [];
-        }
-        return $site_config;
-    }
-
     public static function filterMetaTags($tags = '')
     {
         $strippedTags = strip_tags($tags, '<title><meta><link>');

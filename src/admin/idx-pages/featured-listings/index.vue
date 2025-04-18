@@ -32,7 +32,7 @@
         />
       </div>
 
-      <MetaTags class="form-group" ref="metaTags" v-model="pageConfig.metaTagHtml" :readonly="readonlyMode"/>
+      <MetaTags class="form-group" ref="metaTags" v-model="pageConfig.metaTagHtml"/>
     </div>
     <ListingFilter :site-config="pageConfig" />
     <StyleConfig :config="pageConfig.styleConfig" @update="updateStyleConfig"/>

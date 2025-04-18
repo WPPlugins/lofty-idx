@@ -3,7 +3,10 @@
 namespace LoftyIDX\includes\pages;
 
 use LoftyIDX\includes\common\LoftyIDXListingHelper;
-use LoftyIDX\includes\common\LoftyIDXHouseHelper;;
+use LoftyIDX\includes\common\LoftyIDXHouseHelper;
+use LoftyIDX\includes\LoftyIDX;
+
+;
 
 defined('ABSPATH') || exit;
 
@@ -19,24 +22,29 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
     public function __construct($template = '', $options = [])
     {
         parent::__construct($template, $options);
-        $this->options = array_merge([
-            'enable_header' => true,
-            'enable_footer' => true
-        ], $options);
+        $this->options = $options;
         $this->isShortCode = isset($this->options['shortcode_config']);
         $this->getMetaTags();
         add_action('wp_head', [$this, 'injectMetaTags']);
     }
 
+    public function getSiteConfig()
+    {
+        $proxy = LoftyIDX::get_instance()->services['proxy'];
+        $site_config = $proxy->get_data('/wp-plugin/admin/featured-listing/init-info');
+        if($site_config === false){
+            return [];
+        }
+        return $site_config;
+    }
+
     public function getMetaTags()
     {
-        $this->siteConfig = LoftyIDXListingHelper::getSiteConfigFeatureListing();
-        if (!empty($this->siteConfig) && isset($this->siteConfig['data']) && isset($this->siteConfig['data']['pluginPage'])) {
+        $this->siteConfig = $this->getSiteConfig();;
+        if (isset($this->siteConfig['data']['pluginPage']) && !empty($this->siteConfig)) {
             $this->siteInfo = $this->siteConfig['data']['pluginPage'];
             $this->configInfo = $this->siteConfig['data']['pageConfigMap'];
-            // featureListingName use encoded listing filter params name, or fixed name
-            $this->featureListingName = $this->siteConfig['data']['featureListingName'] ?? '';
-             // handle seo params
+            $this->featureListingName = $this->isShortCode ? $this->options['shortcode_config']['featureListingName']:$this->siteConfig['data']['featureListingName'];
             $tags = $this->isShortCode ? $this->options['shortcode_config']['meta'] : $this->siteInfo['metaTag'];
             $seo_params = $this->siteConfig['data']['seoParamMap'] ?? [];
             $result = preg_replace_callback('/\{([^}]+)}/', function ($matches) use ($seo_params) {
@@ -87,10 +95,6 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
     public function injectMetaTags()
     {
         parent:: removeSiteTitle();
-        echo wp_kses($this->metaTags, [
-            'meta'=> ['name'=> [], 'content'=> [], 'itemprop'=>[], 'property'=>[]],
-            'title' => [],
-            'link'=> ['rel'=>[], 'type'=>[], 'href'=>[]]
-        ]);
+        echo wp_kses($this->metaTags, $this->allowedTags);
     }
 }

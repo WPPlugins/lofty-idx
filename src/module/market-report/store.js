@@ -5,7 +5,7 @@ function createStore(module) {
     const data = module.getModuleData()
     const state = {
         module,
-        featureListingName: data.feature_listing_name
+        featureListingName: data.featureListingName
     }
     const methods = {
         getPageSize() {
