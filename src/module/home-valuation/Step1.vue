@@ -32,7 +32,7 @@
 import util from "@/util/index.js";
 import http from "@/api/index.js";
 
-const { step1 } = defineProps({ step1: Object})
+const { step1 } = defineProps({ step1: Object })
 const emits = defineEmits(['next'])
 const location = ref('')
 const unit = ref('')

@@ -67,7 +67,7 @@ const loginSetting = userState.commonData.loginSetting || getDefault()
 const type = ref(formType || 'register')
 const passwordType = ref('password')
 const title = computed(()=> type.value === 'login' ? 'SIGN IN': loginSetting.title);
-const disclaimer = userState.commonData.disclaimer || ''
+const disclaimer = userState.commonData.disclaimerHtml || ''
 const agreePolicy = ref(false)
 const disabledSubmit = computed(()=> !!disclaimer && !agreePolicy.value && type.value === 'register')
 
@@ -111,6 +111,7 @@ async function register() {
       if (res.data?.user) {
         userState.user.value = res.data.user
         util.toast('Registered Successfully', 3000)
+        util.executeSubmitJS(loginSetting.submitJs);
         callback && callback()
       } else if (res.status.code === 210003) {
         util.toast(res.status.msg, 3000)
@@ -130,6 +131,7 @@ async function login() {
     if(res.data?.user) {
       userState.user.value = res.data.user
       util.toast('Login Successfully', 3000)
+      util.executeSubmitJS(loginSetting.submitJs);
       callback && callback()
     } else {
       util.toast(res.status.msg, 3000)
@@ -217,6 +219,7 @@ async function threePartyLogin(user) {
   if (res.data?.user) {
     userState.user.value = res.data.user
     util.toast(res.data.existUser ? 'Login Successfully' : 'Registered Successfully', 3000)
+    util.executeSubmitJS(loginSetting.submitJs);
     callback && callback()
   } else {
     util.toast(res.status.msg, 3000)

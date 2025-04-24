@@ -49,7 +49,11 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         'shortcode_config'=> [
             'layout'=> $data['layout'],
             'meta'=> $data['meta'],
-            'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName($data['conditions'], $data['timezone']),
+            'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
+                'condition' => $data['conditions'],
+                'timezone' => $data['timezone'],
+                'sort' => $data['sort']
+            ]),
         ]
       ]);
       return $page->renderShortCode();
@@ -63,7 +67,11 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
                 'layout'=> $data['layout'],
                 'meta'=> $data['meta'],
                 'quick_listing_filters'=>explode(",", $data['quick_listing_filters']),
-                'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName($data['conditions'], $data['timezone']),
+                'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
+                    'condition' => $data['conditions'],
+                    'timezone' => $data['timezone'],
+                    'sort' => $data['sort']
+                ]),
             ]
         ]);
         return $page->renderShortCode();
@@ -76,7 +84,11 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
             'shortcode_config'=> [
                'layout'=>$data['layout'],
                'meta'=> $data['meta'],
-               'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName($data['conditions'], $data['timezone']),
+               'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
+                    'condition' => $data['conditions'],
+                    'timezone' => $data['timezone'],
+                    'sort' => $data['sort']
+               ]),
             ],
             'is_sold_page'=> true
         ]);
@@ -88,10 +100,14 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
       $data = $this->getContentData($content);
       $page = new LoftyIDXFeatureListingPage('module/md_feature_listing/index', [
           'shortcode_config'=> [
-              'layout'=> $data['layout'],
-              'layout_config'=>$data['layout_config'],
-              'meta'=> $data['meta'],
-              'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName($data['conditions'], $data['timezone']),
+                'layout'=> $data['layout'],
+                'layout_config'=>$data['layout_config'],
+                'meta'=> $data['meta'],
+                'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
+                    'condition' => $data['conditions'],
+                    'timezone' => $data['timezone'],
+                    'sort' => $data['sort']
+                ]),
           ]
       ]);
       return $page->renderShortCode();
@@ -107,7 +123,11 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
             'show_pending'=>$data['show_pending'],
             'show_sold'=>$data['show_sold'],
             'meta'=> $data['meta'],
-            'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName($data['conditions'], $data['timezone']),
+            'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
+                'condition' => $data['conditions'],
+                'timezone' => $data['timezone'],
+                'sort' => 'RELEVANCE'
+            ]),
         ]
       ]);
       return $page->renderShortCode();
@@ -123,7 +143,8 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
                    'step2'=> $data['step2'],
                    'step3'=> $data['step3'],
                 ],
-                'meta'=> $data['meta']
+                'meta'=> $data['meta'],
+                'submitJs'=> $data['submitJs'],
             ]
         ]);
         return $page->renderShortCode();
@@ -143,6 +164,7 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         $json_string = str_replace(['[[', ']]'], '', $json_string);
         $json_string = trim($json_string);
         $json_string = str_replace(['“', '”'], '"', $json_string);
+        $json_string = str_replace(['‘', '’', '\'', '\''], '\'', $json_string);
         return json_decode($json_string, true);
     }
 }

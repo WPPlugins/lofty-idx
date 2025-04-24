@@ -59,6 +59,9 @@
               <input class="id-input" v-model="loginSetting.googleClientId" type="text" maxlength="200" placeholder="Please input your Client ID">
             </template>
           </div>
+          <div class="form-group textarea mt30">
+            <JsSetting v-model="loginSetting.submitJs" desc="The following code will be executed after a successful registration or login (including Facebook and Google)."/>
+          </div>
         </div>
       </div>
       <div class="right-preview">
@@ -83,6 +86,7 @@
 import PageLayout from "@/admin/common/PageLayout.vue";
 import Checkbox from "@/admin/common/components/checkBox.vue";
 import Loading from '@/admin/ui/loading.vue';
+import JsSetting from "@/admin/common/SubmitJs.vue";
 import LoginImage from "@/static/login-setting-preview.png";
 import FacebookSvg from "@/static/facebook.svg";
 import GoogleSvg from "@/static/google.svg";

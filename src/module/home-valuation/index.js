@@ -13,8 +13,8 @@ jQuery('.lofty-home-valuation-page').ready(function () {
             const module = createModule(moduleId)
             initStore(module);
             const { $, getModuleData } = module
-            const { config, imgUrl } = getModuleData()
-            createApp(HomeValuation, { config, imgUrl }).mount($('#lofty-home-valuation-container'))
+            const { config, imgUrl, submitJs } = getModuleData()
+            createApp(HomeValuation, { config, imgUrl, submitJs }).mount($('#lofty-home-valuation-container'))
         })
     });
 })

@@ -8,6 +8,7 @@
     </template>
     <MetaTags class="market-form-groups" ref="metaTags" v-model="metaTagHtml" isShortCode/>
     <StyleSetting class="market-form-groups" v-model="imgUrl"/>
+    <JsSetting v-model="jsCode" class="market-form-groups" desc="The following code will be executed after the report results are generated in step three."/>
     <StepConfig class="market-form-groups" ref="stepConfig" :imgUrl="imgUrl"/>
   </PageLayout>
 </template>
@@ -17,11 +18,13 @@ import { ref, useTemplateRef} from "vue";
 import { useCopy } from "@/hooks/useCopy.js";
 import PageLayout from "@/admin/common/PageLayout.vue";
 import StyleSetting from './style-setting.vue';
+import JsSetting from '@/admin/common/SubmitJs.vue';
 import StepConfig from "./step-config.vue";
 import { userState } from "@/common/sign-log/user.js";
 import MetaTags from "@/admin/common/MetaTags.vue";
 
 const imgUrl = ref('')
+const jsCode = ref('')
 const stepConfig = useTemplateRef('stepConfig')
 const metaTagHtml = ref('')
 const metaTagsRef = useTemplateRef('metaTags')
@@ -40,6 +43,7 @@ function onCopy() {
     step2,
     step3,
     meta: metaTagsRef.value.getValueString(),
+    submitJs: jsCode.value
   }
   const shortcode = `[lofty_idx_home_valuation][[${JSON.stringify(data, null, 2)}]][/lofty_idx_home_valuation]`
   copyCode(shortcode);

@@ -10,7 +10,7 @@
         <label>LAYOUT</label>
         <LayoutConfig v-model="layout" />
       </div>
-      <ListingFilter class="search-page-filter" @ready="dateFields=$event"/>
+      <ListingFilter class="search-page-filter" @ready="dateFields=$event" ref="listingRef" />
     </div>
   </PageLayout>
 </template>
@@ -33,13 +33,15 @@ provide('allConditions', allConditions)
 // page-config
 const metaTagHtml = ref('')
 const metaTagsRef = useTemplateRef('metaTags')
+const listingFilter = useTemplateRef('listingRef');
 let dateFields = []
 function onCopy(){
   const data = {
     layout: layout.value,
     meta: metaTagsRef.value.getValueString(),
     conditions: formatShortConditions(allConditions.value, dateFields),
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    sort: listingFilter.value.sortCondition
   }
   const shortcode=`[lofty_idx_listing_page][[${JSON.stringify(data, null, 2)}]][/lofty_idx_listing_page]`
   copyCode(shortcode);

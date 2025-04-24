@@ -93,7 +93,9 @@ const disableSave=computed(()=> {
 
 async function onSave(){
   if(disableSave.value) return
-
+  if(pageHeadHtml.value) {
+    filterHeadHtmlContent()
+  }
   const config={
     custom_css: pageCss.value,
     custom_js: pageJs.value,
@@ -114,6 +116,17 @@ async function onSave(){
     showToast('Save failed. Please try again', {err: true})
   }
   saving.value=false
+}
+
+function filterHeadHtmlContent() {
+  const result = [];
+  const regex = /<(meta|title|script|link)\b[^>]*>([\s\S]*?<\/\1>)?|<(meta|link)\b[^>]*\/?>/gi;
+  let match;
+  while ((match = regex.exec(pageHeadHtml.value)) !== null) {
+    result.push(match[0]);
+  }
+  pageHeadHtml.value = result.join('\n');
+
 }
 function onEdit(){
   viewMode.value=false

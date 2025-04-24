@@ -11,7 +11,7 @@
         <LayoutConfig v-model="layout" />
       </div>
       <MetaTags class="listing-groups" ref="metaTags" v-model="metaTagHtml" isShortCode/>
-      <ListingFilter class="filters-wrap" :is-sold="true" @ready="dateFields=$event"/>
+      <ListingFilter class="filters-wrap" :is-sold="true" @ready="dateFields=$event" ref="listingRef" />
     </div>
   </PageLayout>
 </template>
@@ -36,13 +36,15 @@ provide('listingFilterLabelMap', ref({
 
 const metaTagHtml = ref('')
 const metaTagsRef = useTemplateRef('metaTags')
+const listingFilter = useTemplateRef('listingRef')
 let dateFields = []
 function onCopy() {
   const data = {
     layout: layout.value,
     meta: metaTagsRef.value.getValueString(),
     conditions: formatShortConditions(allConditions.value, dateFields),
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    sort: listingFilter.value.sortCondition
   }
   const shortcode=`[lofty_idx_sold_listing][[${JSON.stringify(data, null, 2)}]][/lofty_idx_sold_listing]`
   copyCode(shortcode);

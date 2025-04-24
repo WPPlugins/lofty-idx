@@ -109,10 +109,13 @@ class LoftyIDXListingHelper
         return self::render_listing_empty();
     }
 
-    public static function getFeaturedListingName($conditions, $timezone)
+    public static function getFeaturedListingName($info)
     {
         $forwarder = LoftyIDX::get_instance()->services['proxy'];
         $params = [];
+        $conditions = $info['condition'];
+        $timezone = $info['timezone'];
+        $sort = $info['sort'];
         foreach ($conditions as $item) {  // 遍历数组
             $data = [];
             foreach ($item as $key => $value) { // 遍历对象
@@ -135,7 +138,10 @@ class LoftyIDXListingHelper
         }
         $resp = $forwarder->post_data(
             'admin/listing-search/short-code/saveOrUpdate',
-            ['values' => $params]
+            [
+                'values' => $params,
+                'sort' => $sort
+            ]
         );
         return $resp['data'];
     }

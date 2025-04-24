@@ -37,7 +37,7 @@
       </div>
     </div>
 
-    <ListingFilter :site-config="pageConfig" :is-sold="true" />
+    <ListingFilter :site-config="pageConfig" :is-sold="true" ref="listingRef" />
     <Loading :loading="fetching"/>
   </PageLayout>
 </template>
@@ -79,7 +79,7 @@ async function getInitialPageInfo(){
       throw new Error(`HTTP error! status: ${response?.status?.msg}`);
     }
     const data=response.data;
-    const {soldListingId, pluginPage={}, soldListingValues=[]}=data
+    const {soldListingId, pluginPage={}, soldListingValues=[], sort}=data
     pageInfo.value = data;
     const defaultConfig={
       pageName: 'Sold Listings Page',
@@ -88,7 +88,7 @@ async function getInitialPageInfo(){
       metaTagHtml: ''
     }
     pageConfig.value = mergeDefaults(
-        {...pluginPage, id: soldListingId},
+        {...pluginPage, id: soldListingId, sort},
         defaultConfig, {overrideEmpty: true}
     )
     initialUrl.value = pageConfig.value.uri
@@ -130,6 +130,7 @@ const disableSave=computed(()=> {
 })
 const readonlyMode = computed(() => fetching.value || saving.value);
 const metaTagsRef = useTemplateRef('metaTags')
+const listingFilter = useTemplateRef('listingRef');
 
 async function savePageConfig(){
   const {pageName, layout, metaTagHtml, uri} = pageConfig.value
@@ -169,7 +170,7 @@ async function saveListingFilters(){
   const params={
     id: pageConfig.value.id,
     name: 'Sold Listings',
-    sort: 'SOLD_DATE_DESC',
+    sort: listingFilter.value.sortCondition,
     listingType: 4,
     values
   }

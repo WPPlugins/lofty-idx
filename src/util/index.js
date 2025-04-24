@@ -455,6 +455,16 @@ const util = {
             return null;
         }
     },
+    executeSubmitJS(jsCode){
+        if(jsCode){
+            try {
+                let func = new Function('', jsCode);
+                func();
+            } catch (error) {
+                console.error('Error executing JS code:', error);
+            }
+        }
+    },
     googleKey: ''
 }
 export const {

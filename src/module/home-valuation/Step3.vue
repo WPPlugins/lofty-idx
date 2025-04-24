@@ -65,8 +65,8 @@
         <img :src="agent.image" alt="">
         <div class="agent-detail">
           <div class="agent-name">{{agent.fullName}}</div>
-          <span class="agent-phone">{{agent.phone}}</span>
-          <span class="agent-email">{{agent.email}}</span>
+          <a :href="`tel:${agent.phone}`" class="agent-phone">{{agent.phone}}</a>
+          <a :href="`mailto:${agent.email}`" class="agent-email">{{agent.email}}</a>
         </div>
       </div>
     </div>
@@ -82,12 +82,15 @@ import numberFormat from "@/common/format/number-format.js";
 import Tooltip from "@/admin/ui/tooltip.vue";
 import Loading from "@/components/loading/index.vue";
 
-const { step3 } = defineProps({ step3: Object });
+const { step3, submitJs } = defineProps({ step3: Object, submitJs: String });
 const obj = getQueryParams();
 const address = ref(decodeURIComponent(obj.address || ''));
 let evaluationId = obj.evaluationId || 0;
 const [street, city] = [ref(''), ref('')]
 getReport();
+if(evaluationId === 0) {
+  util.executeSubmitJS(submitJs);
+}
 const agent = ref({})
 const report = ref({})
 const priceChange = computed(()=>{

@@ -23,7 +23,7 @@
             any-label="None"
         />
       </div>
-      <ListingFilter @ready="dateFields=$event" class="search-page-filter"/>
+      <ListingFilter @ready="dateFields=$event" class="search-page-filter" ref="listingRef" />
     </div>
   </PageLayout>
 </template>
@@ -49,6 +49,7 @@ provide('allConditions', allConditions)
 // page-config
 const metaTagHtml = ref('')
 const metaTagsRef = useTemplateRef('metaTags')
+const listingFilter = useTemplateRef('listingRef');
 async function getQuickSearchFilters(options){
   if(options.value.length > 0) return;
   const response = await http.get('/wp-plugin/admin/listing-search/quickSearch/conditions');
@@ -61,7 +62,8 @@ function onCopy(){
     quick_listing_filters: quick_listing_filters.value.join(','),
     meta: metaTagsRef.value.getValueString(),
     conditions: formatShortConditions(allConditions.value, dateFields),
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    sort: listingFilter.value.sortCondition
   }
   const shortcode=`[lofty_idx_quick_search][[${JSON.stringify(data, null, 2)}]][/lofty_idx_quick_search]`
   copyCode(shortcode);

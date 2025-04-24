@@ -12,6 +12,7 @@
           </template>
         </Tooltip>
       </div>
+      <SortGroup v-if="!config.isMarketReport" :options="sortOptions" :defaultSort="defaultSort" @change="changeSortCondition"/>
       <span :class="['btn-expand-groups', {expand: expandGroups}]" @click="expandGroups = !expandGroups">
         <IconArrowUp />
       </span>
@@ -46,6 +47,7 @@ import http from '@/api/index.js';
 import FilterGroup from "./FilterGroup.vue";
 import {IconQuestion, IconArrowUp} from '@/admin/icons/index.js'
 import Tooltip from '@/admin/ui/tooltip.vue'
+import SortGroup from "./SortGroup.vue";
 
 const { siteConfig, maxGroupNumber, isSold, config } = defineProps({
   siteConfig: {
@@ -77,6 +79,13 @@ const excludeFields=inject('listingFilterExcludeFields')
 const listingFilterLabelMap=inject('listingFilterLabelMap')
 
 const expandGroups=ref(true)
+
+const sortCondition = ref(null);
+const sortOptions = ref([]);
+
+const defaultSort = computed(() => {
+  return siteConfig.sort || sortOptions.value[0]?.value || null;
+});
 
 const title = computed(() => {
   return config.title || "Listings";
@@ -136,15 +145,16 @@ async function getAllCriteriaList() {
     if (response?.status?.code !== 0) {
       throw new Error(`HTTP error! status: ${response?.status?.msg}`);
     } else {
-      response.data.conditions = response.data.conditions.filter(item => item.inputType !== 'suggestion' || item.name === 'location');
-      allCriterias.value = response.data;
       let dateFields = [];
       response.data.conditions.forEach(item => {
         if(item.inputType === 'inputBox' && item.dataType === 'date') {
           dateFields.push(item.name)
         }
       })
-      emits('ready', dateFields)
+      emits('ready', dateFields);
+      allCriterias.value = response.data;
+      sortOptions.value = response.data.sorts;
+      clearDirtyData();
     }
   } catch (error) {
     console.error('Error fetching all criterias:', error);
@@ -152,11 +162,30 @@ async function getAllCriteriaList() {
     loading.value = false
   }
 }
+
+function clearDirtyData() {
+  setTimeout(()=>{
+    // 过滤脏数据，data里面可能有不存在的key
+    allConditions.value.forEach(group => {
+      const deleteKeys = Object.keys(group.data).filter(key => !allCriterias.value.conditions.some(k => key === k.name))
+      deleteKeys.forEach(key => {
+        delete group.data[key]
+      })
+    })
+  }, 1500)
+}
+const changeSortCondition = (val) =>{
+  sortCondition.value = val;
+}
 const removeGroup = (idx) => {
   allConditions.value.splice(idx, 1);
 }
 
 onMounted(getAllCriteriaList)
+
+defineExpose({
+  sortCondition
+})
 </script>
 
 <style lang="scss" scoped>
@@ -173,6 +202,7 @@ onMounted(getAllCriteriaList)
       display: flex;
       align-items: center;
       column-gap: 5px;
+      flex: 1;
       h2 {
         font-size: 14px;
         font-weight: bold;

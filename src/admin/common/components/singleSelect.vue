@@ -60,6 +60,12 @@ const searchWord = ref('')
 const loading = ref(false)
 const options = ref(rest.options || [])
 
+watch(()=> rest.options, (newValue) => {
+  if(newValue && newValue.length > 0) {
+    options.value = newValue
+  }
+})
+
 const showOptions = computed(()=>{
   if(searchWord.value) {
     return options.value.filter(item => item.label.includes(searchWord.value))

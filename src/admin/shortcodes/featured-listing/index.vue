@@ -6,7 +6,7 @@
     </template>
     <div class="form-groups">
       <MetaTags class="listing-groups" ref="metaTags" v-model="metaTagHtml" isShortCode/>
-      <ListingFilter @ready="dateFields=$event" style="padding-left: 0"/>
+      <ListingFilter @ready="dateFields=$event" style="padding-left: 0" ref="listingRef" />
       <StyleConfig :config="defaultStyleConfig" @update="updateStyleConfig" ref="styleConfig" style="padding-left: 0"></StyleConfig>
     </div>
   </PageLayout>
@@ -29,6 +29,7 @@ const metaTagHtml = ref('')
 const metaTagsRef = useTemplateRef('metaTags')
 const { copied, copyCode} = useCopy()
 const styleConfigRef = useTemplateRef('styleConfig')
+const listingFilter = useTemplateRef('listingRef');
 const styleData = ref({})
 function updateStyleConfig(styleConfigData){
   styleData.value=styleConfigData
@@ -43,7 +44,8 @@ function onCopy(){
     layout_config: layoutConfig,
     meta: metaTagsRef.value.getValueString(),
     conditions: formatShortConditions(allConditions.value, dateFields),
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    sort: listingFilter.value.sortCondition
   }
   const shortcode=`[lofty_idx_featured_listing][[${JSON.stringify(data, null, 2)}]][/lofty_idx_featured_listing]`
   copyCode(shortcode);

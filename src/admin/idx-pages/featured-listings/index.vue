@@ -34,7 +34,7 @@
 
       <MetaTags class="form-group" ref="metaTags" v-model="pageConfig.metaTagHtml"/>
     </div>
-    <ListingFilter :site-config="pageConfig" />
+    <ListingFilter :site-config="pageConfig" ref="listingRef" />
     <StyleConfig :config="pageConfig.styleConfig" @update="updateStyleConfig"/>
     <Loading :loading="fetching" />
   </PageLayout>
@@ -76,6 +76,7 @@ async function getInitialPageInfo() {
       pluginPage = {},
       pageConfigMap = {},
       featuredListingValue = [],
+      sort
     } = data;
     pageInfo.value = data;
     const defaultConfig = {
@@ -90,6 +91,7 @@ async function getInitialPageInfo() {
           id: featureListingId,
           name: featureListingName,
           styleConfig: pageConfigMap,
+          sort
         },
         defaultConfig,
         { overrideEmpty: true }
@@ -123,6 +125,7 @@ const disableSave=computed(()=> {
 })
 const readonlyMode=computed(()=>fetching.value || saving.value)
 const metaTagsRef = useTemplateRef('metaTags')
+const listingFilter = useTemplateRef('listingRef');
 async function savePageConfig() {
   const { pageName, metaTagHtml, layout, uri } = pageConfig.value;
   const response = await http.post(
@@ -160,7 +163,7 @@ async function saveListingFilters() {
   const params = {
     id: pageConfig.value.id,
     name: pageConfig.value.name,
-    sort: "RELEVANCE",
+    sort: listingFilter.value.sortCondition,
     listingType: 1,
     values,
   };

@@ -36,7 +36,7 @@
         <LayoutConfig v-model="pageConfig.layout" />
       </div>
     </div>
-    <ListingFilter :site-config="pageConfig" />
+    <ListingFilter :site-config="pageConfig" ref="listingRef" />
     <Loading :loading="fetching"/>
   </PageLayout>
 </template>
@@ -62,6 +62,7 @@ const pageConfig=ref({})
 
 const initialUrl=ref('')
 const pageUrlRef=useTemplateRef('page-url')
+const listingFilter = useTemplateRef('listingRef');
 
 async function getInitialPageInfo(){
   const url=`/wp-plugin/admin/listing-search/searchCondition/init-info`
@@ -71,7 +72,7 @@ async function getInitialPageInfo(){
       throw new Error(`HTTP error! status: ${response?.status?.msg}`);
     }
     const data=response.data;
-    const {allListingId, pluginPage={}, allListingValues=[]}=data
+    const {allListingId, pluginPage={}, allListingValues=[], sort}=data
     pageInfo.value = data;
     const defaultConfig={
       pageName: 'Property Search',
@@ -80,7 +81,7 @@ async function getInitialPageInfo(){
       metaTagHtml: ''
     }
     pageConfig.value = mergeDefaults(
-        {...pluginPage, id: allListingId},
+        {...pluginPage, id: allListingId, sort},
         defaultConfig, {overrideEmpty: true}
     )
     initialUrl.value=pageConfig.value.uri
@@ -160,7 +161,7 @@ async function saveListingFilters(){
   const params={
     id: pageConfig.value.id,
     name: 'All Listings',
-    sort: 'RELEVANCE',
+    sort: listingFilter.value.sortCondition,
     listingType: 1,
     values
   }

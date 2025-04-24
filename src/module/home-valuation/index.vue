@@ -20,7 +20,7 @@
     <div class="desc">{{ step1.desc}}</div>
     <Step1 v-if="currentStep === 1" @next="changeStep1" :step1="step1"></Step1>
     <Step2 v-if="currentStep === 2" @next="changeStep2" :step2="step2" :address="location" :unit="unit"></Step2>
-    <Step3 v-if="currentStep === 3" :step3="step3"></Step3>
+    <Step3 v-if="currentStep === 3" :step3="step3" :submitJs="submitJs"></Step3>
   </div>
 </template>
 
@@ -30,7 +30,7 @@ import Step2 from './Step2.vue';
 import Step3 from './Step3.vue';
 import { userState } from "@/common/sign-log/user.js";
 import util, { getQueryParams } from "@/util/index.js";
-const { imgUrl, config } = defineProps({ imgUrl: String, config: Object })
+const { imgUrl, config, submitJs } = defineProps({ imgUrl: String, config: Object, submitJs: String });
 const { step1, step2, step3 } = config;
 util.getHereMapPs();
 const currentStep = ref(1);
