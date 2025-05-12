@@ -1,5 +1,5 @@
 <template>
-  <div :class="['lofty-tooltip-wrapper', wrapCls]"
+  <div class="lofty-tooltip-wrapper"
        v-out-click="hide"
        @click="show"
        @mouseenter="mouseenter"
@@ -18,8 +18,10 @@ import directive from "@/common/directive/outsideclick.js";
 import { isMobile } from "@/util/index.js";
 const vOutClick = directive;
 
-const props = defineProps({
-  wrapCls: String,
+const { right } = defineProps({
+  right: {
+    type: Boolean,
+  }
 })
 const showTooltip = ref(false);
 const tooltip = useTemplateRef('tooltip');
@@ -53,6 +55,10 @@ watch(showTooltip, (newVal) => {
         tooltip.value.style.bottom = '20px'
         tooltip.value.style.top = ''
       }
+      if(right) {
+        tooltip.value.style.right = '0px'
+        tooltip.value.style.left = 'unset'
+      }
     })
   } else {
     tooltip.value.style.top = '100%'
@@ -78,6 +84,7 @@ watch(showTooltip, (newVal) => {
   position: absolute;
   left: 0;
   background-color: $gray-900;
+  font-weight: 400;
   color: #fff;
   padding: 8px;
   border-radius: 4px;

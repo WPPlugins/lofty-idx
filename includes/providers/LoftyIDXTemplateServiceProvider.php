@@ -44,15 +44,41 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
     {
         $this->init_hooks();
         $this->setup_template_engine();
+        $this->removeDefaultTitle();
+    }
+
+    public function removeDefaultTitle()
+    {
+        if(is_admin()) return;
+        $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
+        $is_html_request = strpos($accept, 'text/html') !== false;
+        if ($is_html_request) {
+            $current_path = trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+            $current_page_key = $_GET['pageKey'] ?? '';
+            $routes = LoftyIDXRouter::getRoutes();
+            $paths = [];
+            $page_keys = [];
+            foreach ($routes as $route) {
+                $paths[] = trim($route['url'], '/');
+                $page_keys[] = $route['pageKey'];
+            }
+            if(in_array($current_path, $paths) || in_array($current_page_key, $page_keys)) {
+                add_action('after_setup_theme', function() {
+                    remove_theme_support('title-tag');
+                    remove_action('wp_head', '_wp_render_title_tag', 1);
+                }, 100);
+            }
+        }
     }
 
     public function init_hooks()
     {
-        // add_action('init', [$this, 'add_rewrite_rules']);
+        add_action('init', [$this, 'add_rewrite_rules']);
         add_filter('query_vars', [$this, 'register_query_vars']);
         add_filter('template_include', array($this, 'template_load'));
         add_action('wp_head', array($this, 'set_header'));
-        add_action('lofty_idx_flush_rewrite_rules', [$this, 'mlp_activate_plugin']);
+        add_action('lofty_idx_flush_rewrite_rules', [$this, 'add_rewrite_rules']);
+        add_action('after_switch_theme', [$this, 'add_rewrite_rules']);
         add_action('lofty_idx_uninstall_rewrite_rules', [$this, 'mlp_deactivate_plugin']);
         add_action('admin_enqueue_scripts', [$this, 'add_custom_scripts'], 1);  // for admin
         add_action('wp_enqueue_scripts', [$this, 'add_custom_scripts'], 1); // for frontend
@@ -106,16 +132,15 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
                     }
                 }
             }
-
             if(is_array($target_route)){
                 $template_file = LOFTY_IDX_PATH . 'templates/' .   $target_route["template"];
                 if (file_exists($template_file)) {
+                    $wp_query->is_404 = false;
                     status_header(200);
                     return $template_file;
                 }
             }
         } 
-
         return $template;
     }
 
@@ -145,9 +170,8 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
         $new_query = http_build_query($query_params);
 
         // Replace old pathname with new pathname in the path
-        $old_path=trim($parsed_url['path'], '/');
+        $old_path = trim($parsed_url['path'], '/');
         $new_path = str_replace("/$old_path/", "/$new_pathname/", $parsed_url['path']);
-
         // Reconstruct the URL
         $new_url = $parsed_url['scheme'] . '://' .
             $parsed_url['host'] .
@@ -187,6 +211,16 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
 
     public function add_rewrite_rules()
     {
+        if(wp_doing_ajax()) {
+            return;
+        }
+        $request_uri = $_SERVER['REQUEST_URI'];
+        $static_extensions = ['.css', '.js', '.jpg', '.jpeg', '.png','.ico', '.map'];
+        foreach ($static_extensions as $ext) {
+            if (str_ends_with($request_uri, $ext)) {
+                return;
+            }
+        }
         $routes = LoftyIDXRouter::getRoutes();
         foreach ($routes as $route) {
             add_rewrite_rule(
@@ -195,6 +229,7 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
                 'top'
             );
         }
+        flush_rewrite_rules();
     }
 
     public function register_query_vars($vars)
@@ -204,12 +239,6 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
             $vars[] = $v;
         }
         return $vars;
-    }
-
-    public function mlp_activate_plugin()
-    {
-        $this->add_rewrite_rules();
-        flush_rewrite_rules();
     }
 
     public function mlp_deactivate_plugin()

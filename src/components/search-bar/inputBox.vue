@@ -294,6 +294,7 @@ watch(()=> modelValue, (val)=>{
     margin-top: 13px;
     max-height: 220px;
     overflow-y: auto;
+    margin: 0;
     padding-left: 0;
     .lofty-suggestion-item {
       list-style: none;

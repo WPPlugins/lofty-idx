@@ -20,7 +20,7 @@ import PageLayout from "@/admin/common/PageLayout.vue";
 import { useCopy } from '@/hooks/useCopy.js'
 import defaultStyleConfig from './default-style-config';
 import MetaTags from "@/admin/common/MetaTags.vue";
-import {formatShortConditions} from "@/admin/shortcodes/common.js";
+import { formatShortConditions, saveShortCodeLog ,types} from "@/admin/shortcodes/common.js";
 
 const allConditions = ref([])
 provide('allConditions', allConditions)
@@ -49,6 +49,7 @@ function onCopy(){
   }
   const shortcode=`[lofty_idx_featured_listing][[${JSON.stringify(data, null, 2)}]][/lofty_idx_featured_listing]`
   copyCode(shortcode);
+  saveShortCodeLog(types.FeaturedListings, shortcode);
 }
 </script>
 

@@ -145,36 +145,14 @@ class LoftyIDXListingHelper
         );
         return $resp['data'];
     }
-
-    public static function get_is_mls_compliance()
+    public static function get_mls_info()
     {
-        $params = LoftyIDXHelpers::get_request_param();
-        return isset($params['complianceCheck']) && $params['complianceCheck'] === true && isset($params['mlsOrgId']);
-    }
-
-    public static function get_mls_info($complianceCheck = false)
-    {
-        $mlsId = '';
-        if ($complianceCheck) {
-            $params = LoftyIDXHelpers::get_request_param();
-            if ($params['complianceCheck'] === true && isset($params['mlsOrgId'])) {
-                $mlsId = $params['mlsOrgId'];
-            }
-        }
         $forwarder = LoftyIDX::get_instance()->services['proxy'];
-        if (empty($mlsId)) {
-            $mls = $forwarder->get_data(
-                'listing/mls-info',
-                []
-            );
-            return empty($mls['data']) ? [] : $mls['data'];
-        }
-
         $mls = $forwarder->get_data(
-            'listing/mls-info/' . $mlsId,
+            'listing/mls-info',
             []
         );
-        return empty($mls['data']) ? [] : [$mls['data']];
+        return empty($mls['data']) ? [] : $mls['data'];
     }
 
     public static function getUserVowStatus()

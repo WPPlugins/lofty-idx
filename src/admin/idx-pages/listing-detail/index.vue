@@ -34,7 +34,7 @@ const config = reactive({
 const saving = ref(false)
 const loading = ref(false)
 const disableSave = computed(()=> saving.value || loading.value)
-const pageUrl = computed(()=>`https://${config.domain}${config.uri}`)
+const pageUrl = computed(()=>`https://${config.domain}/${config.uri}`)
 getPageInfo();
 async function getPageInfo() {
   loading.value = true

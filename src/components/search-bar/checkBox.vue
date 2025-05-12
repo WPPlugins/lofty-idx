@@ -81,6 +81,7 @@ function change(val) {
     max-height: 240px;
     min-width: 200px;
     max-width: 300%;
+    margin: 0;
     .lofty-result-item {
       font-size: 14px;
       font-weight: 400;

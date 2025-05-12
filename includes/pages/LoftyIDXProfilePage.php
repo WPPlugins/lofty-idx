@@ -16,8 +16,7 @@ class LoftyIDXProfilePage extends LoftyIDXPage
         add_action('wp_head', [$this, 'injectMetaTags']);
     }
     public function getContextData() {
-        $is_compliance = LoftyIDXListingHelper::get_is_mls_compliance();
-        $mls_list = LoftyIDXListingHelper::get_mls_info($is_compliance);
+        $mls_list = LoftyIDXListingHelper::get_mls_info();
         $id_list = array_column($mls_list, 'id');
         $data = wp_json_encode([
             'mls_list' => $id_list,
@@ -52,7 +51,6 @@ class LoftyIDXProfilePage extends LoftyIDXPage
     }
     public function injectMetaTags()
     {
-        parent:: removeSiteTitle();
         echo wp_kses($this->metaTags, $this->allowedTags);
     }
 }

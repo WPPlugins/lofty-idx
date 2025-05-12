@@ -77,7 +77,7 @@ function initMenu() {
 @use "@/styles/common/variables" as *;
 @use "@/styles/common/mixins" as *;
 
-$sidebar-width: 150px;
+$sidebar-width: 162px;
 $spacing-base: 10px;
 
 .sidebar {
@@ -127,7 +127,7 @@ $spacing-base: 10px;
   padding-top: 5px;
 
   li {
-    padding: 5px 8px;
+    padding: 5px;
     margin: 0;
     > span {
       @include body-md;

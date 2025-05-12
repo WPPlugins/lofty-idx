@@ -42,7 +42,6 @@ class LoftyIDXHomeValuationPage extends LoftyIDXPage
             return $common_values[$matches[1]] ?? $matches[0];
         }, $meta);
         $meta_tags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
-        parent:: removeSiteTitle();
         echo wp_kses($meta_tags, $this->allowedTags);
     }
 }

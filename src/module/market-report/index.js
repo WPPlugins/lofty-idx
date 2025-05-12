@@ -1,13 +1,11 @@
+import '@/styles/global.scss';
 import { createApp } from 'vue'
 import { createModule } from '@/module';
 import { initStore } from './store.js';
-import ThreeData from "./threeData.vue";
-import NewListing from "./newListing.vue";
-import PendingListing from "./pendingListing.vue";
-import SoldListing from "./soldListing.vue";
 import { userState } from "@/common/sign-log/user.js";
 import showMlsPop from "@/common/popup-mls.js";
 import { autoVow } from "@/common/verify-vow.js";
+import MarketReport from "./index.vue";
 
 autoVow();
 userState.initState(()=>{
@@ -20,17 +18,7 @@ jQuery('.lofty-market-report-page').ready(function () {
         const moduleId = m.getAttribute('id')
         const module = createModule(moduleId)
         initStore(module);
-        const { id, $, getModuleData } = module
-        const config = getModuleData()
-        createApp(ThreeData, { id }).mount($('#market-report-three-data'))
-        if(config.show_new) {
-            createApp(NewListing, { id }).mount($('#market-report-new-listings'))
-        }
-        if(config.show_pending) {
-            createApp(PendingListing, { id }).mount($('#market-report-pending-listings'))
-        }
-        if(config.show_sold) {
-            createApp(SoldListing, { id }).mount($('#market-report-sold-listings'))
-        }
+        const { id, $ } = module
+        createApp(MarketReport, { id }).mount($('#lofty-market-report-container'))
     })
 })

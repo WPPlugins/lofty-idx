@@ -37,12 +37,13 @@ import http from '@/api'
 import store from './store.js';
 import { register } from "swiper/element/bundle";
 register();
-const { id } = defineProps({ id: String })
-const { module, featureListingName } = store[id]
 import BgImage from '@/static/feature-listing-slider.jpg';
 import { isMobile } from "@/util/index.js";
 import HouseSlider from "@/module/feature-listing/houseSlider.vue";
 import formatHouse from "@/common/format/house-format.js";
+
+const { id } = defineProps({ id: String })
+const { module, featureListingName } = store[id]
 const backgroundImage = LoftyIdxUtils.static_url(BgImage)
 
 const loading = ref(true)
@@ -57,7 +58,7 @@ async function getList() {
     pageSize: 50,
     page: 1,
     listingType: 'featured-listing',
-    featureListingName: featureListingName,
+    featureListingName: featureListingName.value,
     condition: condition
   }
   const res = await http.get('/search/realTimeListings', { data, action: 'lofty_idx_api' })
@@ -104,7 +105,7 @@ function initSwiper() {
 
 function moreClick() {
   const a = document.createElement('a')
-  a.href = `/listing/?pageKey=search&featureListingName=${featureListingName}&condition=${encodeURIComponent(condition)}`
+  a.href = `/listing/?pageKey=search&featureListingName=${featureListingName.value}&condition=${encodeURIComponent(condition)}`
   a.target = isMobile ? '_self' : '_blank';
   document.body.appendChild(a)
   a.click()
@@ -116,11 +117,9 @@ onMounted(()=>{
 </script>
 
 <style lang="scss">
-.lofty-market-report-title {
-  margin-top: 80px;
-}
 .lofty-status-tag {
   width: fit-content;
+  padding: 0 5px;
   height: 22px;
   position: absolute;
   right: 30px;

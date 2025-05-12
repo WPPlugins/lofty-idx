@@ -1,4 +1,40 @@
 import DateFormat from "@/common/format/date-format.js";
+import http from '@/api/index.js';
+
+function toDate(str = ',') {
+    const arr = str.split(',')
+    if(arr[0]) {
+        arr[0] = DateFormat('yyyy/MM/dd', +arr[0])
+    }
+    if(arr[1]) {
+        arr[1] = DateFormat('yyyy/MM/dd', +arr[1])
+    }
+    return arr.join(',')
+}
+
+export const types = {
+    Search: 'Search',
+    QuickSearch: 'QuickSearch',
+    FeaturedListings: 'FeaturedListings',
+    SoldListings: 'SoldListings',
+    MarketReport: 'MarketReport',
+    HomeValuation: 'HomeValuation'
+}
+export const typeList = [
+    { label: 'Search', value: 'Search'},
+    { label: 'Quick Search', value: 'QuickSearch'},
+    { label: 'Featured Listings', value: 'FeaturedListings'},
+    { label: 'Sold Listings', value: 'SoldListings'},
+    { label: 'Market Report', value: 'MarketReport'},
+    { label: 'Home Valuation', value: 'HomeValuation'}
+];
+
+export const typeMap = typeList.reduce((pre, cur)=>{
+    pre[cur.value] = cur.label;
+    return pre;
+}, {})
+
+console.log('typeMap', typeMap)
 
 export function formatShortConditions(conditions, dateFields) {
     const result = []
@@ -17,13 +53,12 @@ export function formatShortConditions(conditions, dateFields) {
     return result
 }
 
-function toDate(str = ',') {
-    const arr = str.split(',')
-    if(arr[0]) {
-        arr[0] = DateFormat('yyyy/MM/dd', +arr[0])
-    }
-    if(arr[1]) {
-        arr[1] = DateFormat('yyyy/MM/dd', +arr[1])
-    }
-    return arr.join(',')
+export function saveShortCodeLog(type, content) {
+    http.post('/admin/shortCodeLog/save', {
+        data: {
+            type,
+            content
+        }
+    })
 }
+

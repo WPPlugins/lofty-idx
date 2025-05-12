@@ -93,9 +93,6 @@ export default {
       }
     },
     methods: {
-        async initComplete() {
-          this.location = BACKUP_ADDRESS
-        },
         searchSuggest: util.debounce(async function (e){
           const data = {
             query: e.target.value,
@@ -282,6 +279,7 @@ export default {
           list-style: none;
           z-index: 3000;
           width: 90%;
+          margin: 0;
           .item {
             cursor: default;
             padding: 0 4px;

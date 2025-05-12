@@ -1,10 +1,9 @@
 <template>
-  <div v-if="isMobile" class="lofty-lofty-request-tour-mobile">
+  <div v-if="isMobile" class="lofty-mobile-fix-bottom lofty-request-tour-mobile">
     <div class="get-touch-submit-btn" @click="openMessagePop">GET IN TOUCH</div>
     <div class="lofty-btn schedule-tour-lofty" @click="openSchedulePop" v-if="!sold">Schedule a Tour</div>
   </div>
   <div v-else :style="{position: position}" class="lofty-right-panel">
-
     <template v-if="!sold">
       <div v-if="!isScheduled" class="lofty-request-tour lofty-right-container">
         <div class="title">
@@ -149,7 +148,7 @@ const observer = new IntersectionObserver((entries, observer) => {
     if (entry.isIntersecting) {
       position.value = 'static'
     } else if (entry.boundingClientRect.top < 0) {
-        position.value = 'fixed'
+        position.value = 'sticky'
       }
   });
 });
@@ -169,7 +168,7 @@ onBeforeUnmount(()=>{
 </script>
 <style lang="scss">
 .lofty-right-panel {
-  top: 0;
+  top: 40px;
   right: 5%;
   transition: all 0.5s ease-in-out;
 }
@@ -181,15 +180,7 @@ onBeforeUnmount(()=>{
   height: 330px;
 }
 
-.lofty-lofty-request-tour-mobile {
-  position: fixed;
-  width: 100vw;
-  bottom: 0;
-  left: 0;
-  height: 60px;
-  background: #fff;
-  box-shadow: 0px -4px 10px 0px rgba(0, 0, 0, 0.05);
-  z-index: 99999;
+.lofty-request-tour-mobile {
   display: flex;
   align-items: center;
   padding: 0 10px;
@@ -260,6 +251,7 @@ onBeforeUnmount(()=>{
     outline: none;
     margin: 20px 0;
     border: solid 1px #DADADA;
+    line-height: normal;
     padding: 10px;
     font-family: var(--lofty-font-regular);
     &:focus {

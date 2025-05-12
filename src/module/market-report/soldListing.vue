@@ -17,7 +17,7 @@
 import http from '@/api'
 import formatHouse from "@/common/format/house-format.js";
 import HouseCard from "@/components/house-card/index.vue"
-import store from "@/module/market-report/store.js";
+import store from "./store.js";
 import { isMobile } from "@/util/index.js";
 const { id } = defineProps({ id: String })
 const { featureListingName, getPageSize } = store[id]
@@ -36,7 +36,7 @@ async function getList() {
   const data = {
     pageSize: getPageSize(),
     page: 1,
-    featureListingName: featureListingName,
+    featureListingName: featureListingName.value,
     listingType: 'sold-listing',
     condition: condition
   }
@@ -48,7 +48,7 @@ async function getList() {
 
 function moreClick() {
   const a = document.createElement('a')
-  a.href = `/sold-listing/?pageKey=sold_listing&featureListingName=${featureListingName}&condition=${encodeURIComponent(condition)}`
+  a.href = `/sold-listing/?pageKey=sold_listing&featureListingName=${featureListingName.value}&condition=${encodeURIComponent(condition)}`
   a.target = isMobile ? '_self' : '_blank';
   document.body.appendChild(a)
   a.click()

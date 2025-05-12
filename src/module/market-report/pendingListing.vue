@@ -16,8 +16,8 @@
 import http from '@/api'
 import formatHouse from "@/common/format/house-format.js";
 import HouseCard from "@/components/house-card/index.vue";
-import store from "@/module/market-report/store.js";
-import {isMobile} from "@/util/index.js";
+import store from "./store.js";
+import { isMobile } from "@/util/index.js";
 const { id } = defineProps({ id: String })
 const { featureListingName, getPageSize } = store[id]
 
@@ -36,7 +36,7 @@ async function getList() {
     pageSize: getPageSize(),
     page: 1,
     listingType: 'featured-listing',
-    featureListingName: featureListingName,
+    featureListingName: featureListingName.value,
     condition: condition
   }
   const res = await http.get('/search/realTimeListings', { data, action: 'lofty_idx_api' })
@@ -47,7 +47,7 @@ async function getList() {
 
 function moreClick() {
   const a = document.createElement('a')
-  a.href = `/listing/?pageKey=search&featureListingName=${featureListingName}&condition=${encodeURIComponent(condition)}`
+  a.href = `/listing/?pageKey=search&featureListingName=${featureListingName.value}&condition=${encodeURIComponent(condition)}`
   a.target = isMobile ? '_self' : '_blank';
   document.body.appendChild(a)
   a.click()
@@ -56,9 +56,6 @@ function moreClick() {
 </script>
 <style lang="scss">
 @use './house' as *;
-.lofty-market-report-title {
-  margin-top: 80px;
-}
 .pending-listing {
   .lofty-icon-heart-fill, .lofty-icon-heart {
     right: 10px;

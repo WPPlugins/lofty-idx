@@ -97,6 +97,9 @@ onMounted(()=>{
       font-family: var(--lofty-font-bold);
       color: rgba(25, 25, 25, 1);
     }
+    >div {
+      line-height: 1.5;
+    }
   }
   .day-active {
     background: rgba(17, 17, 17, 0.05);

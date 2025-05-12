@@ -15,7 +15,8 @@ class LoftyIDXApiCache
         'admin/common/page/router',
         'search/center/conditions',
         'search/centerPoint',
-        'listing-crm/here-api/systemSettings'
+        'listing-crm/here-api/systemSettings',
+        'admin/listing-search/searchCondition/init-info',
     ];
 
     public static function setApiCacheData($path, $data, $expiration = 3600)

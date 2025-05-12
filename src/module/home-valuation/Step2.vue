@@ -3,7 +3,7 @@
     <div class="home-map-container">
       <StepMap :address="address"></StepMap>
     </div>
-    <div class="property-form">
+    <div class="lofty-property-form">
       <div v-if="!isMobile" class="step2-title">{{step2.title}}</div>
       <div v-if="!isMobile" class="step2-desc">{{step2.desc}}</div>
       <div class="form-wrap">
@@ -144,7 +144,7 @@ function resetError() {
       min-height: unset;
     }
   }
-  .property-form {
+  .lofty-property-form {
     width: 50%;
     background: #fff;
     color: rgba(80, 80, 80, 1);

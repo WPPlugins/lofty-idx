@@ -1,36 +1,6 @@
 import http from '@/api'
 import axios from 'axios'
 const scripts = {}
-const prefixMethods = (function () {
-    const methods = {},
-        prefix = ['', 'webkit', 'moz', 'ms', 'o'];
-
-    function getMethod(elem, method) {
-        for (let i = 0, len = prefix.length; i < len; i++) {
-            const md = elem[prefix[i] + method];
-            if (!md) {
-                return prefix[i] + method;
-            }
-            if (i === 0) {
-                method = method.charAt(0).toUpperCase() + method.slice(1);
-            }
-        }
-        return false;
-    }
-
-    return {
-        run(elem, method) {
-            method = method.charAt(0).toLowerCase() + method.slice(1);
-            let md = methods[method];
-            if (!md) {
-                md = methods[method] = getMethod(elem, method);
-            }
-            if (md !== false) {
-                return typeof elem[md] === 'function' ? elem[md]() : elem[md];
-            }
-        }
-    };
-})();
 const util = {
     isMobile: !!navigator.userAgent.match(/iphone|ipad|ipod|android|windows phone/i) || document.documentElement.clientWidth <= 600,
     throttledRequest: () => {
@@ -84,17 +54,6 @@ const util = {
         }
         return null;
     },
-    modifyImgSrc(src, zip = false) {
-        const size = util.isMobile() ? 600 : 1200;
-        if (/\/(cdn|image|img).chime.me\//.test(src)) {
-            let arr = src.split("/");
-            let name = arr[arr.length - 1] || "";
-            name = name.replace(/^(?:(?:w|h)\d+_)/, "");
-            arr[arr.length - 1] = (zip ? "" : "w" + size + "_") + name;
-            src = arr.join("/");
-        }
-        return src;
-    },
     debounce(func, delay = 400) {
         let timer;
         return function () {
@@ -131,7 +90,7 @@ const util = {
     },
     toast(text, delay = 1500) {
         let el = document.createElement('div');
-        el.className = 'toast';
+        el.className = 'lofty-toast';
         el.innerHTML = text;
         document && document.body.appendChild(el);
         setTimeout(()=> {
@@ -201,23 +160,6 @@ const util = {
             }
         }
     },
-    getValueByPath(obj, path, def) {
-        path = path || '';
-        const paths = path.split('.');
-        let current = obj;
-        let result;
-        for (let i = 0, j = paths.length; i < j; i++) {
-            const key = paths[i];
-            if (!current) break;
-
-            if (i === j - 1) {
-                result = current[key];
-                break;
-            }
-            current = current[key];
-        }
-        return result || def;
-    },
     getQueryParams() {
         const urlParams = new URLSearchParams(window.location.search);
         let obj = Object.fromEntries(urlParams.entries());
@@ -237,42 +179,6 @@ const util = {
             str.push(`${key}=${obj[key]}`);
         }
         return str.join('&');
-    },
-    isObjectSame(obj, compareObj, strit = false, excludeKeys = []) {
-        if (strit) {
-            return JSON.stringify(obj) === JSON.stringify(compareObj);
-        } else {
-            let flag = false;
-            const keys = Object.keys(obj || {}).sort();
-            const compareKeys = Object.keys(compareObj || {}).sort();
-            if (JSON.stringify(keys) === JSON.stringify(compareKeys)) {
-                let newFlag = true;
-                keys.forEach(key => {
-                    if (!excludeKeys.includes(key)) {
-                        if (typeof obj[key] === 'object') {
-                            if (
-                                !util.isObjectSame(
-                                    obj[key],
-                                    compareObj[key],
-                                    false,
-                                    excludeKeys
-                                )
-                            ) {
-                                newFlag = false;
-                            }
-                        } else {
-                            if (obj[key] !== compareObj[key]) {
-                                newFlag = false;
-                            }
-                        }
-                    }
-                });
-                if (newFlag) {
-                    flag = true;
-                }
-            }
-            return flag;
-        }
     },
     async getMapPs() {
         if(!util.googleKey) {
@@ -348,20 +254,6 @@ const util = {
         }
         return util.hereMapPs;
     },
-    observeElementInViewport(element,cb) {
-        const findInviewDom = (entries)=> {
-            entries.forEach(entry=> {
-                if (entry.isIntersecting) {
-                    cb()
-                }
-            });
-        }
-        let observer = new IntersectionObserver(findInviewDom, {
-            root: null,
-            threshold: 0
-        });
-        observer.observe(element);
-    },
     call(handler, context) {
         if (!handler) return ;
         try {
@@ -395,25 +287,6 @@ const util = {
     isString(str) {
         return Object.prototype.toString.call(str) === "[object String]";
     },
-    isFullScreen() {
-        let isFullScreen = prefixMethods.run(document, 'isFullScreen');
-        if (!isFullScreen) {
-            isFullScreen = prefixMethods.run(document, 'fullScreen');
-        }
-        return !!isFullScreen;
-    },
-    findRootNodeWithSelector(node, selector) {
-        let currentNode = node; // Initial node is the provided DOM node
-        while (currentNode.parentNode) {
-            currentNode = currentNode.parentNode;
-            if (currentNode.matches && currentNode.matches(selector)) {
-                console.log('Root Node Found:', currentNode);
-                return currentNode;
-            }
-        }
-        console.warn('Root Node not found for selector:', selector);
-        return node; // Return null or any other appropriate value if no matching root node is found
-    },
     getTimeZone() {
         function padZero(num, length = 2) {
             return num.toString().padStart(length, '0');
@@ -424,37 +297,7 @@ const util = {
         let sign = offset > 0 ? '-' : '+';
         return 'GMT' + sign + padZero(hours) + padZero(minutes, 2);
     },
-    onceCall(fn) {
-        let called = false;
-        return function(...args) {
-            if (!called) {
-                called = true;
-                return fn(...args);
-            }
-        };
-    },
-    closest(ele, selector) {
-        if (!ele) return null;
-        let parentEle = ele.parentNode;
-        if (!parentEle) return null;
-        let selectorEles = [];
-        while (!(selectorEles = parentEle.querySelectorAll(selector)).length) {
-            ele = parentEle;
-            parentEle = parentEle.parentNode;
-            if (!parentEle) return null;
-        }
-        if (selectorEles.length) {
-            for (let i = 0, len = selectorEles.length; i < len; i++) {
-                const selectorEle = selectorEles[i];
-                if (ele === selectorEle) {
-                    return ele;
-                }
-            }
-            return null;
-        } else {
-            return null;
-        }
-    },
+    googleKey: '',
     executeSubmitJS(jsCode){
         if(jsCode){
             try {
@@ -465,7 +308,6 @@ const util = {
             }
         }
     },
-    googleKey: ''
 }
 export const {
     isMobile,
@@ -477,5 +319,4 @@ export const {
     getQueryParams,
     objectToQuery
 } = util
-
 export default util

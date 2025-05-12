@@ -74,13 +74,13 @@ const allCriterias = ref({});
 const loading=ref(false)
 
 // each group's conditions
-const allConditions=inject('allConditions')
-const excludeFields=inject('listingFilterExcludeFields')
-const listingFilterLabelMap=inject('listingFilterLabelMap')
+const allConditions = inject('allConditions')
+const excludeFields = inject('listingFilterExcludeFields')
+const listingFilterLabelMap = inject('listingFilterLabelMap')
 
-const expandGroups=ref(true)
+const expandGroups = ref(true)
 
-const sortCondition = ref(null);
+const sortCondition = ref("RELEVANCE");
 const sortOptions = ref([]);
 
 const defaultSort = computed(() => {

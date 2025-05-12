@@ -313,6 +313,7 @@ $picker-option-font-size: 16px;
 
     .wrapper {
         transition-timing-function: cubic-bezier(0.23, 1, 0.68, 1);
+        margin: 0;
     }
 
     .item {

@@ -119,19 +119,6 @@ abstract class LoftyIDXPage
           $this->customizationHelper->injectCustomJs($data);
     }, 500);
 
-    // inject custom html, move to functions.php
-    // $this->customizationHelper->injectCustomHtml($data);
   }
 
-  public function removeSiteTitle()
-  {
-      echo '<script type="text/javascript">
-                 const titles = document.querySelectorAll("title");
-                    Array.from(titles).forEach(titleTag => {
-                    if (titleTag && titleTag.textContent.trim() === "") {
-                        titleTag.remove();
-                    }
-                })
-            </script>';
-        }
 }

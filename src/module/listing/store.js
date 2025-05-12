@@ -438,13 +438,17 @@ function createStore(module) {
             }
         }
     }
-    const data = module.getModuleData()
+    const data = module.getModuleData();
     state.counts.value = data.counts || 0
     state.mlsList = reactive(data.mls_list)
     state.searchType.value = data.searchType
     state.totalPage.value = data.totalPage || 0
     state.sold.value = data.sold
     state.hasMap.value = data.hasMap
+    const urlObj = getQueryParams();
+    if(urlObj.hideMap === '1') {
+        state.showMap.value = false
+    }
     state.shortCodeConfig.value = data.shortcode_config || {}
     state.featureListingName.value = data.featureListingName || ''
     if(!state.shortCodeConfig.value.layout) { // is-shortCode

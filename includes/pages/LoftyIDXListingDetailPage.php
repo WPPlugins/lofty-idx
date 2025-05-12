@@ -85,7 +85,6 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
 
   public function injectMetaTags()
   {
-    parent:: removeSiteTitle();
     echo wp_kses($this->metaTags, $this->allowedTags);
   }
 }

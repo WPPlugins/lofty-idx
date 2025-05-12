@@ -202,6 +202,7 @@ function closeSuggestion() {
     .lofty-search-input {
       border: none;
       outline: 0;
+      box-shadow: none;
       width: 100%;
       flex: 1;
       margin: 0;
@@ -211,6 +212,7 @@ function closeSuggestion() {
       text-overflow: ellipsis;
       white-space: nowrap;
       padding: 0 5px;
+      background: transparent;
       &::placeholder {
         color: #aaaaaa;
       }

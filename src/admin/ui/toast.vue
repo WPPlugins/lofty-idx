@@ -44,7 +44,7 @@ defineExpose({
 .lofty-toast-container {
   box-sizing: border-box;
   position: fixed;
-  z-index: 999;
+  z-index: 9999999;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);

@@ -131,7 +131,6 @@ async function login() {
     if(res.data?.user) {
       userState.user.value = res.data.user
       util.toast('Login Successfully', 3000)
-      util.executeSubmitJS(loginSetting.submitJs);
       callback && callback()
     } else {
       util.toast(res.status.msg, 3000)
@@ -148,7 +147,7 @@ const error = reactive({
 function resetError() {
   setTimeout(()=>{
     Object.keys(error).forEach((key) => {error[key] = ''})
-  }, 2000)
+  }, 5000)
 }
 function verifyEmail() {
   const emailReg = /^([a-z0-9]+\+)?[a-z0-9.'\-_]+@[a-z0-9\-_]+\.[a-z0-9.\-]+$/i;
@@ -219,7 +218,9 @@ async function threePartyLogin(user) {
   if (res.data?.user) {
     userState.user.value = res.data.user
     util.toast(res.data.existUser ? 'Login Successfully' : 'Registered Successfully', 3000)
-    util.executeSubmitJS(loginSetting.submitJs);
+    if (!res.data.existUser) {
+      util.executeSubmitJS(loginSetting.submitJs);
+    }
     callback && callback()
   } else {
     util.toast(res.status.msg, 3000)

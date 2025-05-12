@@ -95,6 +95,7 @@ const isAny = computed(()=>{
     min-width: 200px;
     max-width: 300%;
     padding-left: 0;
+    margin: 0;
     .lofty-result-item {
       font-size: 14px;
       font-weight: 400;

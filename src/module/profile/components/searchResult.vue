@@ -30,7 +30,7 @@
       <house-card v-for="house in houseList" class="list-card" :house="house"></house-card>
     </div>
     <div class="view-all-listing" @click="goToListing">
-      View All Matched {{ numberFormat(counts) }} Listings
+      View All Matched {{ numberFormat(counts) || 0 }} Listings
     </div>
   </div>
 </template>

@@ -5,10 +5,13 @@
 </template>
 
 <script setup>
+const { needConfirm } = defineProps({needConfirm: Boolean})
 const emits = defineEmits(['change'])
 const model = defineModel()
 function change() {
-  model.value = !model.value
+  if(!needConfirm) {
+    model.value = !model.value
+  }
   emits('change', !model.value)
 }
 </script>

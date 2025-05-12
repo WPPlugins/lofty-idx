@@ -1,5 +1,17 @@
 export const Menus = [
   {
+    title: "ShortCode",
+    visible: true,
+    items: [
+      {
+        title: "ShortCode Log",
+        path: "shortcode-log",
+        component: "ShortCodeLog",
+        visible: true,
+      },
+    ],
+  },
+  {
     title: "Listings",
     visible: true,
     items: [

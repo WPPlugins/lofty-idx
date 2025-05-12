@@ -10,6 +10,7 @@ import IconFacebook from './IconFacebook.vue'
 import IconPinterest from './IconPinterest.vue'
 import IconMail from './IconMail.vue'
 import IconPrinter from './IconPrinter.vue'
+import IconView from './IconView.vue'
 
 export {
     IconTrash,
@@ -23,5 +24,6 @@ export {
     IconFacebook,
     IconPinterest,
     IconMail,
-    IconPrinter
+    IconPrinter,
+    IconView
 }

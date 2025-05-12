@@ -135,10 +135,6 @@ a {
   transform: translateZ(10010px);
 }
 
-.dropdown-menu {
-  background-color: #fff;
-}
-
 .lofty-tooltip {
   background: #202437;
   color: #c6c8d1;
@@ -153,16 +149,19 @@ a {
 }
 
 .lofty-toast {
-  display: none;
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   background-color: rgba(0, 0, 0, 0.8);
   color: #fff;
-  padding: 10px 20px;
+  padding: 20px 40px;
   border-radius: 5px;
-  animation: slideInDown 0.5s, slideOutUp 0.5s 2.5s forwards;
+  font-size: 18px;
+  width: 70%;
+  text-align: center;
+  max-width: 500px;
+  z-index: 4000000;
 }
 
 .lofty-line-through {

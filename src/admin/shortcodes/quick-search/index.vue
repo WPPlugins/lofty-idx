@@ -37,7 +37,7 @@ import PageLayout from "@/admin/common/PageLayout.vue";
 import MetaTags from "@/admin/common/MetaTags.vue";
 import { useCopy } from '@/hooks/useCopy.js'
 import ListingFilter from "@/admin/common/ListingFilter.vue";
-import {formatShortConditions} from "@/admin/shortcodes/common.js";
+import {formatShortConditions, saveShortCodeLog, types} from "@/admin/shortcodes/common.js";
 const { copyCode, copied } = useCopy()
 
 // quick search config
@@ -67,6 +67,7 @@ function onCopy(){
   }
   const shortcode=`[lofty_idx_quick_search][[${JSON.stringify(data, null, 2)}]][/lofty_idx_quick_search]`
   copyCode(shortcode);
+  saveShortCodeLog(types.QuickSearch, shortcode);
 }
 </script>
 

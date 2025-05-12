@@ -1,5 +1,5 @@
 <template>
-  <div class="lofty-detail-map lofty-detail-info-content">
+  <div class="lofty-detail-map">
     <div class="lofty-detail-title">NEARBY SCHOOLS</div>
     <div class="lofty-school-map-container">
       <map-here v-if="renderMap"

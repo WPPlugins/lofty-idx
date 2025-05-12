@@ -137,7 +137,7 @@ class LoftyIDXHelpers
         }
 
         global $wp_query;
-        $query_vars = $wp_query->query_vars;
+        $query_vars = $wp_query->query_vars ?? [];
 
         if (is_array($allowed_params)) {
             foreach ($allowed_params as $allowed_param) {

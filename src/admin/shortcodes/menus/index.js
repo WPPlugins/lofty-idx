@@ -4,6 +4,7 @@ import FeaturedListings from '../featured-listing/index.vue'
 import MarketReport from '../market-report/index.vue'
 import SoldListings from '../sold-listing/index.vue'
 import HomeValuation from '../home-valuation/index.vue'
+import ShortCodeLog from '../shortcode-log/index.vue'
 
 export default {
   SearchPage,
@@ -11,5 +12,6 @@ export default {
   FeaturedListings,
   MarketReport,
   SoldListings,
-  HomeValuation
+  HomeValuation,
+  ShortCodeLog
 };

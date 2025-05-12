@@ -12,6 +12,6 @@
 <div class="lofty-line"></div>
 <p class="lofty-mls-desc">
     {% if isActiveMls %}
-        <span>{{ data.replaceAfterDeclaimer }}</span>
+        <span>{{ data.replaceAfterDeclaimer | raw }}</span>
     {% endif %}
 </p>

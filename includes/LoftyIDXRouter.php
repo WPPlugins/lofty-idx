@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
 
 class LoftyIDXRouter
 {
-    const listingPageKeys = ['search', 'featured_listing', 'sold_listing'];
+    const listingPageKeys = ['search', 'featured_listing', 'sold_listing', 'market_report_page'];
 
     const defaultRoutes = [
         'listing' => [
@@ -53,6 +53,13 @@ class LoftyIDXRouter
             'template' => 'profile.php',
             'pageKey' => 'profile'
         ],
+        'market-report' => [
+            'url' => '/market-report-collection',
+            'pattern' => '^market-report',
+            'match' => 'index.php?lofty_page=market-report',
+            'template' => 'market-report.php',
+            'pageKey' => 'market_report_page'
+        ],
     ];
 
     public  static function getRoutes($from_api = true)
@@ -62,16 +69,14 @@ class LoftyIDXRouter
         }
         $proxy = LoftyIDX::get_instance()->services['proxy'];
         $resp = $proxy->get_data('/admin/common/page/router');
-
         if ($resp === false) {
-            // api error
             return self::defaultRoutes;
         }
 
         $routes = $resp['data'];
         $routes_map = [];
         foreach ($routes as $route) {
-            $routes_map[$route['pageKey']] = $route['uri'];
+            $routes_map[$route['pageKey']] = ltrim($route['uri'], '/');
         }
 
         $new_routes = array_merge_recursive([], self::defaultRoutes);

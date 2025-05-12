@@ -36,6 +36,18 @@ export const Menus = [
     ],
   },
   {
+    title: "Marketing",
+    visible: true,
+    items: [
+      {
+        title: "Market Report Collection",
+        path: "market-report-collection",
+        component: "MarketReport",
+        visible: true,
+      }
+    ],
+  },
+  {
     title: "Lead Capture",
     visible: true,
     items: [

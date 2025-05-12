@@ -15,6 +15,7 @@
         @touchend.stop="() => {}"
     >
       <ul>
+        <li v-if="showAll" @click="changeAll">ALL</li>
         <li
             v-for="(item, index) in list"
             :key="index"
@@ -30,6 +31,7 @@
 <script setup>
 import directive from "@/common/directive/outsideclick.js";
 const { list, size } = defineProps({
+  showAll: Boolean,
   list: Array,
   size: {
     type: String,
@@ -54,6 +56,11 @@ function changeSelect(item) {
   emits('change', item.value, item);
   model.value = item.value;
 }
+
+function changeAll() {
+  emits('change', '');
+  model.value = '';
+}
 </script>
 <style lang="scss">
 .lofty-select-wrapper {
@@ -65,7 +72,7 @@ function changeSelect(item) {
   position: relative;
   cursor: pointer;
   .label-txt {
-    font-size: 16px;
+    font-size: 14px;
     color: rgb(25,25,25);
   }
   .lofty_iconfont {
@@ -87,6 +94,7 @@ function changeSelect(item) {
     overflow-y: auto;
     box-shadow: 0 4px 30px 0 rgba(0, 0, 0, 0.1);
     ul {
+      margin: 0;
       li {
         font-size: 14px;
         line-height: 44px;

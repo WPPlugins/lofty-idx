@@ -5,7 +5,7 @@
       <p class="description">{{ description }}</p>
     </header>
 
-    <div class="header">
+    <div v-if="showHeader" class="header">
       <h2>Configuration</h2>
       <slot name="button"></slot>
     </div>
@@ -17,7 +17,11 @@
 </template>
 
 <script setup>
-const { title, description } = defineProps({
+const { showHeader, title, description } = defineProps({
+  showHeader: {
+    type: Boolean,
+    default: true,
+  },
   title: String,
   description: String,
 })

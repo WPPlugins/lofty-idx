@@ -7,7 +7,8 @@ import { userState } from "@/common/sign-log/user.js";
 **/
 export const autoLogin = async () => {
     const obj = getQueryParams();
-    if(obj.isRevisitLead === '1' && obj.data && !userState.loginStatus.value) {
+    const { isRevisitLead, isPopup } = obj
+    if(isRevisitLead === '1' && isPopup !=='0' && !userState.loginStatus.value) {
         const res = await http.get(`/register/alert-user-login`, { data: obj } )
         if (res.data.user) {
             userState.user.value = res.data.user

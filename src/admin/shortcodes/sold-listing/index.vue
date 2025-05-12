@@ -23,7 +23,7 @@ import PageLayout from "@/admin/common/PageLayout.vue";
 import LayoutConfig from "@/admin/common/Layout.vue"
 import MetaTags from "@/admin/common/MetaTags.vue";
 import { useCopy } from '@/hooks/useCopy.js'
-import {formatShortConditions} from "@/admin/shortcodes/common.js";
+import {formatShortConditions, saveShortCodeLog, types} from "@/admin/shortcodes/common.js";
 const { copyCode, copied } = useCopy()
 
 const layout = ref('map-grid')
@@ -48,6 +48,7 @@ function onCopy() {
   }
   const shortcode=`[lofty_idx_sold_listing][[${JSON.stringify(data, null, 2)}]][/lofty_idx_sold_listing]`
   copyCode(shortcode);
+  saveShortCodeLog(types.SoldListings, shortcode);
 }
 </script>
 

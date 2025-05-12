@@ -64,9 +64,7 @@ class LoftyIDXListingPage extends LoftyIDXPage
   public function getContextData()
   {
     $shortcode_class = '';
-    $is_compliance = LoftyIDXListingHelper::get_is_mls_compliance();
-    $mls_list = LoftyIDXListingHelper::get_mls_info($is_compliance);
-    $compliance_class = $is_compliance === true ? 'lofty-mls-compliance' : '';
+    $mls_list = LoftyIDXListingHelper::get_mls_info();
     $extra = [];
     if ($this->isShortCode) {
         $shortcode_class = 'lofty-is-shortcode';
@@ -109,7 +107,6 @@ class LoftyIDXListingPage extends LoftyIDXPage
 
     return [
       'moduleId'=> $this->moduleId,
-      'compliance_class'=> $compliance_class,
       'list'=> $listingResult['listings'],
       'mls_list'=> $mls_list,
       'data'=> $data,
@@ -121,7 +118,6 @@ class LoftyIDXListingPage extends LoftyIDXPage
 
   public function injectMetaTags()
   {
-     parent:: removeSiteTitle();
      echo wp_kses($this->metaTags, $this->allowedTags);
   }
 

@@ -1,5 +1,5 @@
 <template>
-  <div class="lofty-detail-info-content">
+  <div>
     <div v-if="showTitle" class="lofty-detail-title">SIMILAR LISTINGS</div>
     <div class="lofty-listing">
       <house-card v-for="house in recommendList" :house="house" class="list-card"></house-card>
@@ -19,7 +19,7 @@ const recommendList = ref([])
 const showTitle = ref(true)
 async function getRecommendList() {
   const params = {
-    pageSize: 3,
+    pageSize: 4,
     detailId: listingId,
   }
   const res = await http.get(`/search/recommended-listings`, { data: params });
@@ -33,7 +33,4 @@ async function getRecommendList() {
 </script>
 <style lang="scss">
 @use '../profile/house' as *;
-.list-card {
-  width: calc((100% - 32px) / 3);
-}
 </style>

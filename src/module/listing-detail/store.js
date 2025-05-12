@@ -3,6 +3,7 @@ import showMlsPop from "@/common/popup-mls.js";
 import { userState } from "@/common/sign-log/user.js";
 import { getHouseProtected } from "@/common/format/house-format.js";
 import ProtectPop from "./components/protectPop.vue";
+import { getQueryParams } from "@/util/index.js";
 const store = {};
 function createStore(module) {
     const moduleData = module.getModuleData()
@@ -69,7 +70,9 @@ function createStore(module) {
             if (mls) {
                 showMlsPop(mls)
             }
-            if(getHouseProtected(data.info)) {
+            const obj = getQueryParams();
+            const { isPopup } = obj
+            if(getHouseProtected(data.info) && isPopup !== '0') {
                 const div = document.createElement('div')
                 document.body.appendChild(div)
                 createApp(ProtectPop, { isDetailPage: true}).mount(div)

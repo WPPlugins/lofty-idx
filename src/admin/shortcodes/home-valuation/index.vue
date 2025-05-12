@@ -22,6 +22,7 @@ import JsSetting from '@/admin/common/SubmitJs.vue';
 import StepConfig from "./step-config.vue";
 import { userState } from "@/common/sign-log/user.js";
 import MetaTags from "@/admin/common/MetaTags.vue";
+import { saveShortCodeLog, types} from "@/admin/shortcodes/common.js";
 
 const imgUrl = ref('')
 const jsCode = ref('')
@@ -47,6 +48,7 @@ function onCopy() {
   }
   const shortcode = `[lofty_idx_home_valuation][[${JSON.stringify(data, null, 2)}]][/lofty_idx_home_valuation]`
   copyCode(shortcode);
+  saveShortCodeLog(types.HomeValuation, shortcode);
 }
 </script>
 <style scoped lang="scss">

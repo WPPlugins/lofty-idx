@@ -39,7 +39,7 @@ export default {
     data () {
         return {
             showRadiusOption: false,
-            className: 'search-radius' // to parent dom Add to class class name
+            className: 'search-radius' // to parent dom Add to class name
         };
     },
     methods: {
@@ -59,7 +59,6 @@ export default {
                 }
             );
             this.circle.addEventListener('tap', () => {
-                this.disableUpdateRadiusOption()
                 this.showRadiusOption = true;
             });
             this.circle.addEventListener('pointerenter', () => {
@@ -87,18 +86,10 @@ export default {
           this.$emit('updateCircle', params);
         },
         onOpen() {
-            this.disableUpdateRadiusOption()
             this.showRadiusOption = true;
         },
         onClose() {
-            this.disableUpdateRadiusOption()
             this.showRadiusOption = false;
-        },
-        disableUpdateRadiusOption() {
-            this.disableUpdate = true
-            setTimeout(() => {
-              this.disableUpdate = false
-            }, 200)
         }
     },
     mounted() {

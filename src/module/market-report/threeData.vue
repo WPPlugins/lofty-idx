@@ -62,9 +62,9 @@ function changeCard(key) {
   }
 }
 
-const { featureListingName } = store[id];
+const { config } = store[id];
 const params = {
-  filterName: featureListingName
+  filterName: config.value.featureListingName
 }
 getCardData();
 getChartData();

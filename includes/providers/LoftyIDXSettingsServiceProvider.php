@@ -160,7 +160,9 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
         ?>
         <div class="wrap">
             <h1>Lofty IDX Settings</h1>
-            <p>Description Strings</p>
+            <p style="font-size: 16px">
+                One domain corresponds to a unique API key. If your WordPress domain changes or you want to use the plugin on another WordPress site, you should update your domain in the CMS to generate a new API key.
+            </p>
             <form id="lofty-settings-form" method="post" action="options.php">
                 <?php
                 settings_fields('lofty_idx_settings_group');
@@ -234,7 +236,7 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
       'Lofty IDX Plugin',
       'Lofty IDX Plugin',
       'manage_options',
-      'lofty-idx-setting',
+      'lofty-idx-setting'
     );
 
     // Add each sub menus, wp not support three-level menu?

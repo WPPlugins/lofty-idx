@@ -9,6 +9,7 @@
     justify-content: center;
     overflow: visible;
     .page {
+        margin: 0;
         display: flex;
         align-items: center;
         .page-num + .page-num {
@@ -18,6 +19,7 @@
 }
 
 .pagination-popper {
+    margin: 0;
     overflow-y: auto;
     max-height: 200px;
     width: 44px;
@@ -43,6 +45,54 @@
         line-height: 40px;
         &:hover {
             background-color: #f5f6fa;
+        }
+    }
+}
+
+.admin-pagination {
+    margin: 10px auto;
+    border: solid 1px #e0e0e0;
+    border-radius: 4px;
+    width: fit-content;
+    ul.page {
+        .page-left,.page-right {
+            width: 50px;
+        }
+        .page-left {
+            border-right: solid 1px #e0e0e0;
+            border-radius: 0;
+        }
+        .page-right {
+            border-left: solid 1px #e0e0e0;
+            border-radius: 0;
+        }
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background-color: transparent!important;
+            margin-bottom: 0!important;
+            margin-right: 0!important;
+            height: 36px;
+            a {
+                text-decoration: none!important;
+                color: #2F2F2F;
+                font-weight: 400;
+            }
+            a:focus {
+                box-shadow: none;
+                outline: none;
+            }
+        }
+        li.active {
+            a {
+                color: #0d6efd;
+                font-weight: 400;
+            }
+        }
+        li:hover {
+            color: #0d6efd !important;
         }
     }
 }

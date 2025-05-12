@@ -22,7 +22,7 @@ import PageLayout from "@/admin/common/PageLayout.vue";
 import LayoutConfig from "@/admin/common/Layout.vue"
 import MetaTags from "@/admin/common/MetaTags.vue";
 import { useCopy } from '@/hooks/useCopy.js';
-import { formatShortConditions } from '../common.js';
+import {formatShortConditions, saveShortCodeLog, types} from '../common.js';
 const { copyCode, copied } = useCopy();
 
 // search config
@@ -45,6 +45,7 @@ function onCopy(){
   }
   const shortcode=`[lofty_idx_listing_page][[${JSON.stringify(data, null, 2)}]][/lofty_idx_listing_page]`
   copyCode(shortcode);
+  saveShortCodeLog(types.Search, shortcode);
 }
 </script>
 

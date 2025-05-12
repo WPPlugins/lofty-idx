@@ -11,7 +11,6 @@
       <div class="marker-shape">
         <div class="info">
           <span class="count">{{ data.count }}</span>
-          <span class="label">{{ data.label }}</span>
         </div>
       </div>
     </div>

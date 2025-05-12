@@ -46,7 +46,7 @@
                 rows="7"
                 maxlength="50000"
                 v-model="pageJs"
-                placeholder="Type something…"
+                placeholder='Please enter the script tag code, eg:<script>console.log(1)</script>'
                 :readonly="viewMode"
             ></textarea>
           </div>
@@ -61,7 +61,7 @@
                 rows="7"
                 maxlength="50000"
                 v-model="pageHeadHtml"
-                placeholder="Type something…"
+                placeholder='Please enter the meta tag information, eg:<meta name="test name" content="test content">'
                 :readonly="viewMode"
             ></textarea>
           </div>
