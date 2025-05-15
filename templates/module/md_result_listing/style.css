@@ -3,21 +3,21 @@
   position: relative;
   padding-top: 20px;
 }
-
 .lofty-result-listing #lofty-map-container {
   margin-right: 20px;
   flex-shrink: 0;
   height: 100%;
 }
-
 .lofty-result-listing #lofty-listing-container {
   flex: 1;
+}
+.lofty-result-listing .lofty-icon-heart-fill, .lofty-result-listing .lofty-icon-heart {
+  top: unset;
 }
 
 .lofty-result-listing.has-map {
   height: calc(100vh - 170px);
 }
-
 .lofty-result-listing.has-map #lofty-listing-container {
   min-height: 450px;
   max-height: 100%;
@@ -37,7 +37,6 @@
     margin-top: 20px;
   }
 }
-
 @media (min-width: 600px) and (max-width: 1000px) {
   .lofty-listing-page {
     padding: 40px 15px;
@@ -47,42 +46,36 @@
     max-width: 55%;
   }
 }
-
 @media (min-width: 1000px) and (max-width: 1200px) {
   #lofty-map-container {
     width: 500px;
     max-width: 55%;
   }
 }
-
 @media (min-width: 1200px) and (max-width: 1400px) {
   #lofty-map-container {
     width: 550px;
     max-width: 60%;
   }
 }
-
 @media (min-width: 1400px) {
   #lofty-map-container {
     width: 800px;
     max-width: 60%;
   }
 }
-
 @media (min-width: 1780px) {
   #lofty-map-container {
     width: 920px;
     max-width: 60%;
   }
 }
-
 @media (min-width: 2080px) {
   #lofty-map-container {
     width: 1000px;
     max-width: 50%;
   }
 }
-
 .lofty-listing {
   display: flex;
   flex: 1;
@@ -90,7 +83,6 @@
   gap: 20px;
   position: relative;
 }
-
 .lofty-listing .lofty-empty-status {
   flex: 1;
   display: flex;
@@ -100,12 +92,10 @@
   align-items: center;
   margin-top: 20px;
 }
-
 .lofty-listing .lofty-empty-status .no-listing-icon {
   font-size: 64px;
   color: rgba(218, 218, 218, 0.5);
 }
-
 .lofty-listing .lofty-empty-status .lofty-empty-status-text {
   color: #191919;
   font-size: 18px;
@@ -121,7 +111,6 @@
   height: 100%;
   overflow: hidden;
 }
-
 .lofty-empty-listing:before {
   content: "";
   position: absolute;

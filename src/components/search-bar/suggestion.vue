@@ -10,7 +10,7 @@
         <i class="lofty_iconfont lofty-icon-close" @click.stop="removeTag(tag)"></i>
       </span>
       <input v-show="showInput" v-model="searchWord" type="text" class="lofty-search-input" @input="getSuggestion"
-             ref="inputDom" :placeholder="placeholder">
+             @keyup.enter="selectNoneValue"  ref="inputDom" :placeholder="placeholder">
     </div>
     <ul v-show="suggestList.length || loading" class="lofty-suggestion-list">
       <li v-show="loading" class="lofty-suggestion-loading">loading...</li>
@@ -58,6 +58,19 @@ function selectValue(group, item) {
   setRecently(type, item)
   showInput.value = false
   closeSuggestion()
+}
+function selectNoneValue(e) {
+  if(customTag.length > 0) {
+    emits('removeCustomTag')
+  }
+  const type = 'none'
+  if(!model.value[type]) {
+    model.value[type] = [e.target.value]
+  } else if(model.value[type].indexOf(e.target.value) === -1) {
+    model.value[type].push(e.target.value)
+  }
+  showInput.value = false
+  setTimeout(closeSuggestion, 2000)
 }
 const inputRef = useTemplateRef('inputDom')
 function clickInput() {
@@ -201,7 +214,7 @@ function closeSuggestion() {
     gap: 15px 5px;
     .lofty-search-input {
       border: none;
-      outline: 0;
+      outline: none!important;
       box-shadow: none;
       width: 100%;
       flex: 1;

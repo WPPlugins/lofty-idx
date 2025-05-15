@@ -76,7 +76,7 @@ class LoftyIDXRouter
         $routes = $resp['data'];
         $routes_map = [];
         foreach ($routes as $route) {
-            $routes_map[$route['pageKey']] = ltrim($route['uri'], '/');
+            $routes_map[$route['pageKey']] = trim($route['uri'], '/');
         }
 
         $new_routes = array_merge_recursive([], self::defaultRoutes);
