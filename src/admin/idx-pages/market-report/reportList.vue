@@ -110,7 +110,7 @@ function pageChange(data){
   getList()
 }
 function viewReport(item) {
-  window.open(`${window.location.origin}/${pageConfig.uri}?reportId=${item.encryptId}&pageKey=market_report_page`);
+  window.open(`${window.location.origin}/${pageConfig.uri}?report=${encodeURIComponent(item.title)}&pageKey=market_report_page`);
 }
 
 const { confirm } = useConfirm()

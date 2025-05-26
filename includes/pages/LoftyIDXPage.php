@@ -9,12 +9,11 @@ defined('ABSPATH') || exit;
 abstract class LoftyIDXPage
 {
   protected $isLogin = false;
-
   protected $template = ''; // entry template path
-
   protected $moduleId = ''; // module id to inject frontend components
   protected $options = [];  // page options
   protected $customizationHelper = null;
+  protected $title = null;
   protected $allowedTags = [
       'meta'=> ['name'=> [], 'content'=> [], 'itemprop'=>[], 'property'=>[]],
       'title' => [],
@@ -101,6 +100,18 @@ abstract class LoftyIDXPage
       return $output;
   }
 
+  public function changePageTitle()
+  {
+      if ($this->title !== null) {
+          add_filter('pre_get_document_title', function () {
+              return $this->title;
+          });
+          add_filter('wp_title', function () {
+              return $this->title;
+          }, 10, 2);
+
+      }
+  }
   public function handleCustomization()
   {
     if(is_admin()){

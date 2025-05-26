@@ -308,6 +308,7 @@ function createStore(module) {
                     obj.pageKey = state.sold.value ? 'sold_listing': 'search'
                 }
             });
+            obj.hideMap = state.showMap.value ? 0 : 1
             pathname = pathname + "?" + objectToQuery(obj);
             window.history.pushState(null, "", pathname);
         },
@@ -371,6 +372,7 @@ function createStore(module) {
                 state.currPage.value = +url.currPage || 1
                 state.pageSize.value = +url.pageSize || 12
                 state.zoom.value = +url.zoom || 14
+                state.showMap.value = url.hideMap !== '1'
             }
         },
         dealAggregationData(list) {
@@ -445,10 +447,6 @@ function createStore(module) {
     state.totalPage.value = data.totalPage || 0
     state.sold.value = data.sold
     state.hasMap.value = data.hasMap
-    const urlObj = getQueryParams();
-    if(urlObj.hideMap === '1') {
-        state.showMap.value = false
-    }
     state.shortCodeConfig.value = data.shortcode_config || {}
     state.featureListingName.value = data.featureListingName || ''
     if(!state.shortCodeConfig.value.layout) { // is-shortCode

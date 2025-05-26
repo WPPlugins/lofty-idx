@@ -10,11 +10,14 @@ defined('ABSPATH') || exit;
 class LoftyIDXHomeValuationPage extends LoftyIDXPage
 {
     protected $proxy = null;
+    protected $metaTags = '';
 
     public function __construct($template = '', $options = []) {
         parent::__construct($template, $options);
         $this->options = $options;
         $this->proxy = LoftyIDX::get_instance()->services['proxy'];
+        $this->getMetaTags();
+        $this->changePageTitle();
         add_action('wp_head', [$this, 'injectMetaTags']);
     }
 
@@ -27,8 +30,7 @@ class LoftyIDXHomeValuationPage extends LoftyIDXPage
             'data' => wp_json_encode($shortcode_config)
         ];
     }
-
-    public function injectMetaTags()
+    public function getMetaTags()
     {
         $resp = $this->proxy->get_data('/wp-plugin/seo/original-param');
         $common_values = [];
@@ -41,7 +43,11 @@ class LoftyIDXHomeValuationPage extends LoftyIDXPage
         $result = preg_replace_callback('/\{([^}]+)}/', function($matches) use ($common_values) {
             return $common_values[$matches[1]] ?? $matches[0];
         }, $meta);
-        $meta_tags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
-        echo wp_kses($meta_tags, $this->allowedTags);
+        $this->metaTags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
+        $this->title = LoftyIDXListingHelper::filterTitle($result);
+    }
+    public function injectMetaTags()
+    {
+        echo wp_kses($this->metaTags, $this->allowedTags);
     }
 }

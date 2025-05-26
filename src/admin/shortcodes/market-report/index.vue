@@ -81,6 +81,10 @@ async function addReport() {
     showToast("Please fill the report title.", { duration: 3000, err: true });
     return
   }
+  if(!/^[a-zA-Z0-9_\- ]*$/.test(title)) {
+    showToast("Special characters are not allowed in the title.", { duration: 3000, err: true });
+    return
+  }
   disableSave.value = true
   const values = allConditions.value.map((group) => {
     return { data: toRaw(group.data || {}) };

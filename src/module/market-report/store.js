@@ -1,4 +1,4 @@
-import { isMobile } from "@/util/index.js";
+import {isMobile, objectToQuery} from "@/util/index.js";
 import { getQueryParams } from "@/util/index.js";
 import http from "@/api";
 
@@ -26,10 +26,15 @@ function createStore(module) {
                 }
             }
         },
-        async getReportById(id) {
-            const { data } = await http.get(`/admin/report/getReport/${id}`);
+        async getReportByTitle(title) { // 原始title
+            methods.syncUrl(title);
+            const { data } = await http.post(`/admin/report/getByTitle`, {
+                data: {
+                    title
+                }
+            });
             state.config.value = {
-                encryptId: id,
+                encryptId: data.encryptId,
                 title: data.title,
                 featureListingName: data.filterName,
                 show_new: data.extraInfo.displayNewListing,
@@ -37,13 +42,19 @@ function createStore(module) {
                 show_sold: data.extraInfo.displaySoldListings,
                 leadSubscribeStatus: !!data.leadSubscribeStatus
             }
+        },
+        syncUrl(title) {
+            let pathname = window.location.pathname;
+            let obj =  getQueryParams();
+            obj.report = encodeURIComponent(title)
+            pathname = pathname + "?" + objectToQuery(obj);
+            window.history.pushState(null, "", pathname);
         }
     }
     const obj = getQueryParams();
-    if(obj.reportId) {
-        methods.getReportById(obj.reportId)
+    if(obj.report) {
+        methods.getReportByTitle(decodeURIComponent(obj.report))
     }
-    state.hideDropDown.value = state.isShortCode || !!obj.reportId
     return {
         ...state,
         ...methods,

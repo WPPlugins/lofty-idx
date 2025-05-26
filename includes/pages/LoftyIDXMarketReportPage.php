@@ -21,6 +21,7 @@ class LoftyIDXMarketReportPage extends LoftyIDXPage
         $this->proxy = LoftyIDX::get_instance()->services['proxy'];
         $this->isShortCode = isset($this->options['shortcode_config']);
         $this->getMetaTags();
+        $this->changePageTitle();
         add_action('wp_head', [$this, 'injectMetaTags']);
     }
 
@@ -39,9 +40,20 @@ class LoftyIDXMarketReportPage extends LoftyIDXPage
         $this->siteConfig = $this->getSiteConfig();
         $site_info = $this->siteConfig['data']['pluginPage'];
         $this->metaTags = $site_info['metaTag'] ?? '';
-        if($this->isShortCode) {
+        $valueMap = $this->siteConfig['data']['seoParamMap'] ?? [];
+        if ($this->isShortCode) {
             $this->metaTags = $this->options['shortcode_config']['meta'];
+            $config = $this->options['shortcode_config'];
+            $valueMap = [
+                "Market Report Title"=> $config['title'] ?? '',
+                "Market Report Location"=> $config['location'] ?? ''
+            ];
         }
+        $result = preg_replace_callback('/\{([^}]+)}/', function($matches) use ($valueMap) {
+            return $valueMap[$matches[1]] ?? $matches[0];
+        }, $this->metaTags);
+        $this->metaTags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
+        $this->title = LoftyIDXListingHelper::filterTitle($result);
     }
     public function getContextData()
     {
@@ -59,20 +71,6 @@ class LoftyIDXMarketReportPage extends LoftyIDXPage
 
     public function injectMetaTags()
     {
-        $valueMap = $this->siteConfig['data']['seoParamMap'] ?? [];
-        if ($this->isShortCode) {
-            $config = $this->options['shortcode_config'];
-            $title = $config['title'] ?? '';
-            $location = $config['location'] ?? '';
-            $valueMap = array_merge($valueMap, [
-                "Market Report Title"=> $title,
-                "Market Report Location"=> $location
-            ]);
-        }
-        $result = preg_replace_callback('/\{([^}]+)}/', function($matches) use ($valueMap) {
-            return $valueMap[$matches[1]] ?? $matches[0];
-        }, $this->metaTags);
-        $meta_tags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
-        echo wp_kses($meta_tags, $this->allowedTags);
+        echo wp_kses($this->metaTags, $this->allowedTags);
     }
 }

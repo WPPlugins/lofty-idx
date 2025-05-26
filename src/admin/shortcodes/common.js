@@ -34,8 +34,6 @@ export const typeMap = typeList.reduce((pre, cur)=>{
     return pre;
 }, {})
 
-console.log('typeMap', typeMap)
-
 export function formatShortConditions(conditions, dateFields) {
     const result = []
     conditions.forEach(condition => {

@@ -25,6 +25,7 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
         $this->options = $options;
         $this->isShortCode = isset($this->options['shortcode_config']);
         $this->getMetaTags();
+        $this->changePageTitle();
         add_action('wp_head', [$this, 'injectMetaTags']);
     }
 
@@ -51,6 +52,7 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
                 return $seo_params[$matches[1]] ?? $matches[0];
             }, $tags);
             $this->metaTags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
+            $this->title = LoftyIDXListingHelper::filterTitle($result);
         }
     }
 

@@ -13,6 +13,7 @@ class LoftyIDXProfilePage extends LoftyIDXPage
     {
         parent::__construct($template, $options);
         $this->getMetaTags();
+        $this->changePageTitle();
         add_action('wp_head', [$this, 'injectMetaTags']);
     }
     public function getContextData() {
@@ -47,6 +48,7 @@ class LoftyIDXProfilePage extends LoftyIDXPage
                 return $seo_params[$matches[1]] ?? $matches[0];
             }, $tags);
             $this->metaTags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
+            $this->title = LoftyIDXListingHelper::filterTitle($result);
         }
     }
     public function injectMetaTags()

@@ -1,6 +1,6 @@
 <template>
   <div v-if="!isShortCode" class="lofty-market-report-header lofty-page-padding">
-    <Dropdown v-if="!hideDropDown" class="lofty-report-list-dropdown" :left="0" :clickMenuClose="false" ref="dropdown">
+    <Dropdown class="lofty-report-list-dropdown" :left="0" :clickMenuClose="false" ref="dropdown">
       <span class="lofty-ellipsis">{{ config.title }}</span>
       <template #menu>
         <ul class="market-report-list">
@@ -54,9 +54,9 @@ import SoldListing from "./soldListing.vue";
 import ImInput from "@/components/input/index.vue";
 import store from "./store.js";
 import http from "@/api/index.js";
-import { isMobile } from "@/util/index.js";
+import { getQueryParams, isMobile } from "@/util/index.js";
 const { id } = defineProps({ id: String });
-const { isShortCode, config, getReportById, hideDropDown, submitJs } = store[id]
+const { isShortCode, config, getReportByTitle, submitJs } = store[id]
 
 const reportId = computed(() => config.value.encryptId)
 const leadSubscribeStatus = computed(() => config.value.leadSubscribeStatus)
@@ -71,7 +71,7 @@ const showReportList = computed(()=>{
     return reportList.value
   })
 })
-if(!hideDropDown.value){
+if(!isShortCode){
   getReportList()
 }
 async function getReportList() {
@@ -83,15 +83,17 @@ async function getReportList() {
   const res = await http.post('/admin/report/list', {data})
   reportList.value = res.data.pluginReports || []
   const item = reportList.value[0]
-  if (item) {
-    getReportById(item.encryptId)
+  const obj = getQueryParams();
+  if (item && !obj.report) {
+    getReportByTitle(item.title)
   }
 }
 
 const dropdown = useTemplateRef('dropdown')
 function changeReport(item) {
   if(item.encryptId !== config.value.encryptId) {
-    getReportById(item.encryptId);
+    config.value.title = item.title;
+    getReportByTitle(item.title);
   }
   dropdown.value.open(false)
 }
@@ -100,6 +102,7 @@ function changeReport(item) {
 .lofty-market-report-header {
   display: flex;
   align-items: center;
+  margin-bottom: 30px;
 }
 .lofty-market-report-title {
   margin-top: 80px;

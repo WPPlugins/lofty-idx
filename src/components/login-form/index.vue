@@ -110,8 +110,13 @@ async function register() {
       const res = await http.post(`/register/leadRegister`, { data })
       if (res.data?.user) {
         userState.user.value = res.data.user
-        util.toast('Registered Successfully', 3000)
-        util.executeSubmitJS(loginSetting.submitJs);
+        let [msg,time] = ['Registered Successfully！',3000]
+        if(!form.phoneNumber) {
+          msg += 'Your initial password has been sent to your email. Please check your inbox.'
+          time = 6000
+        }
+        util.toast(msg, time)
+        util.executeSubmitJS(loginSetting.submitJs)
         callback && callback()
       } else if (res.status.code === 210003) {
         util.toast(res.status.msg, 3000)

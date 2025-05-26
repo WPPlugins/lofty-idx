@@ -169,32 +169,22 @@ class LoftyIDXListingHelper
     {
         $strippedTags = strip_tags($tags, '<title><meta><link>');
         $pattern = '/<(title)>([^<]*)<\/title>|<(meta)\s+([^>]+)(\s*\/)?>|<(link)\s+([^>]+)(\s*\/)?>/is';
-        // Perform regex matching
         preg_match_all($pattern, $strippedTags, $matches, PREG_SET_ORDER);
-        // $extractedTags = [];
         $finalTags = [];
         foreach ($matches as $match) {
-            if (!empty($match[1]) && !empty($match[2]) && in_array("title", $match)) {
-                // Title tag
-                $titleTag = '<title>' . trim($match[2]) . '</title>';
-                $finalTags[] = $titleTag;
-            } elseif (!empty($match[3]) && in_array("meta", $match)) {
-                // Meta tag - parse attributes
-                // Parse attributes within the meta tag
-                preg_match_all('/(\w+)=[\'"]([^\'"]*)[\'"]/', $match[4], $attrMatches, PREG_SET_ORDER);
-                $attributePairs = [];
-                foreach ($attrMatches as $attr) {
-                    $attributePairs[] = sprintf('%s="%s"', $attr[1], htmlspecialchars($attr[2]));
-                }
-                // Construct full meta tag
-                $metaTag = '<meta ' . implode(' ', $attributePairs) . ' />';
-                $finalTags[] = $metaTag;
-            } elseif (in_array("link", $match)) {
-                $linkTag = $match[0];
-                $finalTags[] = $linkTag;
-            }
+            $finalTags[] = $match[0];
         }
-
         return $finalTags;
     }
+    public static function filterTitle($tags = '')
+    {
+        $strippedTags = strip_tags($tags, '<title>');
+        $pattern = '/<(title)>([^<]*)<\/title>/i';
+        preg_match_all($pattern, $strippedTags, $matches, PREG_SET_ORDER);
+        if(isset($matches[0])) {
+            return $matches[0][2];
+        }
+        return null;
+    }
+
 }

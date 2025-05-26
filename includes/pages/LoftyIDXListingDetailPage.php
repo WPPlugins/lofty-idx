@@ -4,7 +4,6 @@ namespace LoftyIDX\includes\pages;
 
 use LoftyIDX\includes\LoftyIDX;
 use LoftyIDX\includes\common\LoftyIDXHouseHelper;
-use LoftyIDX\includes\LoftyIDXHelpers;
 use LoftyIDX\includes\common\LoftyIDXListingDetailHelper;
 use LoftyIDX\includes\common\LoftyIDXListingHelper;
 
@@ -13,42 +12,60 @@ defined('ABSPATH') || exit;
 class LoftyIDXListingDetailPage extends LoftyIDXPage
 {
   protected $metaTags = '';
+  protected $sold = false;
+  protected $data = [];
+
+  public function __construct($template='', $options=[])
+  {
+        parent::__construct($template, $options);
+        $this->options = $options;
+        $this->getListingDetail();
+        $this->changePageTitle();
+        add_action('wp_head', [$this, 'injectMetaTags']);
+  }
+
+  public function getListingDetail()
+  {
+      $this->sold = $this->options['is_sold_page'] ?? false;
+      $request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_url(wp_unslash($_SERVER['REQUEST_URI'])) : '';
+      $lofty_listing_id = get_query_var('lofty_listing_id');
+      $forwarder = LoftyIDX::get_instance()->services['proxy'];
+      $data = $forwarder->get_data('listing/detail', [
+          "listingId" =>  $lofty_listing_id,
+          "uri" => $request_uri,
+          "isSold" => $this->sold
+      ]);
+      $this->data = $data['data'];
+      // handle meta tags
+      $page_info = $data['data']['pluginPage'];
+      $meta_tags = $page_info['metaTag'] ?? '';
+      $defaultTitle = ($data['data']['info']['streetAddress'] ?? '').' '.($data['data']['info']['cityAddress']??'');
+      if(!$this->sold) {
+          $defaultTitle = 'Homes for sale - '.$defaultTitle;
+      }
+      $meta_tags .= implode(PHP_EOL, [
+          '<title>'.$defaultTitle.'</title>',
+          '<meta property="og:title" content="{og:title}">',
+          '<meta property="og:description" content="{og:description}">',
+          '<meta property="og:image" content="{og:image}">',
+          '<meta property="og:image:width" content="1200">',
+          '<meta property="og:image:height" content="600">',
+      ]);
+      $seo_params = $data['data']['seoParamMap'] ?? [];
+      $result = preg_replace_callback('/\{([^}]+)}/', function ($matches) use ($seo_params) {
+          return $seo_params[$matches[1]] ?? $matches[0];
+      }, $meta_tags);
+      $this->metaTags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
+      $this->title = LoftyIDXListingHelper::filterTitle($result);
+  }
 
   public function getContextData()
   {
-    $sold = $this->options['is_sold_page'] ?? false;
-    $request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_url(wp_unslash($_SERVER['REQUEST_URI'])) : '';
-
-    $lofty_listing_id = get_query_var('lofty_listing_id');
-    $isMobile = LoftyIDXHelpers::is_mobile();
-    $forwarder = LoftyIDX::get_instance()->services['proxy'];
-    $data = $forwarder->get_data('listing/detail', [
-      "listingId" =>  $lofty_listing_id,
-      "uri" => $request_uri,
-      "isSold" => $sold
-    ]);
     $mls_list = LoftyIDXListingHelper::get_mls_info();
-    $first_groups = LoftyIDXListingDetailHelper::first_group($data["data"]);
-    $other_groups = array_slice($data["data"]["listingGroups"] ?: [], 1);
-    $original_info = $data['data']['info'];
-
-    // handle meta tags
-    $page_info=$data['data']['pluginPage'];
-    $meta_tags = $page_info['metaTag'] ?? '';
-    // add og:title, image tags for page share
-    $meta_tags .= implode(PHP_EOL, [
-      '<meta property="og:title" content="{og:title}">',
-      '<meta property="og:description" content="{og:description}">',
-      '<meta property="og:image" content="{og:image}">',
-      '<meta property="og:image:width" content="1200">',
-      '<meta property="og:image:height" content="600">',
-    ]);
-    $seo_params = $data['data']['seoParamMap'] ?? [];
-    $result = preg_replace_callback('/\{([^}]+)}/', function ($matches) use ($seo_params) {
-      return $seo_params[$matches[1]] ?? $matches[0];
-    }, $meta_tags);
-    $this->metaTags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
-    $info = LoftyIDXHouseHelper::format_house($data['data']['info'], $mls_list);
+    $first_groups = LoftyIDXListingDetailHelper::first_group($this->data);
+    $other_groups = array_slice($this->data["listingGroups"] ?: [], 1);
+    $original_info = $this->data['info'];
+    $info = LoftyIDXHouseHelper::format_house($this->data['info'], $mls_list);
     $mapCenter = [
         'lat' => $info['latitude'],
         'lng' => $info['longitude']
@@ -69,17 +86,16 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
     $json = wp_json_encode([
       'listingId' => $info['id'],
       'previewPictures' => $info['previewPictures'],
-      'sold'=> $sold,
+      'sold'=> $this->sold,
       'mapCenter' => $mapCenter
     ]);
 
       return [
-      'isMobile' => $isMobile, 
-      'data' => $data['data'], 
+      'data' => $data['data'],
       'isActiveMls'=>$isActiveMls,
       'json_data'=> $json,
       'moduleId'=> $this->moduleId,
-      'sold'=> $sold
+      'sold'=> $this->sold
     ];
   }
 
