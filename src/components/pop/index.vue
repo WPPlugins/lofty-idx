@@ -128,7 +128,7 @@ export default {
 </script>
 
 <style lang="scss">
-@use "pop.scss";
+@use "pop.scss" as *;
 .pop {
   &.fadeIn {
     top: 50%;

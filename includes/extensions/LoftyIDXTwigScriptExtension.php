@@ -11,7 +11,6 @@ defined('ABSPATH') || exit;
 class LoftyIDXTwigScriptExtension extends \Twig\Extension\AbstractExtension
 {
   private $scripts = [];
-  private $inline_scripts = [];
   private $handle_counter = 0;
   private $twig;
 
@@ -26,11 +25,8 @@ class LoftyIDXTwigScriptExtension extends \Twig\Extension\AbstractExtension
   public function getFunctions()
   {
     return [
-      new TwigFunction('js', [$this, 'addScript'], ['needs_context' => true, 'needs_environment' => true]),
       new TwigFunction('vite_js', [$this, 'addViteScript'], ['needs_context' => true, 'needs_environment' => true]),
-      new TwigFunction('inline_js', [$this, 'addInlineScript'], ['needs_context' => true, 'needs_environment' => true]),
       new TwigFunction('render_scripts', [$this, 'renderScripts']),
-      new TwigFunction('get_tpl_path', [$this, 'getTemplatePath'], ['needs_context' => true, 'needs_environment' => true]),
     ];
   }
 
@@ -65,17 +61,11 @@ class LoftyIDXTwigScriptExtension extends \Twig\Extension\AbstractExtension
   // add type="module" script, for vite esm js
   public function addViteScript(Environment $env, $context, $path, $dependencies = [], $version = '', $args = ['strategy' => 'defer'])
   {
-    $templateName = $context['current_template'] ?? '';
-    $templatePath = $this->getTemplatePath($env, $templateName);
-    // error_log('Current template path: ' . $templatePath); // For debugging
-
     // Generate a unique handle for the style
     $handle = 'twig-vite-' . ++$this->handle_counter;
-
     // check if dev mode
     $HTTP_HOST = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : "";
     $is_dev_mode = strpos($HTTP_HOST, '127.0.0.1') !== false || strpos($HTTP_HOST, 'localhost') !== false;
-
     if ($is_dev_mode) {
       // handle final url based on $path
       $url = esc_url(LoftyIDXHelpers::loftyVites($path));
@@ -102,7 +92,6 @@ class LoftyIDXTwigScriptExtension extends \Twig\Extension\AbstractExtension
       if (!isset($manifest[$path])) {
         throw new \Exception(esc_html("Entry {$path} not found in Vite manifest."));
       }
-      // $manifest_data = $manifest[$path];
 
       $this->handleManifestPath($manifest, $path, $dependencies, $version, $args);
     }
@@ -173,87 +162,14 @@ class LoftyIDXTwigScriptExtension extends \Twig\Extension\AbstractExtension
     }
   }
 
-  public function addInlineScript(Environment $env, $context, $js)
-  {
-    $templateName = $context['current_template'] ?? '';
-    $templatePath = $this->getTemplatePath($env, $templateName);
-    // error_log('Current template path: ' . $templatePath); // For debugging
-
-    // Generate a unique handle for the style
-    $handle = 'twig-inline-script-' . ++$this->handle_counter;
-
-    wp_add_inline_script($handle, $js);
-
-    // wp_print_inline_script_tag($js);
-
-    add_filter('script_loader_tag',  function ($tag, $handle) {
-      if (strpos($handle, 'vite') > -1) {  // The type="module" of the introduction of the VITE project need to be added
-        return str_replace('<script', '<script type="module" defer', $tag);
-      }
-      return $tag;  // The original tag is returned, and other scripts are not modified
-    }, 100, 2);
-
-    // Store the handle for our custom output
-    $this->inline_scripts[$handle] = $js;
-
-    return '';
-  }
-
-  public function addScript(Environment $env, $context, $path, $dependencies = [], $version = '', $args = ['strategy' => 'defer'])
-  {
-    $templateName = $context['current_template'] ?? '';
-    $templatePath = $this->getTemplatePath($env, $templateName);
-    // error_log('Current template path: ' . $templatePath); // For debugging
-
-    // Generate a unique handle for the style
-    $handle = 'twig-script-' . ++$this->handle_counter;
-
-    // handle final url based on $path
-    $url = '';
-    if (str_starts_with($path, 'http')) {
-      $url = $path;
-    } else if (str_starts_with($path, '/')) {
-      $url = LOFTY_IDX_URL . ltrim($path, '/');
-    } else {
-      // relative path, from current template file
-      $full_path = realpath(dirname($templatePath) . '/' . ltrim($path, '/'));
-      $basename = plugin_basename($full_path);
-      $url = dirname(LOFTY_IDX_URL) . '/' . $basename;
-    }
-
-    // Register the style with WordPress
-    wp_register_script($handle, $url, $dependencies, $version, $args);
-    wp_enqueue_script($handle);
-
-    // Store the handle for our custom output
-    $this->scripts[] = $handle;
-
-    return '';
-  }
-
-  public function getTemplatePath(Environment $env, $templateName)
-  {
-    if (!empty($templateName)) {
-      $sourceContext = $env->getLoader()->getSourceContext($templateName);
-      return $sourceContext->getPath();
-    }
-    return '';
-  }
-
   /**
    * @all whether output all styles
    */
-  public function renderScripts($all = false)
+  public function renderScripts()
   {
     global $wp_scripts;
 
-    // if ($all) {
-    //   wp_head();
-    //   // wp_footer();
-    //   return;
-    // }
-
-    if (empty($this->scripts) && empty($this->inline_scripts)) {
+    if (empty($this->scripts)) {
       return;
     }
 
@@ -262,17 +178,7 @@ class LoftyIDXTwigScriptExtension extends \Twig\Extension\AbstractExtension
     });
 
     wp_print_scripts($handles);
-
-    // print inline scripts
-    foreach ($this->inline_scripts as $handle => $js) {
-      wp_print_inline_script_tag($js, ['defer'=> true]);
-      // if(isset($wp_scripts->registered[$handle])){
-      //   wp_print_inline_script_tag($js);
-      // }
-    }
-
     // Clear the scripts after rendering
     $this->scripts = [];
-    $this->inline_scripts = [];
   }
 }

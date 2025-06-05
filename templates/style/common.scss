@@ -1,4 +1,15 @@
-@import "./global-var.scss";
+:root {
+  --lofty-font-bold: 'font-bold';
+  --lofty-font-regular-serif: 'font-serif-regular';
+  --lofty-font-regular: 'font-regular';
+  --lofty-font-medium: 'font-medium';
+  --lofty-font-play-bold: 'font-play-bold';
+  --lofty-font-play-medium: 'font-play-medium';
+  --lofty-font-mon-regular: 'font-mon-regular';
+  --lofty-font-mon-medium: 'font-mon-medium';
+  --lofty-font-mon-bold: 'font-mon-bold';
+  --lofty-font-light: 'font-light';
+}
 
 @font-face {
   font-family: "font-light";
@@ -238,5 +249,45 @@ a {
       margin-top: 10px;
       font-size: 16px;
     }
+  }
+}
+
+@mixin mobile {
+  @media (max-width: 767px) {
+    @content;
+  }
+}
+.lofty-disclaimer-list {
+  margin-top: 60px;
+  @include mobile {
+    margin-top: 30px;
+  }
+  .lofty-mls-logo {
+    margin: 0;
+    img {
+      height: 30px!important;
+    }
+  }
+  .lofty-mobile-mls-logo {
+    display: none;
+    @include mobile {
+      display: block;
+    }
+  }
+  .lofty-pc-mls-logo {
+    display: block;
+    @include mobile {
+      display: none;
+    }
+  }
+  .lofty-mls-disclaimer {
+    margin-top: 15px;
+    margin-bottom: 30px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 24px;
+    text-align: left;
+    color: #aaa;
+    word-break: break-word;
   }
 }

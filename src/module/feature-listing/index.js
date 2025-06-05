@@ -1,4 +1,5 @@
 import '@/styles/global.scss';
+import './style.scss'
 import { createApp } from 'vue'
 import { createModule } from '@/module';
 import { initStore } from './store.js';

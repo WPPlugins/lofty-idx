@@ -102,5 +102,5 @@ function initWatchEvents(map, maps) {
 
 </script>
 <style lang="scss">
-@import './css/standard/index.scss';
+@use './css/standard/index.scss' as *;
 </style>

@@ -152,8 +152,6 @@ onBeforeMount(()=> {
 </script>
 
 <style scoped lang="scss">
-@use "@/styles/common/variables" as *;
-@use "@/styles/common/mixins" as *;
 
 .lofty-multi-select-box {
   border: 1px solid $gray-600;

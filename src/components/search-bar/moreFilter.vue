@@ -83,7 +83,6 @@ function clearParams() {
 }
 </script>
 <style lang="scss">
-@use '@/styles/media' as *;
 .lofty-more-box {
   border: 1px solid #dddddd;
   padding: 12px 15px;

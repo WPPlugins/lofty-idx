@@ -229,7 +229,6 @@ function close() {
 </script>
 
 <style lang="scss">
-@use "@/styles/media" as *;
 .lofty-listing-search {
   display: flex;
   .lofty-multi-filter {
@@ -262,6 +261,7 @@ function close() {
   height: 50px;
   @include media-600 {
     margin-right: 10px;
+    height: 40px;
   }
   .lofty-input-tags {
     input {

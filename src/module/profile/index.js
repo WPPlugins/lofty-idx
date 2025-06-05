@@ -1,4 +1,5 @@
 import '@/styles/global.scss';
+import './style.scss';
 import { createApp } from 'vue';
 import Page from './index.vue';
 import Login from './login.vue';

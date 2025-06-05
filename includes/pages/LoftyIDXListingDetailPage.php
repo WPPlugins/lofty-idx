@@ -18,6 +18,7 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
   public function __construct($template='', $options=[])
   {
         parent::__construct($template, $options);
+        $this->loadCss('lofty-listing-detail-page', 'templates/style/listing-detail.css');
         $this->options = $options;
         $this->getListingDetail();
         $this->changePageTitle();
@@ -75,9 +76,9 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
     $info['bedInfo'] = LoftyIDXHouseHelper::get_bed_bath_sqft_text($original_info);
     $info['firstGroup'] = $first_groups;
     $info['otherGroup'] = $other_groups;
-    $info['detailsDescribe'] = $original_info['detailsDescribe'];
-    $info['tourLink'] = $original_info['link'];
-    $info['updateTimeLong'] = $original_info['updateTimeLong'];
+    $info['detailsDescribe'] = $original_info['detailsDescribe'] ?? '';
+    $info['tourLink'] = $original_info['link'] ?? '';
+    $info['updateTimeLong'] = $original_info['updateTimeLong'] ?? 0;
     $info['mlsOrg'] = $original_info['mlsOrg'];
     $data['data']['info'] = $info;
     $isActiveMls = LoftyIDXHouseHelper::is_active_mls($original_info, $mls_list);

@@ -24,8 +24,6 @@ const props=defineProps({
 </script>
 
 <style lang="scss" scoped>
-@use "@/styles/common/variables" as *;
-@use "@/styles/common/mixins" as *;
 .wrapper{
   position: absolute;
   top: 50%;

@@ -68,8 +68,6 @@ watch(showTooltip, (newVal) => {
 </script>
 
 <style scoped lang="scss">
-@use "@/styles/common/variables" as *;
-@use "@/styles/common/mixins" as *;
 .lofty-tooltip-wrapper {
   position: relative;
   display: inline-block;

@@ -91,7 +91,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         try {
             $params = LoftyIDXHelpers::get_request_param();
             $path = $params['path'];
-            $request_method = strtolower(sanitize_key(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET'));
+            $request_method = strtolower(sanitize_key($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 
             if($request_method === 'post' && trim($path, '/') === 'token/key/check'){
                 return $this->updateApiKey($params);
@@ -254,8 +254,9 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         $path = ltrim($path, '/');
         $url = $this->api_url . $path;
         $settings = get_option('lofty_idx_settings');
+        $hasApiKey = is_array($settings) && !empty($settings['lofty_idx_api_key']);
         $default_headers = [];
-        if ($path !== 'admin/common/page/router' || (!empty($settings) && isset($settings['lofty_idx_api_key']))) {
+        if ($path !== 'admin/common/page/router' || $hasApiKey) {
             $default_headers = $this->set_default_headers();
         }
         unset($args['path']);
@@ -267,7 +268,9 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         if (is_wp_error($response) || $response['response']['code'] != 200) {
             return false;
         }
-        LoftyIDXApiCache::setApiCacheData($path, $response);
+        if ($hasApiKey) {
+            LoftyIDXApiCache::setApiCacheData($path, $response);
+        }
         $body = wp_remote_retrieve_body($response);
         return json_decode($body, true);
     }
@@ -304,6 +307,9 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
             'body'=> wp_json_encode($params)
         ]);
         $this->initLoftyNavMenu($response['body']);
+        do_action('lofty_idx_uninstall_rewrite_rules');
+        do_action('lofty_idx_flush_rewrite_rules');
+        LoftyIDXApiCache::deleteApiCacheData('admin/common/page/router');
         return $this->handle_response($response);
     }
 
@@ -346,7 +352,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
             $uniqueId = uniqid('wp_');
             $this->lofty_set_cookie('lofty_idx_virtual_user_id', $uniqueId);
         }
-        $default_headers['loftyVirtualUserId'] = $_COOKIE['lofty_idx_virtual_user_id'];
+        $default_headers['loftyVirtualUserId'] = $_COOKIE['lofty_idx_virtual_user_id'] ?? '';
         $lead_id = "";
         if (isset($params['wpLead'])) {
             $lead_id = $params['wpLead'];

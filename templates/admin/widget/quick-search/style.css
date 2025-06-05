@@ -1,6 +1,0 @@
-[id*=lofty_widget_quick_search].widget.open {
-  width: fit-content;
-}
-[id*=lofty_widget_quick_search].widget.open .widget-control-actions .alignright {
-  display: none;
-}

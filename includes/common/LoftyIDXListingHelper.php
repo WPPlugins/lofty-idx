@@ -174,6 +174,9 @@ class LoftyIDXListingHelper
         foreach ($matches as $match) {
             $finalTags[] = $match[0];
         }
+        foreach ($finalTags as $n => $tag) {
+            $finalTags[$n] = html_entity_decode(do_shortcode(htmlentities($tag)));
+        }
         return $finalTags;
     }
     public static function filterTitle($tags = '')
@@ -181,6 +184,14 @@ class LoftyIDXListingHelper
         $strippedTags = strip_tags($tags, '<title>');
         $pattern = '/<(title)>([^<]*)<\/title>/i';
         preg_match_all($pattern, $strippedTags, $matches, PREG_SET_ORDER);
+        foreach ($matches as &$match) {
+            if(is_array($match)) {
+                foreach ($match as $i => $m) {
+                    $match[$i] = html_entity_decode(do_shortcode(htmlentities($m)));
+                }
+            }
+        }
+        unset($match);
         if(isset($matches[0])) {
             return $matches[0][2];
         }

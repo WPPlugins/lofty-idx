@@ -5,7 +5,6 @@ namespace LoftyIDX\includes\providers;
 use LoftyIDX\includes\LoftyIDXRouter;
 use Twig\Loader\FilesystemLoader;
 use Twig\Environment;
-use LoftyIDX\includes\extensions\LoftyIDXTwigStyleExtension;
 use LoftyIDX\includes\extensions\LoftyIDXTwigScriptExtension;
 use LoftyIDX\includes\extensions\LoftyIDXTwigFunctionExtension;
 
@@ -34,7 +33,6 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
         ]);
 
         $this->viewer->addExtension(new LoftyIDXTwigFunctionExtension());
-        $this->viewer->addExtension(new LoftyIDXTwigStyleExtension($this->viewer));
         $this->viewer->addExtension(new LoftyIDXTwigScriptExtension($this->viewer));
 
         return $this->viewer;
@@ -215,7 +213,7 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
             return;
         }
         $request_uri = $_SERVER['REQUEST_URI'];
-        $static_extensions = ['.css', '.js', '.jpg', '.jpeg', '.png','.ico', '.map'];
+        $static_extensions = ['.css', '.js', '.jpg', '.jpeg', '.png','.ico', '.map', '.json'];
         foreach ($static_extensions as $ext) {
             if (str_ends_with($request_uri, $ext)) {
                 return;

@@ -6,6 +6,7 @@ use LoftyIDX\includes\pages\LoftyIDXListingPage;
 use LoftyIDX\includes\pages\LoftyIDXFeatureListingPage;
 use LoftyIDX\includes\pages\LoftyIDXMarketReportPage;
 use LoftyIDX\includes\pages\LoftyIDXHomeValuationPage;
+use LoftyIDX\includes\pages\LoftyIDXPage;
 use LoftyIDX\includes\pages\LoftyIDXQuickSearchPage;
 use LoftyIDX\includes\common\LoftyIDXListingHelper;
 
@@ -30,6 +31,31 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
     public function register()
     {
         add_action('init', [$this, 'registerShortcodes']);
+        add_action('wp', function() {
+            if (!is_singular()) return;
+            global $post;
+            if (!$post) return;
+            $shortcodes_to_check = [
+                self::SHORTCODE_LISTING_PAGE,
+                self::SHORTCODE_QUICK_SEARCH,
+                self::SHORTCODE_FEATURED_LISTING,
+                self::SHORTCODE_SOLD_LISTING,
+                self::SHORTCODE_MARKET_REPORT,
+                self::SHORTCODE_HOME_VALUATION,
+            ];
+            foreach ($shortcodes_to_check as $shortcode) {
+                if (has_shortcode($post->post_content, $shortcode)) {
+                    LoftyIDXPage::loadCss('lofty-common', 'templates/style/common.css');
+                    LoftyIDXPage::loadCss('lofty-iconfont', 'templates/style/iconfont.css');
+                }
+            }
+            foreach ([self::SHORTCODE_LISTING_PAGE, self::SHORTCODE_SOLD_LISTING] as $shortcode) {
+                if (has_shortcode($post->post_content, $shortcode)) {
+                    LoftyIDXPage::loadCss('lofty-listing-page', 'templates/style/listing.css');
+                }
+            }
+        });
+
     }
 
     public function registerShortcodes()

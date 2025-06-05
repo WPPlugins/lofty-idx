@@ -186,7 +186,6 @@ function closeSuggestion() {
 }
 </script>
 <style lang="scss">
-@use "@/styles/media" as *;
 .lofty-search-suggestion {
   display: flex;
   border: 1px solid #dddddd;

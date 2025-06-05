@@ -1,8 +1,4 @@
-{{ css('./detail.css') }}
-
 {{ vite_js('src/module/listing-detail/index.js', ['jquery']) }}
-
-{{ render_styles() }}
 
 {% set previewPics = data.info.previewPictures ?: [] %}
 

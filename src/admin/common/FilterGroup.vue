@@ -313,8 +313,7 @@ function hasRequired(key){
 </script>
 
 <style lang="scss" scoped>
-@use '@/styles/common/variables' as *;
-@use '@/styles/common/mixins' as *;
+@use "sass:color";
 
 .group {
   border-bottom: 1px solid $gray-100;
@@ -416,7 +415,6 @@ function hasRequired(key){
     }
   }
   :deep(.empty-list) {
-    //width: max-content;
     display: flex;
     place-content: center;
     color: $gray-600;
@@ -429,7 +427,7 @@ function hasRequired(key){
     cursor: pointer;
     @include body-md;
     &:hover {
-      color: darken(#2563eb, 10%);
+      color: color.adjust(#2563eb, $lightness: -10%);
       .btn-name {
         text-decoration: underline;
       }

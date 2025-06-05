@@ -74,7 +74,7 @@
 <script setup>
 import { ref, onBeforeMount } from "vue";
 import http from '@/api'
-import {showToast} from "@/admin/ui/constant.js"
+import { showToast } from "@/admin/ui/constant.js"
 
 const viewMode=ref(true)
 const pageCss=ref('')
@@ -101,7 +101,6 @@ async function onSave(){
     custom_js: pageJs.value,
     custom_html: pageHeadHtml.value
   }
-  // console.log('save custom data: ', config)
   saving.value=true
   try {
     const resp = await http.post('/set-custom-data', {
@@ -157,10 +156,6 @@ onBeforeMount(async () => {
 </script>
 
 <style lang="scss" scoped>
-
-@use "@/styles/common/variables" as *;
-@use "@/styles/common/mixins" as *;
-
 .lofty-admin-container {
   display: flex;
   gap: 20px;
@@ -259,26 +254,5 @@ header {
       color: $gray-600;
     }
   }
-
-  // textarea {
-  //   background-color: #fff;
-  //   color: $black;
-  //   border: 1px solid $gray-600;
-  //   padding: 12px;
-  //   @include body-md;
-  //   min-height: 220px;
-  //   &:hover {
-  //     border-color: $color-theme;
-  //   }
-  //   &::placeholder {
-  //     color: $gray-400;
-  //   }
-  //   &:read-only {
-  //     cursor: default;
-  //     background-color: $gray-100;
-  //     border: 1px solid $gray-300;
-  //     color: $gray-600;
-  //   }
-  // }
 }
 </style>

@@ -20,6 +20,7 @@ class LoftyIDXListingPage extends LoftyIDXPage
   public function __construct($template='', $options=[])
   {
     parent::__construct($template, $options);
+    $this->loadCss('lofty-listing-page', 'templates/style/listing.css');
     $this->options = $options;
     $this->isShortCode = isset($this->options['shortcode_config']);
     $this->getMetaTags();

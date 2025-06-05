@@ -39,8 +39,6 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-@use "@/styles/common/variables" as *;
-@use "@/styles/common/mixins" as *;
 .lofty-toast-container {
   box-sizing: border-box;
   position: fixed;

@@ -98,8 +98,9 @@ class LoftyIDXListingDetailHelper
                         $field["value"] = '-';
                         continue;
                     }
-                    if (!isset($info["nodisclosureDes"])) {
-                        $field["value"] = '$ &#xfe61;&#xfe61;&#xfe61;&#xfe61;&#xfe61; ' . ($info["nodisclosureDes"] ? '(' . $info["nodisclosureDes"] . ')' : '');
+                    if (isset($info["nodisclosureDes"])) {
+                        $note = $info["nodisclosureDes"];
+                        $field["value"] = '$ &#xfe61;&#xfe61;&#xfe61;&#xfe61;&#xfe61; (' . $note . ')';
                     } else {
                         $field["value"] = LoftyIDXHelpers::numeral($info["soldPrice"], 0);
                     }

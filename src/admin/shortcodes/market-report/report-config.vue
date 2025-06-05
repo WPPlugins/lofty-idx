@@ -37,7 +37,7 @@
 
 <script setup>
 import { isEqual } from "lodash-es";
-import { ref, watch, defineEmits, onMounted } from "vue";
+import { ref, watch, onMounted } from "vue";
 import { initConfigItems, defaultConfigData } from "./config.js";
 import { findChanges } from "@/admin/utils.js";
 

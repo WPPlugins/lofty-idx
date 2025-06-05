@@ -1,13 +1,4 @@
-{{ css('../../style/iconfont.css') }}
-{{ css('../../style/common.css') }}
-{{ css('./style.css') }}
-{{ css('../md_house_card/style.css') }}
-{{ css('../md_disclaimer/style.css') }}
-
 {{ vite_js('src/module/listing/index.js', ['jquery']) }}
-
-{{ render_styles() }}
-
 
 <div id='{{ moduleId }}' class='lofty-listing-page {{ shortcode_class }}'>
     <div id="lofty-listing-search"></div>

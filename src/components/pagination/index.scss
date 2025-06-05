@@ -1,13 +1,13 @@
 @use '@/styles/media' as *;
 .comp-pagination {
     margin-top: 40px;
-    @include media-600 {
-        margin-top: 20px;
-    }
     display: flex;
     position: relative;
     justify-content: center;
     overflow: visible;
+    @include media-600 {
+        margin-top: 20px;
+    }
     .page {
         margin: 0;
         display: flex;

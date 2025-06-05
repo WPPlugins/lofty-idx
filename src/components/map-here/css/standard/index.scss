@@ -1,4 +1,4 @@
-@import './marker.scss';
+@use './marker.scss' as *;
 
 .site-map.standard {
     position: relative;

@@ -1,10 +1,4 @@
-{{ css('../../style/iconfont.css') }}
-{{ css('../../style/common.css') }}
-{{ css('./style.css') }}
-
 {{ vite_js('src/module/feature-listing/index.js', ['jquery']) }}
-
-{{ render_styles() }}
 
 <div id='{{ moduleId }}' class='lofty-feature-listing-page {{ shortcode_class }}'>
     <div id="lofty-feature-listing-container" class="{{ layout }}">

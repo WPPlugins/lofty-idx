@@ -216,7 +216,7 @@ class LoftyIDXHouseHelper
                 $leftStr = $matches[2];
                 $variableName = $matches[3];
                 $rightStr = $matches[4];
-                $startIdx = $matches[5];
+                $startIdx = $matches[5] ?? '';
 
                 $infoText = $info[$variableName] ?? null;
                 $curHasValue = !!$infoText;
@@ -326,9 +326,9 @@ class LoftyIDXHouseHelper
             'detailUrl' => $data['detailUrl'],
             'preview' => $listingPictures[0] ?? '',
             'status' => $data['listingStatus'],
-            'tour3D' => preg_match('/matterport\.(com|cn)\/show/', sprintf('%s %s', $data['link'], $data['chimeVideoLink'])),
-            'picturesNum' => $data['picturesNum'],
-            'collected' => $data['collectStatus'],
+            'tour3D' => preg_match('/matterport\.(com|cn)\/show/', sprintf('%s %s', $data['link'] ?? '', $data['chimeVideoLink'] ?? '')),
+            'picturesNum' => $data['picturesNum'] ?? 0,
+            'collected' => $data['collectStatus'] ?? '',
             'price' => '$' . number_format($data['price'], 0),
             'address' =>  preg_replace('/, */', ', ', $data['address'] ?? ''),
             'streetAddress' => $data['streetAddress'],
@@ -346,13 +346,13 @@ class LoftyIDXHouseHelper
             'showSoldPrice' => $targetMls['showSoldPrice'],
             'mlsid' => $data['mlsListingId'],
             'mlsLogo' => $mlsInfo['mlsLogo'],
-            'soldDate' => $data['soldDate'],
+            'soldDate' => $data['soldDate'] ?? null,
             'mlsOrgHas74' => $mlsOrgHas74,
             'listingTags' => $data['listingTags'] ?? array(),
             'exclusive' => $data['exclusiveListingTag'] ?? null,
             // to be determined
-            'listingSource' => $data['listingSource'],
-            'nodisclosureDes' => $data['nodisclosureDes'],
+            'listingSource' => $data['listingSource'] ?? '',
+            'nodisclosureDes' => $data['nodisclosureDes'] ?? '',
             'vow' => $soldProtected,
             //soldProtected 0 neither show ，1 mask only active，2 mask only sold，3 mask all
             'isProtected' => (
@@ -368,7 +368,7 @@ class LoftyIDXHouseHelper
             'sqft' => isset($data['sqft']) ? $data['sqft'] : 0,
             'provided' => $mlsInfo['provided'],
         ];
-        if ($data['soldDate']) {
+        if (isset($data['soldDate']) && $data['soldDate']) {
             $trend_info = self::get_trend($data['soldPrice'], $data['price']);
             $trend = $trend_info['trend'];
             $trendUp = $trend_info['trendUp'];

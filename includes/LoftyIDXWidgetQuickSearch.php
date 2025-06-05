@@ -11,6 +11,16 @@ class LoftyIDXWidgetQuickSearch extends WP_Widget {
             'LoftyQuickSearch', // Widget 名称
             array('description' => 'Create multiple styles of Listing Quick Search.')
         );
+        add_action('wp_enqueue_scripts', function (){
+            if (self::lofty_widget_is_on_current_page()) {
+                wp_enqueue_style(
+                    'lofty-iconfont',
+                    LOFTY_IDX_URL . 'templates/style/iconfont.css',
+                    [],
+                    LOFTY_IDX_VERSION
+                );
+            }
+        });
     }
 
     // 2. 显示 Widget 内容
@@ -33,12 +43,29 @@ class LoftyIDXWidgetQuickSearch extends WP_Widget {
 
     // 3. Widget 后台表单（用于设置 Widget 选项）
     public function form($instance) {
-        $config = isset($instance['config']) ? $instance['config'] : [];
+        $config = $instance['config'] ?? [];
         LoftyIDXFacades::view('admin/widget/quick-search/index', ['moduleId'=>$this->id, 'data'=>json_encode($config)]);
     }
 
     // 4. 保存 Widget 设置
     public function update($new_instance, $old_instance) {
+    }
+
+    public function lofty_widget_is_on_current_page()
+    {
+        $sidebars_widgets = wp_get_sidebars_widgets();
+        if (empty($sidebars_widgets) || !is_array($sidebars_widgets)) {
+            return false;
+        }
+        foreach ($sidebars_widgets as $sidebar => $widgets) {
+            if (!is_array($widgets)) continue;
+            foreach ($widgets as $widget_id) {
+                if (strpos($widget_id, 'lofty_widget_quick_search') !== false) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
 }
@@ -50,7 +77,7 @@ function register_lofty_widget() {
 function lofty_save_widget_callback() {
     $params = LoftyIDXHelpers::get_request_param();
     $path = ltrim($params['path'], '/');
-    $method = strtolower(sanitize_key(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET'));
+    $method = strtolower(sanitize_key($_SERVER['REQUEST_METHOD'] ?? 'GET'));
     if ($method === 'post' && $path === 'widget/save/quickSearch') {
         if (!current_user_can('manage_options') ) {
             LoftyIDXHelpers::respond(401, 'permission denied', false);

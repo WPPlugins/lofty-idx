@@ -46,7 +46,6 @@ function removeTag(index) {
 </script>
 
 <style scoped lang="scss">
-@use "@/styles/media" as *;
 .lofty-keyword {
   display: flex;
   width: 100%;

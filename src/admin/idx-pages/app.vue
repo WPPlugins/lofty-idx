@@ -20,8 +20,6 @@ function menuItemClick(item) {
 </script>
 
 <style lang="scss" scoped>
-@use "@/styles/common/variables" as *;
-@use "@/styles/common/mixins" as *;
 .lofty-admin-container {
   display: flex;
   gap: 20px;

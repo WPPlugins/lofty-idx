@@ -145,3 +145,14 @@ async function getQuickSearchFilters(options){
   }
 }
 </style>
+<style lang="scss">
+[id*="lofty_widget_quick_search"].widget.open {
+  width: fit-content;
+  .widget-control-actions {
+    .alignright {
+      display: none;
+    }
+  }
+}
+
+</style>

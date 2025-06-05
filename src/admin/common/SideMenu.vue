@@ -74,8 +74,6 @@ function initMenu() {
 </script>
 
 <style lang="scss" scoped>
-@use "@/styles/common/variables" as *;
-@use "@/styles/common/mixins" as *;
 
 $sidebar-width: 162px;
 $spacing-base: 10px;

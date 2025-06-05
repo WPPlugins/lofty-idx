@@ -149,8 +149,6 @@ function inputFilter(e, bool) {
 </script>
 
 <style scoped lang="scss">
-@use "@/styles/media" as *;
-
 .lofty-input-box {
   display: flex;
   align-items: center;

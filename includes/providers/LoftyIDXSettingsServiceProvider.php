@@ -4,6 +4,7 @@ namespace LoftyIDX\includes\providers;
 
 use LoftyIDX\includes\LoftyIDXHelpers;
 use LoftyIDX\includes\LoftyIDXFacades;
+use LoftyIDX\includes\pages\LoftyIDXPage;
 
 defined('ABSPATH') || exit;
 
@@ -30,7 +31,7 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
   {
     add_action('admin_menu', [$this, 'register_pages']);
     add_action('admin_init', [$this, 'register_settings']);
-
+    $this->loadAdminCss();
     // display post state and disabled post or page delete button
     add_filter('display_post_states', array($this, 'add_display_post_states'), 10, 2);
     add_filter('page_row_actions', array($this, 'disable_post_deletion'), 10, 2);
@@ -257,6 +258,18 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
     if (isset($submenu['lofty-idx-setting']) && $submenu['lofty-idx-setting'][0][2] === 'lofty-idx-setting') {
       array_shift($submenu['lofty-idx-setting']);
     }
+  }
+
+  public function loadAdminCss()
+  {
+      add_action('admin_enqueue_scripts', function() {
+          wp_enqueue_style(
+              'lofty-iconfont',
+              LOFTY_IDX_URL . 'templates/style/iconfont.css',
+              [],
+              LOFTY_IDX_VERSION
+          );
+      });
   }
 
   public function render_idx_pages_page()

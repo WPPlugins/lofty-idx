@@ -20,11 +20,7 @@
     word-break: break-word;
 }
 
-$color-theme: #03c9ff !default;
 $color-hover: #03c9ff !default;
-@mixin color-theme($name: 'color', $value: null, $default: $color-theme) {
-    #{$name}: $value var('#03c9ff', $default);
-}
 @mixin color-hover($name: 'color', $value: null, $default: $color-hover) {
     #{$name}: $value var('#29335d', $default);
 }

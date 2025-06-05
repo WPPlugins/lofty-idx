@@ -279,7 +279,6 @@ watch(()=> modelValue, (val)=>{
 </script>
 
 <style lang="scss">
-@use "@/styles/media" as *;
 .lofty-input-box {
   border: 1px solid #dddddd;
   padding: 8px 15px;

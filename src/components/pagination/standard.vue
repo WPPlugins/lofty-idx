@@ -58,6 +58,31 @@ export default {
 <style lang="scss">
 @use 'index.scss' as *;
 .comp-pagination.standard {
+     ul {
+      list-style: none;
+      li {
+        cursor: pointer;
+        min-width: 30px;
+        height: 30px;
+        background: rgba(0, 0, 0, .03);
+        color: #505050;
+        margin-right: 10px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 30px;
+        border-radius: 5px;
+        &:hover {
+          background-color: #111;
+          color: #fff !important;
+        }
+        a {
+          text-decoration: none;
+          color: inherit;
+          background: transparent!important;
+        }
+      }
+    }
     .page-left {
       width: 30px;
       height: 30px;
@@ -74,28 +99,6 @@ export default {
       .lofty-icon-arrow-down {
           display: inline-block;
           transform: rotate(-90deg);
-      }
-    }
-    li {
-      cursor: pointer;
-      min-width: 30px;
-      height: 30px;
-      background: rgba(0, 0, 0, .03);
-      color: #505050;
-      margin-right: 10px;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 500;
-      line-height: 30px;
-      border-radius: 5px;
-      &:hover {
-        background-color: #111;
-        color: #fff !important;
-      }
-      span {
-        text-decoration: none;
-        color: inherit;
-        background: transparent!important;
       }
     }
     .active {

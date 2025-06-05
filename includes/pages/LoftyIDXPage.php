@@ -27,7 +27,8 @@ abstract class LoftyIDXPage
     $this->moduleId = 'module'.random_int(1, 99999);
     $this->options = $options;
     $this->customizationHelper = new LoftyIDXCustomizationHelper();
-    $this->injectCommonCss();
+    $this->loadCss('lofty-common', 'templates/style/common.css');
+    $this->loadCss('lofty-iconfont', 'templates/style/iconfont.css');
     $this->handleCustomization();
   }
 
@@ -36,52 +37,17 @@ abstract class LoftyIDXPage
     return [];
   }
 
-  public function injectCommonCss()
+  public static function loadCss($name, $path)
   {
-     // 确保只在非管理员页面加载
-     if (is_admin()) return;
-
-     add_action('wp_enqueue_scripts', function() {
-        $this->loadCssFile([
-          'css_path' => LOFTY_IDX_PATH . 'templates/style/common.css',
-          'css_url' => LOFTY_IDX_URL . 'templates/style/common.css',
-          'css_handle' => 'lofty-common'
-        ]);
-
-        $this->loadCssFile([
-          'css_path' => LOFTY_IDX_PATH . 'templates/style/iconfont.css',
-          'css_url' => LOFTY_IDX_URL . 'templates/style/iconfont.css',
-          'css_handle' => 'lofty-iconfont'
-        ]);
-     });
-  }
-
-  public function loadCssFile(array $css_info)
-  {
-    $css_path = $css_info['css_path'];
-    $css_url = $css_info['css_url'];
-    $css_handle = $css_info['css_handle'];
-    // CSS 文件路径验证
-    if (!file_exists($css_path)) {
-        error_log('Common CSS file not found: ' . $css_path);
-        return;
-    }
-
-    // 生成版本号（开发环境用时间戳，生产环境用文件修改时间）
-    $version = defined('LOFTY_DEBUG') && LOFTY_DEBUG ? 
-              time() : 
-              filemtime($css_path);
-
-    // 注册并排队样式
-    wp_register_style(
-        $css_handle,                // 唯一句柄
-        $css_url, // 文件 URL
-        [],                                 // 无依赖
-        $version,                           // 版本控制
-        'all'                               // 媒体类型
-    );
-    
-    wp_enqueue_style($css_handle);
+      add_action('wp_enqueue_scripts', function() use ($name, $path) {
+          wp_enqueue_style(
+              $name,
+              LOFTY_IDX_URL . $path,
+              [],
+              LOFTY_IDX_VERSION,
+              'all'
+          );
+      });
   }
 
   public function render()
