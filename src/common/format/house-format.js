@@ -122,16 +122,9 @@ function calcStringFromTemplate(templateSentence, info) {
 }
 
 export function getHouseProtected(house) {
-    const { soldProtected } = house.mlsOrg
-    //soldProtected 0 neither show ，1 mask only active，2 mask only sold，3 mask all
+    const { soldProtected = "" } = house.mlsOrg
     if (!userState.loginStatus.value || !userState.vowStatus.value) {
-        let isSold = house.listingStatus === 'Sold';
-        let isActive = house.listingStatus === 'Active';
-        let isPending = house.listingStatus === 'Pending';
-        return  ([1, 5, 7].indexOf(soldProtected) > -1 && isActive) ||
-                ([2, 5, 6].indexOf(soldProtected) > -1 && isSold) ||
-                ([4, 6, 7].indexOf(soldProtected) > -1 && isPending) ||
-                soldProtected === 3
+        return soldProtected.includes(house.listingStatus)
     }
     return false
 }

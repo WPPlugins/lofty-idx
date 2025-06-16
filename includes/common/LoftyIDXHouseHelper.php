@@ -58,9 +58,9 @@ class LoftyIDXHouseHelper
 
     public static function numberGFormat($count, $globalizationKey, $options = [])
     {
-        $isNeedUnit = isset($options['isNeedUnit']) ? $options['isNeedUnit'] : false;
-        $Fixed = isset($options['Fixed']) ? $options['Fixed'] : 2;
-        $split = isset($options['split']) ? $options['split'] : " ";
+        $isNeedUnit = $options['isNeedUnit'] ?? false;
+        $Fixed = $options['Fixed'] ?? 2;
+        $split = $options['split'] ?? " ";
         $unit = self::getLng($globalizationKey, ['count' => $count]);
         if (!$unit) {
             return "";
@@ -275,7 +275,7 @@ class LoftyIDXHouseHelper
 
         $ids = array_map(function ($o) {
             if (is_array($o)) {
-                return isset($o['id']) ? $o['id'] : null;
+                return $o['id'] ?? null;
             }
             return $o;
         }, $mls_list);
@@ -291,7 +291,7 @@ class LoftyIDXHouseHelper
         if (self::is_active_mls($data, $mls_list)) {
             $isMobile = LoftyIDXHelpers::is_mobile();
             return [
-                'provided' => self::get_provider_text(isset($data['mlsOrg']['cardTemplate']) ? $data['mlsOrg']['cardTemplate'] : null, $data),
+                'provided' => self::get_provider_text($data['mlsOrg']['cardTemplate'] ?? null, $data),
                 'mlsLogo' => ($isMobile ? ($data['mlsOrg']['smallLogo'] ?? $data['mlsOrg']['logo']) : ($data['mlsOrg']['logo'] ?? $data['mlsOrg']['smallLogo'])),
             ];
         }
@@ -307,10 +307,7 @@ class LoftyIDXHouseHelper
     public static function format_house($data, $mls_list = null)
     {
         $mlsOrgHas74 = $data['mlsOrg']['mlsOrgHas74'];
-        $soldProtected = $data['mlsOrg']['soldProtected'];
-        $isSold = $data['listingStatus'] === 'Sold';
-        $isActive = $data['listingStatus'] === 'Active';
-        $isPending = $data['listingStatus'] === 'Pending';
+        $soldProtected = $data['mlsOrg']['soldProtected'] ?? '';
         $listingPictures = isset($data['listingPictures']) ? explode('|', $data['listingPictures']) : [];
         $isMobile = LoftyIDXHelpers::is_mobile();
 
@@ -334,12 +331,10 @@ class LoftyIDXHouseHelper
             'streetAddress' => $data['streetAddress'],
             'cityAddress' => $data['cityAddress'],
             'propertyType' => $data['propertyTypeText'] ?? $data['propertyType'],
-            //'propertyTypeText' => $data['propertyTypeText'],
             'statusOrigin' => strtolower($data['statusOrigin'] ?? ''), //leased
             'desc' => $data['detailsDescribe'] ?? '',
             'listingPictures' => $data['listingPictures'] ?? '',
             'previewPictures' => $listingPictures,
-            //mls
             'latitude' => $data['latitude'],
             'longitude' => $data['longitude'],
             'showMls' => $mlsOrgHas74 && $data['mlsListingId'],
@@ -350,22 +345,15 @@ class LoftyIDXHouseHelper
             'mlsOrgHas74' => $mlsOrgHas74,
             'listingTags' => $data['listingTags'] ?? array(),
             'exclusive' => $data['exclusiveListingTag'] ?? null,
-            // to be determined
             'listingSource' => $data['listingSource'] ?? '',
             'nodisclosureDes' => $data['nodisclosureDes'] ?? '',
             'vow' => $soldProtected,
-            //soldProtected 0 neither show ，1 mask only active，2 mask only sold，3 mask all
-            'isProtected' => (
-                in_array($soldProtected, [1, 5, 7]) && $isActive ||
-                in_array($soldProtected, [2, 5, 6]) && $isSold ||
-                in_array($soldProtected, [4, 6, 7]) && $isPending ||
-                $soldProtected === 3
-            ),
-            'flagText' => isset($data['flagText']) ? $data['flagText'] : '',
-            'statusText' => isset($data['listingStatusText']) ? $data['listingStatusText'] : '',
+            'isProtected' => strpos($soldProtected, $data['listingStatus']) !== false,
+            'flagText' => $data['flagText'] ?? '',
+            'statusText' => $data['listingStatusText'] ?? '',
             'bedrooms' => $data['bedrooms'],
             'bathrooms' => $data['bathrooms'],
-            'sqft' => isset($data['sqft']) ? $data['sqft'] : 0,
+            'sqft' => $data['sqft'] ?? 0,
             'provided' => $mlsInfo['provided'],
         ];
         if (isset($data['soldDate']) && $data['soldDate']) {
@@ -436,21 +424,13 @@ class LoftyIDXHouseHelper
 
     public static function get_house_protected($house)
     {
-        $soldProtected = $house['mlsOrg']['soldProtected'];
+        $soldProtected = $house['mlsOrg']['soldProtected'] ?? "";
         $isLogin = isset($_COOKIE['lofty_idx_lead_id']);
         if (is_null(self::$vowStatus) && $isLogin) {
             self::$vowStatus = LoftyIDXListingHelper::getUserVowStatus();
         }
-        // soldProtected 0 neither show ，1 mask only active，2 mask only sold，3 mask all
         if (!$isLogin || !self::$vowStatus) {
-            $isSold = $house['listingStatus'] === 'Sold';
-            $isActive = $house['listingStatus'] === 'Active';
-            $isPending = $house['listingStatus'] === 'Pending';
-
-            return (in_array($soldProtected, [1, 5, 7]) && $isActive) ||
-                (in_array($soldProtected, [2, 5, 6]) && $isSold) ||
-                (in_array($soldProtected, [4, 6, 7]) && $isPending) ||
-                $soldProtected === 3;
+            return strpos($soldProtected, $house['listingStatus']) !== false;
         }
         return false;
     }

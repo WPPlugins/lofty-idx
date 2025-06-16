@@ -31,31 +31,18 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
     public function register()
     {
         add_action('init', [$this, 'registerShortcodes']);
-        add_action('wp', function() {
-            if (!is_singular()) return;
-            global $post;
-            if (!$post) return;
-            $shortcodes_to_check = [
-                self::SHORTCODE_LISTING_PAGE,
-                self::SHORTCODE_QUICK_SEARCH,
-                self::SHORTCODE_FEATURED_LISTING,
-                self::SHORTCODE_SOLD_LISTING,
-                self::SHORTCODE_MARKET_REPORT,
-                self::SHORTCODE_HOME_VALUATION,
-            ];
-            foreach ($shortcodes_to_check as $shortcode) {
-                if (has_shortcode($post->post_content, $shortcode)) {
-                    LoftyIDXPage::loadCss('lofty-common', 'templates/style/common.css');
-                    LoftyIDXPage::loadCss('lofty-iconfont', 'templates/style/iconfont.css');
-                }
+        add_filter('the_posts', function ($posts) {
+            if (!is_singular() || !is_array($posts) || empty($posts)) {
+                return $posts;
             }
-            foreach ([self::SHORTCODE_LISTING_PAGE, self::SHORTCODE_SOLD_LISTING] as $shortcode) {
-                if (has_shortcode($post->post_content, $shortcode)) {
-                    LoftyIDXPage::loadCss('lofty-listing-page', 'templates/style/listing.css');
+            foreach ($posts as $post) {
+                if (!isset($post->post_content)) {
+                    continue;
                 }
+                $this->analyzeContent($post->post_content);
             }
+            return $posts;
         });
-
     }
 
     public function registerShortcodes()
@@ -66,6 +53,30 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
       add_shortcode(self::SHORTCODE_SOLD_LISTING, [$this, 'getSoldListingPage']);
       add_shortcode(self::SHORTCODE_MARKET_REPORT, [$this, 'getMarketReportPage']);
       add_shortcode(self::SHORTCODE_HOME_VALUATION, [$this, 'getHomeValuationPage']);
+    }
+
+    // Perform content analysis before the page loads to check whether our shortcode is used, and inject the corresponding CSS file into the <head> section.
+    public function analyzeContent($content)
+    {
+        $shortcodes_to_check = [
+            self::SHORTCODE_LISTING_PAGE,
+            self::SHORTCODE_QUICK_SEARCH,
+            self::SHORTCODE_FEATURED_LISTING,
+            self::SHORTCODE_SOLD_LISTING,
+            self::SHORTCODE_MARKET_REPORT,
+            self::SHORTCODE_HOME_VALUATION,
+        ];
+        foreach ($shortcodes_to_check as $shortcode) {
+            if (has_shortcode($content, $shortcode)) {
+                LoftyIDXPage::loadCss('lofty-common', 'templates/style/common.css');
+                LoftyIDXPage::loadCss('lofty-iconfont', 'templates/style/iconfont.css');
+            }
+        }
+        foreach ([self::SHORTCODE_LISTING_PAGE, self::SHORTCODE_SOLD_LISTING] as $shortcode) {
+            if (has_shortcode($content, $shortcode)) {
+                LoftyIDXPage::loadCss('lofty-listing-page', 'templates/style/listing.css');
+            }
+        }
     }
 
     public function getListingPage($attrs=[], $content = '')

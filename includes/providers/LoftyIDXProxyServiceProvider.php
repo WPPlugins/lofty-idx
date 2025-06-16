@@ -420,7 +420,9 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
 
     public function lofty_set_cookie($key, $value, $time = 10 * 365 * 24 * 3600)
     {
-        setcookie($key, $value, time() + $time, "/", parse_url(site_url(), PHP_URL_HOST));
+        if (!headers_sent()) {
+            setcookie($key, $value, time() + $time, "/", parse_url(site_url(), PHP_URL_HOST));
+        }
     }
 
     public function lofty_clear_cookie($key)

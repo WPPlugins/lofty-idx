@@ -63,8 +63,13 @@ export default defineConfig({
           }
           return '[name].[hash][extname]';
         },
-        dir: './assets'
-      }
+        dir: './assets',
+        manualChunks: function (id) {
+          if(id.includes('node_modules') && (id.endsWith('js') || id.endsWith('ts'))) {
+            return 'vendor'
+          }
+        }
+      },
     }
   }
 })
