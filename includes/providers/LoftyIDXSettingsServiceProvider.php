@@ -5,7 +5,7 @@ namespace LoftyIDX\includes\providers;
 use LoftyIDX\includes\LoftyIDXHelpers;
 use LoftyIDX\includes\LoftyIDXFacades;
 use LoftyIDX\includes\pages\LoftyIDXPage;
-
+use LoftyIDX\includes\common\LoftyIDXApiCache;
 defined('ABSPATH') || exit;
 
 class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
@@ -136,6 +136,7 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
     $values = [];
     if (isset($input['lofty_idx_api_key'])) {
       $values['lofty_idx_api_key'] = sanitize_text_field(trim($input['lofty_idx_api_key']));
+      LoftyIDXApiCache::clearAllCache();
     }
     return $values;
   }

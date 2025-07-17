@@ -2,6 +2,8 @@
 
 namespace LoftyIDX\includes;
 
+use LoftyIDX\includes\common\LoftyIDXApiCache;
+
 defined('ABSPATH') || exit;
 
 class LoftyIDXInstall
@@ -11,7 +13,7 @@ class LoftyIDXInstall
     if (!is_blog_installed()) {
       return;
     }
-
+    LoftyIDXApiCache::clearAllCache();
     self::create_options();
     /**
      * Flush the rewrite rules after install or update;
@@ -33,6 +35,7 @@ class LoftyIDXInstall
   public static function uninstall()
   {
     do_action('lofty_idx_uninstall_rewrite_rules');
+    LoftyIDXApiCache::clearAllCache();
   }
 
   /**

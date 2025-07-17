@@ -1,7 +1,7 @@
 <?php
 
 namespace LoftyIDX\includes\common;
-
+use LoftyIDX\includes\LoftyIDX;
 defined('ABSPATH') || exit;
 
 class LoftyIDXApiCache
@@ -18,6 +18,23 @@ class LoftyIDXApiCache
         'listing-crm/here-api/systemSettings',
         'admin/listing-search/searchCondition/init-info',
     ];
+
+    public static function clearAllCache()
+    {
+        foreach (self::$cacheApi as $path) {
+            self::deleteApiCacheData($path);
+        }
+
+        // if the api key is set, clear the cache
+        $settings = get_option('lofty_idx_settings');
+        if (empty($settings) || !isset($settings['lofty_idx_api_key'])) {
+            return ;
+        }
+        $forwarder = LoftyIDX::get_instance()->services['proxy'];
+        $forwarder->post_data('/token/active-plugin/clearCache',[
+            "apiKey" =>  $settings['lofty_idx_api_key']
+        ]);
+    }
 
     public static function setApiCacheData($path, $data, $expiration = 3600)
     {
@@ -44,6 +61,7 @@ class LoftyIDXApiCache
 
     private static function getCacheKey($path)
     {
-        return 'lofty_api_cache_' . md5($path);
+       return 'lofty_api_cache_' . md5($path);
+       //  return 'lofty_api_cache_'  . $path;
     }
 }

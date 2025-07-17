@@ -31,17 +31,10 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
     public function register()
     {
         add_action('init', [$this, 'registerShortcodes']);
-        add_filter('the_posts', function ($posts) {
-            if (!is_singular() || !is_array($posts) || empty($posts)) {
-                return $posts;
-            }
-            foreach ($posts as $post) {
-                if (!isset($post->post_content)) {
-                    continue;
-                }
-                $this->analyzeContent($post->post_content);
-            }
-            return $posts;
+        add_action('wp_enqueue_scripts', function() {
+            wp_register_style('lofty-common', LOFTY_IDX_URL.'templates/style/common.css', [], LOFTY_IDX_VERSION, 'all');
+            wp_register_style('lofty-iconfont', LOFTY_IDX_URL.'templates/style/iconfont.css', [], LOFTY_IDX_VERSION, 'all');
+            wp_register_style('lofty-listing-page', LOFTY_IDX_URL.'templates/style/listing.css', [], LOFTY_IDX_VERSION, 'all');
         });
     }
 
@@ -53,30 +46,6 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
       add_shortcode(self::SHORTCODE_SOLD_LISTING, [$this, 'getSoldListingPage']);
       add_shortcode(self::SHORTCODE_MARKET_REPORT, [$this, 'getMarketReportPage']);
       add_shortcode(self::SHORTCODE_HOME_VALUATION, [$this, 'getHomeValuationPage']);
-    }
-
-    // Perform content analysis before the page loads to check whether our shortcode is used, and inject the corresponding CSS file into the <head> section.
-    public function analyzeContent($content)
-    {
-        $shortcodes_to_check = [
-            self::SHORTCODE_LISTING_PAGE,
-            self::SHORTCODE_QUICK_SEARCH,
-            self::SHORTCODE_FEATURED_LISTING,
-            self::SHORTCODE_SOLD_LISTING,
-            self::SHORTCODE_MARKET_REPORT,
-            self::SHORTCODE_HOME_VALUATION,
-        ];
-        foreach ($shortcodes_to_check as $shortcode) {
-            if (has_shortcode($content, $shortcode)) {
-                LoftyIDXPage::loadCss('lofty-common', 'templates/style/common.css');
-                LoftyIDXPage::loadCss('lofty-iconfont', 'templates/style/iconfont.css');
-            }
-        }
-        foreach ([self::SHORTCODE_LISTING_PAGE, self::SHORTCODE_SOLD_LISTING] as $shortcode) {
-            if (has_shortcode($content, $shortcode)) {
-                LoftyIDXPage::loadCss('lofty-listing-page', 'templates/style/listing.css');
-            }
-        }
     }
 
     public function getListingPage($attrs=[], $content = '')
@@ -93,9 +62,11 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
             ]),
         ]
       ]);
+      wp_enqueue_style('lofty-common');
+      wp_enqueue_style('lofty-iconfont');
+      wp_enqueue_style('lofty-listing-page');
       return $page->renderShortCode();
     }
-
     public function getQuickSearch($attrs=[], $content = '')
     {
         $data = $this->getContentData($content);
@@ -111,9 +82,10 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
                 ]),
             ]
         ]);
+        wp_enqueue_style('lofty-common');
+        wp_enqueue_style('lofty-iconfont');
         return $page->renderShortCode();
     }
-
     public function getSoldListingPage($attrs=[], $content='')
     {
         $data = $this->getContentData($content);
@@ -129,9 +101,11 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
             ],
             'is_sold_page'=> true
         ]);
+        wp_enqueue_style('lofty-common');
+        wp_enqueue_style('lofty-iconfont');
+        wp_enqueue_style('lofty-listing-page');
         return $page->renderShortCode();
     }
-
     public function getFeaturedListingPage($attrs=[], $content='')
     {
       $data = $this->getContentData($content);
@@ -147,6 +121,8 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
                 ]),
           ]
       ]);
+      wp_enqueue_style('lofty-common');
+      wp_enqueue_style('lofty-iconfont');
       return $page->renderShortCode();
     }
     public function getMarketReportPage($attrs=[], $content='')
@@ -167,6 +143,8 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
             ]),
         ]
       ]);
+      wp_enqueue_style('lofty-common');
+      wp_enqueue_style('lofty-iconfont');
       return $page->renderShortCode();
     }
     public function getHomeValuationPage($attrs=[], $content='')
@@ -184,6 +162,8 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
                 'submitJs'=> $data['submitJs'],
             ]
         ]);
+        wp_enqueue_style('lofty-common');
+        wp_enqueue_style('lofty-iconfont');
         return $page->renderShortCode();
     }
     public function getContentData($content = '')

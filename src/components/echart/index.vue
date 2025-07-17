@@ -13,7 +13,7 @@
 
 <script setup>
 import * as echarts from 'echarts';
-
+import { debounce } from '@/util/index.js';
 const {
   option
 } = defineProps({ option: Object})
@@ -29,11 +29,15 @@ watch(()=>option, (newValue)=>{
   myChart && myChart.setOption(newValue, true)
 }, {
   deep: true,
-})
+});
+
+const resize = debounce(() => {
+  myChart && myChart.resize()
+}, 1000);
 
 const resizeObserver = new ResizeObserver(() => {
-  myChart && myChart.resize()
-})
+  resize();
+});
 
 onMounted(()=> {
   myChart = echarts.init(chart.value)
