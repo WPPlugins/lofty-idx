@@ -20,10 +20,27 @@ export function useMap(mapObj, Maps, mapbox) {
                     lat: line[1]
                 });
             })
+            
+            // 获取当前zoom，限制变化幅度
+            const currentZoom = map.getZoom();
+            const bounds = linestring.getBoundingBox();
+            
+            // 先不使用动画计算合适的zoom
+            map.getViewModel().setLookAtData({ bounds }, false);
+            const calculatedZoom = map.getZoom();
+            
+            // 限制zoom变化幅度，最大允许变化4级
+            const maxZoomChange = 4;
+            const minZoom = Math.max(currentZoom - maxZoomChange, 4);
+            const maxZoom = Math.min(currentZoom + maxZoomChange, 20);
+            const finalZoom = Math.max(minZoom, Math.min(calculatedZoom, maxZoom));
+            
             map.getViewModel().setLookAtData(
                 {
-                    bounds: linestring.getBoundingBox()
-                }
+                    bounds,
+                    zoom: finalZoom
+                },
+                true
             );
         }
     }

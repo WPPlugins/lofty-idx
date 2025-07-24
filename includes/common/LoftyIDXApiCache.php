@@ -21,6 +21,7 @@ class LoftyIDXApiCache
 
     public static function clearAllCache()
     {
+       try{
         foreach (self::$cacheApi as $path) {
             self::deleteApiCacheData($path);
         }
@@ -34,6 +35,9 @@ class LoftyIDXApiCache
         $forwarder->post_data('/token/active-plugin/clearCache',[
             "apiKey" =>  $settings['lofty_idx_api_key']
         ]);
+       }catch(\Exception $e){
+        error_log($e->getMessage());
+       }
     }
 
     public static function setApiCacheData($path, $data, $expiration = 3600)

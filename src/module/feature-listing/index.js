@@ -14,7 +14,7 @@ import { autoVow } from "@/common/verify-vow.js";
 autoVow();
 userState.initState(()=>{
     featureListingTrigger();
-    userState.mlsList.forEach(mls => showMlsPop(mls));
+    userState.mlsList?.forEach?.(mls => showMlsPop(mls));
 });
 jQuery('.lofty-feature-listing-page').ready(function () {
     const modules = document.querySelectorAll('.lofty-feature-listing-page')

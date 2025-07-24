@@ -10,8 +10,8 @@
                 <span class="btn-lofty-txt">Draw</span>
                 <span class="lofty_iconfont lofty-icon-arrow-down"></span>
                 <div class="select-item" v-show="showSelectDraw">
-                    <p @click="startDraw">Polygon</p>
-                    <p @click="openDrawCircle">Radius</p>
+                    <p v-if="showPolygon" @click="startDraw">Polygon</p>
+                    <p v-if="showRadius" @click="openDrawCircle">Radius</p>
                     <div class="opacity"></div>
                 </div>
             </div>
@@ -35,7 +35,15 @@ const MAX_DRAW_NUM = 35;
 export default {
     inject: ['store', 'isMobile', 'mapbox'],
     props: {
-      map: Object
+      map: Object,
+      showPolygon: {
+        type: Boolean,
+        default: true
+      },
+      showRadius: {
+        type: Boolean,
+        default: true
+      }
     },
     data() {
         return {

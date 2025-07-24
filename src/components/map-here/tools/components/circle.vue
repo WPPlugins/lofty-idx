@@ -73,8 +73,23 @@ export default {
         },
         updateRadiusOption() {
             if(this.map && this.circle){
+                // 获取当前zoom，限制变化幅度
+                const currentZoom = this.map.getZoom();
+                const bounds = this.circle.getBoundingBox();
+                
+                // 先不使用动画计算合适的zoom
+                this.map.getViewModel().setLookAtData({ bounds }, false);
+                const calculatedZoom = this.map.getZoom();
+                
+                // 限制zoom变化幅度，最大允许变化3级
+                const maxZoomChange = 3;
+                const minZoom = Math.max(currentZoom - maxZoomChange, 4);
+                const maxZoom = Math.min(currentZoom + maxZoomChange, 20);
+                const finalZoom = Math.max(minZoom, Math.min(calculatedZoom, maxZoom));
+                
                 this.map.getViewModel().setLookAtData({
-                    bounds: this.circle.getBoundingBox()
+                    bounds,
+                    zoom: finalZoom
                 }, true);
             }
         },

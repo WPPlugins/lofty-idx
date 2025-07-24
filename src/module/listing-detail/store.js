@@ -66,7 +66,7 @@ function createStore(module) {
             state.location.key = `house-${data.info.longitude}-${data.info.latitude}`
             state.location.lng = data.info.longitude
             state.location.lat = data.info.latitude
-            const mls = userState.mlsList.find(t => t.id === data.info.mlsOrg.id)
+            const mls = userState.mlsList.find?.(t => t.id === data.info.mlsOrg.id)
             if (mls) {
                 showMlsPop(mls)
             }

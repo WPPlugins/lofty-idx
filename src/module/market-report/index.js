@@ -10,7 +10,7 @@ import MarketReport from "./index.vue";
 
 autoVow();
 userState.initState(()=>{
-    userState.mlsList.forEach(mls => showMlsPop(mls))
+    userState.mlsList?.forEach?.(mls => showMlsPop(mls))
 });
 
 jQuery('.lofty-market-report-page').ready(function () {

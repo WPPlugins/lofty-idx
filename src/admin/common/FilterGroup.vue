@@ -69,7 +69,7 @@
            :key="item.name"
             :initial-condition="conditions[item.name]"
             @update:condition="updateCondition(item.name, $event)"
-            :is="components[item.inputType]"
+            :is="components[componentName(item)]"
             class="lofty-filter-block"
             :fit-width="false"
             :config="item"
@@ -127,6 +127,17 @@ const props = defineProps({
     default: false
   }
 });
+
+
+const componentName = (item)=>{
+  if (item.inputType === 'suggestion') {
+      if (item.name.match(/location/i)) {
+          return 'addressEditor'; 
+      }
+  }
+  return item.inputType
+}
+
 const allConditions=inject('allConditions')
 
 const title = computed(() => `Group #${props.index + 1}`)
@@ -159,11 +170,12 @@ const requiredKey = computed(()=>{
 const checkedCriterias = computed(()=> {
   // consider each condition's order
   const filtered_conditions=props.allCriterias.filter(c => conditions.value.hasOwnProperty(c.name.toLowerCase()) || conditions.value.hasOwnProperty(c.name))
-  return filtered_conditions.sort((a, b)=> {
+  let sorted_conditions= filtered_conditions.sort((a, b)=> {
     const idx_a=orderKeys.value.indexOf(a.name)
     const idx_b=orderKeys.value.indexOf(b.name)
     return idx_a - idx_b
   })
+  return sorted_conditions
 })
 
 const isKeyChecked=(key)=> (conditions.value || {}).hasOwnProperty(key)
@@ -206,6 +218,7 @@ const updateCondition=(name, value)=> {
   const newValue=toRaw(value);
   if(!deepCompare(toRaw(conditions.value[name]), newValue)){
     conditions.value={...conditions.value, [name]: newValue}
+    console.log("======updateCondition=======", conditions.value)
   }
 }
 
@@ -308,6 +321,7 @@ const formatListingCount =computed(()=> {
 function hasRequired(key){
   return requiredKey.value?.includes(key)
 }
+
 
 
 </script>

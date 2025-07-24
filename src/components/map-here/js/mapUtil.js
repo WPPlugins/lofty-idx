@@ -117,4 +117,47 @@ const mapUtil = {
     }
 };
 
+/**
+ * 安全的设置地图视图，限制zoom变化幅度
+ * @param {Object} map - Here地图实例
+ * @param {Object} options - setLookAtData的选项
+ * @param {Number} maxZoomChange - 最大允许的zoom变化级数，默认3
+ * @param {Boolean} animated - 是否使用动画，默认true
+ */
+export function safeSetLookAtData(map, options, maxZoomChange = 3, animated = true) {
+    if (!map || !options) return;
+    
+    const currentZoom = map.getZoom();
+    const mapConfig = map.getViewPort().getOptions();
+    const minMapZoom = mapConfig.minZoom || 4;
+    const maxMapZoom = mapConfig.maxZoom || 20;
+    
+    if (options.bounds && !options.zoom) {
+        // 如果只设置了bounds，需要先计算合适的zoom
+        map.getViewModel().setLookAtData({ bounds: options.bounds }, false);
+        const calculatedZoom = map.getZoom();
+        
+        // 限制zoom变化幅度
+        const minZoom = Math.max(currentZoom - maxZoomChange, minMapZoom);
+        const maxZoom = Math.min(currentZoom + maxZoomChange, maxMapZoom);
+        const finalZoom = Math.max(minZoom, Math.min(calculatedZoom, maxZoom));
+        
+        // 使用限制后的zoom重新设置
+        map.getViewModel().setLookAtData({
+            ...options,
+            zoom: finalZoom
+        }, animated);
+    } else if (options.zoom) {
+        // 如果设置了zoom，确保不超过限制范围
+        const limitedZoom = Math.max(minMapZoom, Math.min(options.zoom, maxMapZoom));
+        map.getViewModel().setLookAtData({
+            ...options,
+            zoom: limitedZoom
+        }, animated);
+    } else {
+        // 没有zoom相关设置，直接使用原选项
+        map.getViewModel().setLookAtData(options, animated);
+    }
+}
+
 export default mapUtil;

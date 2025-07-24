@@ -27,7 +27,7 @@
         <slot></slot>
         <span
             v-show="allowClose && !outClose"
-            class="lofty_iconfont"
+            class="lofty_iconfont lofty-pop-close-icon"
             :class="[closeIcon.startsWith('lofty-') ? closeIcon : 'lofty-' + closeIcon]"
             @click="close"
         ></span>

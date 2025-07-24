@@ -5,7 +5,7 @@ import multiSelect from "./multiSelect.vue";
 import suggestion from "./suggestion.vue";
 import text from "./text.vue";
 import keyWord from './keyWord.vue';
-
+import addressEditor from './addressEditor/index.vue';
 export default {
     inputBox,
     checkBox,
@@ -13,5 +13,6 @@ export default {
     multiSelect,
     suggestion,
     text,
-    keyWord
+    keyWord,
+    addressEditor
 }

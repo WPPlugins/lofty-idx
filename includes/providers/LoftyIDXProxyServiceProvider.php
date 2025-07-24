@@ -339,7 +339,9 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         ) {
             $default_headers['Including-Inactive-Mls'] = 'true';
         }
-        $headers = getallheaders();
+        
+        $headers = $this->get_all_headers();
+        
         if (!isset($default_headers['Including-Inactive-Mls'])) {
             if (isset($headers['Including-Inactive-Mls'])) {
                 $default_headers['Including-Inactive-Mls'] = $headers['Including-Inactive-Mls'];
@@ -449,5 +451,27 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
     public function fail($message = 'fail', $data = null)
     {
         return $this->respond(400, $message, $data);
+    }
+
+    /**
+     * 获取所有HTTP头信息，兼容低版本PHP
+     * @return array
+     */
+    private function get_all_headers()
+    {
+        if (function_exists('getallheaders')) {
+            return getallheaders();
+        }
+        
+        $headers = [];
+        foreach ($_SERVER as $name => $value) {
+            if (substr($name, 0, 5) === 'HTTP_') {
+                // 将 HTTP_HEADER_NAME 转换为 Header-Name 格式
+                $header_name = str_replace(' ', '-', ucwords(strtolower(str_replace('_', ' ', substr($name, 5)))));
+                $headers[$header_name] = $value;
+            }
+        }
+        
+        return $headers;
     }
 }

@@ -81,11 +81,18 @@ export default {
       this.hideBoundary();
       let { lat, lng } = this.data;
       let zoom = this.map.getZoom();
+      
+      // 优化zoom递增逻辑，减少跳跃幅度
       if (this.isMobile) {
-        zoom += 2;
+        zoom += 1; // 从2改为1
       } else {
-        zoom += zoom < 10 ? 3 : zoom <= 16 ? 2 : 1;
+        zoom += zoom < 12 ? 1.5 : zoom <= 16 ? 1 : 0.5; // 减少递增幅度
       }
+      
+      // 确保zoom不超过地图配置的最大值
+      const maxZoom = this.map.getOptions().maxZoom || 20;
+      zoom = Math.min(zoom, maxZoom);
+      
       this.map.getViewModel().setLookAtData(
           { position: { lat, lng }, zoom },
           true

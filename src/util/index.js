@@ -100,6 +100,9 @@ const util = {
     isObject(obj) {
         return Object.prototype.toString.call(obj) === "[object Object]";
     },
+    isArray(arr) {
+        return Object.prototype.toString.call(arr) === "[object Array]";
+    },
     addScript(url, async = true, crossorigin = false) {
         if (url) {
             if (async) {

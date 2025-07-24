@@ -16,7 +16,7 @@ autoLogin();
 autoVow();
 userState.initState(()=>{
   listingTrigger();
-  userState.mlsList.forEach(mls => showMlsPop(mls))
+  userState.mlsList?.forEach?.(mls => showMlsPop(mls))
 });
 
 jQuery('.lofty-listing-page').ready(function() {

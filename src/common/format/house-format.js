@@ -146,7 +146,7 @@ export default function (house) {
     house.soldPrice = house.isProtected ? '$ ****': numberFormat(house.soldPrice, null,2,'$');
     house.price = house.isProtected ? '$ ****' :numberFormat(house.price, null,2,'$');
     house.address = house.isProtected ? 'Address Not Disclosed' : house.address
-    const mls = userState.mlsList.find(item => item.id === house.mlsOrg.id);
+    const mls = userState.mlsList?.find?.(item => item.id === house.mlsOrg.id);
     if (mls) {
         house.showSoldPrice = mls.showSoldPrice;
     }

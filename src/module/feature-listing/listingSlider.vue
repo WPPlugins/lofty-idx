@@ -1,34 +1,42 @@
 <template>
-  <div class="lofty-listing-slider">
-    <img class="img-background" :src="backgroundImage" alt="">
-    <div class="mask"></div>
-    <div v-if="list.length===1" class="lofty-single-house">
-      <house-slider :house="list[0]"></house-slider>
+    <div class="lofty-listing-slider" v-if="list.length > 0">
+      <img class="img-background" :src="backgroundImage" alt="">
+      <div class="mask"></div>
+      <div v-if="list.length===1" class="lofty-single-house">
+        <house-slider :house="list[0]"></house-slider>
+      </div>
+      <swiper-container
+          v-else
+          init="false"
+          ref="swiperRef"
+          :class="{'swiper-hide-prev': layout === 'next' && !isMobile }"
+          class="swiper-container">
+        <swiper-slide :class="{'swiper-slide-flow': isCoverflow && !isMobile, 'swiper-slide-mobile': isMobile }"
+                      v-for="(house, index) in list" :key="index">
+          <house-slider :house="house"></house-slider>
+        </swiper-slide>
+      </swiper-container>
+      <template v-if="list.length > 1 && !isMobile">
+        <div v-if="layout!=='next'" class="listing-slider-prev-button" :class="{'sold-button': isCoverflow}">
+          <i class="lofty_iconfont lofty-icon-arrow_06_left"></i>
+        </div>
+        <div class="listing-slider-next-button" :class="{'sold-button': isCoverflow, 'hide-prev': layout === 'next'}">
+          <i class="lofty_iconfont lofty-icon-arrow_06_right"></i>
+        </div>
+      </template>
     </div>
-    <swiper-container
-        v-else
-        init="false"
-        ref="swiperRef"
-        :class="{'swiper-hide-prev': layout === 'next' && !isMobile }"
-        class="swiper-container">
-      <swiper-slide :class="{'swiper-slide-flow': isCoverflow && !isMobile, 'swiper-slide-mobile': isMobile }"
-                    v-for="(house, index) in list" :key="index">
-        <house-slider :house="house"></house-slider>
-      </swiper-slide>
-    </swiper-container>
-    <template v-if="list.length > 1 && !isMobile">
-      <div v-if="layout!=='next'" class="listing-slider-prev-button" :class="{'sold-button': isCoverflow}">
-        <i class="lofty_iconfont lofty-icon-arrow_06_left"></i>
+    <div v-else class="lofty-listing-slider-empty">
+      <div class="lofty-no-listing">
+        <i class="lofty_iconfont lofty-icon-house_02"></i>
+        <div class="no-listing-text">No Listing Found</div>
       </div>
-      <div class="listing-slider-next-button" :class="{'sold-button': isCoverflow, 'hide-prev': layout === 'next'}">
-        <i class="lofty_iconfont lofty-icon-arrow_06_right"></i>
-      </div>
-    </template>
-  </div>
+    </div>
 
-  <div v-if="showMore" @click="moreClick" class="lofty-more">
-    {{moreText}}
-  </div>
+    <div v-if="showMore && list.length > 0"  @click="moreClick" class="lofty-more">
+      {{moreText}}
+    </div>
+
+
 </template>
 
 <script setup>
@@ -118,6 +126,18 @@ const swiperRef = useTemplateRef('swiperRef')
   @include media-600 {
     height: 400px;
     padding: 0 15px;
+  }
+}
+
+.lofty-listing-slider-empty{
+  width: 100%;
+  height: 535px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  @include media-600 {
+    padding-top: 40px;
+    height: 400px;
   }
 }
 .lofty-listing-slider {

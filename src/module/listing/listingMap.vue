@@ -208,10 +208,15 @@ function initMap(mapView) {
     let zoom = mapView.getZoom();
     let { viewportX, viewportY } = e.currentPointer;
     let point = mapView.screenToGeo(viewportX, viewportY);
+    
+    // 减少zoom增量，从+2改为+1
+    const maxZoom = config.maxZoom || 20;
+    const newZoom = Math.min(zoom + 1, maxZoom);
+    
     mapView.getViewModel().setLookAtData(
         {
           position: point,
-          zoom: zoom + 2
+          zoom: newZoom
         },
         true
     );
