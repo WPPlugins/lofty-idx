@@ -99,7 +99,6 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
             $pageKey=isset($_GET['pageKey']) ? sanitize_key($_GET['pageKey']) : '';
 
             $target_route=null;
-
             if($pageKey && in_array($pageKey, LoftyIDXRouter::listingPageKeys)){
                 // when have page key, find target route rule
                 $targets=array_filter($routes, function($route, $key) use ($pageKey) {
@@ -169,14 +168,25 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
 
         // Replace old pathname with new pathname in the path
         $old_path = trim($parsed_url['path'], '/');
-        $new_path = str_replace("/$old_path/", "/$new_pathname/", $parsed_url['path']);
+        
+        // Handle both cases: with and without trailing slash
+        $path = $parsed_url['path'];
+        if ($path === "/$old_path") {
+            // Exact match without trailing slash: /listing -> /map-search
+            $new_path = "/$new_pathname";
+        } elseif (strpos($path, "/$old_path/") !== false) {
+            // Match with trailing slash: /listing/something -> /map-search/something
+            $new_path = str_replace("/$old_path/", "/$new_pathname/", $path);
+        } else {
+            // No match, keep original path
+            $new_path = $path;
+        }
         // Reconstruct the URL
         $new_url = $parsed_url['scheme'] . '://' .
             $parsed_url['host'] .
             (isset($parsed_url['port']) ? ':' . $parsed_url['port'] : '') .
             $new_path .
             ($new_query ? '?' . $new_query : '');
-
         if($redirect){
             wp_safe_redirect($new_url);
             exit;
