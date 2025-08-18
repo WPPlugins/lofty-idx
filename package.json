@@ -1,14 +1,16 @@
 {
   "name": "lofty-idx-web",
   "private": true,
-  "version": "1.5.8",
+  "version": "1.5.9",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "build:online": "vite build --mode production",
+    "build:stage": "vite build --mode stage",
     "preview": "vite preview",
     "docker:up": "docker-compose -f ./docker-compose.yml up -d",
-    "docker:down": "docker-compose -f ./docker-compose.yml down"
+    "docker:down": "docker-compose -f ./docker-compose.yml down",
+    "clear":"docker-compose -f ./docker-compose.yml down -v"
   },
   "dependencies": {
     "axios": "^1.7.7",

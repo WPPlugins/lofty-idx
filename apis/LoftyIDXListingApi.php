@@ -34,7 +34,7 @@ class LoftyIDXListingApi
                 if (is_null(self::$mlsList)) {
                     self::$mlsList = LoftyIDXListingHelper::get_mls_info();
                 }
-                $data["currentCount"] = count($data["listings"]);
+                $data["currentCount"] = count($data["listings"]??[]);
                 $data["html"] = LoftyIDXListingHelper::render_listing_list($data, self::$mlsList, isset($params['listingType']) && $params['listingType'] === 'sold-listing');
 
                 $result['data'] = $data;

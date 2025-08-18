@@ -166,12 +166,13 @@ const util = {
     getQueryParams() {
         const urlParams = new URLSearchParams(window.location.search);
         let obj = Object.fromEntries(urlParams.entries());
-        for (let i=0; i<obj.length; i++) {
-            let a = obj[i];
-            if(a === 'true' || a === 'false') {
-                obj[i] = a == 'true' ? true : false;
-            }else if(!isNaN(parseFloat(a))) {
-                obj[i]  = parseFloat(a);
+        for (let a in obj) {
+            if(Object.hasOwnProperty.call(obj,a)){
+                if(obj[a] === 'true' || obj[a] === 'false') {
+                    obj[a] = obj[a] == 'true' ? true : false;
+                }else if(!isNaN(parseFloat(obj[a]))) {
+                    obj[a]  = parseFloat(obj[a]);
+                }
             }
         }
         return obj;

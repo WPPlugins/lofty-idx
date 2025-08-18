@@ -1,5 +1,5 @@
 import axios from "axios";
-
+import { LOFTY_VERSION } from "@/const";
 export default {
   get(url, options = {}) {
     const action = options.action || "lofty_idx";
@@ -11,6 +11,7 @@ export default {
       ...options.data,
     };
     let header = options.headers || {};
+    header["Lofty-Version"] = LOFTY_VERSION;
     header["Content-Type"] = "application/x-www-form-urlencoded;charset=UTF-8";
     return new Promise(function (resolve, reject) {
       axios({
@@ -37,6 +38,7 @@ export default {
     const action = options.action || "lofty_idx";
     let header = {
       "Content-Type": "application/json",
+      "Lofty-Version": LOFTY_VERSION,
       ...(options.headers || {}),
     };
     const data = {

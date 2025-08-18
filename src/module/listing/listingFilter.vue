@@ -54,6 +54,9 @@ const {
   toggleClass
 } = store[props.id]
 const countFormat = computed(() => {
+  if(!counts.value){
+    return '0'
+  }
   return counts.value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 })
 const name = computed(() => {
