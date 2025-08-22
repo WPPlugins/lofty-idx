@@ -5,7 +5,7 @@ Author URL: https://lofty.com
 Tags: Listing Search, Property Search, Lofty Platform, IDX, MLS
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -161,3 +161,7 @@ Yes, the plugin integrates seamlessly with Lofty CRM. Leads are automatically im
 
 = 1.6.0 =
 *  Refined a few features
+
+
+= 1.6.1 =
+*  Fixed Cache bug

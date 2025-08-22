@@ -34,7 +34,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         add_action('wp_ajax_lofty_idx', [$this, 'handle_request']);
 
         //  Handling of non-logged in users Ajax ask
-       // add_action('wp_ajax_nopriv_lofty_idx', [$this, 'handle_request']);
+        add_action('wp_ajax_nopriv_lofty_idx', [$this, 'handle_request']);
 
         add_action('wp_ajax_lofty_idx_api', [$this, 'api_request_proxy']);
 
