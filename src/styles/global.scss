@@ -62,34 +62,35 @@
   cursor: pointer;
 }
 
-.form-wrap p,
-p.description,
-p.help,
-span.description {
-  font-size: 13px;
-  font-style: normal;
-}
-
-::-webkit-scrollbar {
-  width: 0;
-}
-::-webkit-scrollbar-track-piece {
-  background-color: transparent;
-  border-radius: 0;
-}
-::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-  &:hover {
-    &::-webkit-scrollbar-thumb {
-      background: #999;
+.lofty-reset-style{
+  .form-wrap p,
+  p.description,
+  p.help,
+  span.description {
+    font-size: 13px;
+    font-style: normal;
+  }
+  ::-webkit-scrollbar {
+    width: 0;
+  }
+  ::-webkit-scrollbar-track-piece {
+    background-color: transparent;
+    border-radius: 0;
+  }
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+    &:hover {
+      &::-webkit-scrollbar-thumb {
+        background: #999;
+      }
     }
   }
-}
-::-webkit-scrollbar-thumb {
-  height: 50px;
-  background-color: rgba(32, 36, 55, 0.2);
-  border-radius: 6px;
+  ::-webkit-scrollbar-thumb {
+    height: 50px;
+    background-color: rgba(32, 36, 55, 0.2);
+    border-radius: 6px;
+  }
 }
 
 #wpbody-content {

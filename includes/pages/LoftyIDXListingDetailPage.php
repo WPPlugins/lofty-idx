@@ -14,6 +14,7 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
   protected $metaTags = '';
   protected $sold = false;
   protected $data = [];
+  protected $seoData = [];
 
   public function __construct($template='', $options=[])
   {
@@ -22,7 +23,7 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
         $this->options = $options;
         $this->getListingDetail();
         $this->changePageTitle();
-        add_action('wp_head', [$this, 'injectMetaTags']);
+        $this->setupSeoFilters();
   }
 
   public function getListingDetail()
@@ -36,28 +37,107 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
           "uri" => $request_uri,
           "isSold" => $this->sold
       ]);
-      $this->data = $data['data'];
-      // handle meta tags
-      $page_info = $data['data']['pluginPage'];
-      $meta_tags = $page_info['metaTag'] ?? '';
-      $defaultTitle = ($data['data']['info']['streetAddress'] ?? '').' '.($data['data']['info']['cityAddress']??'');
+      $this->data = $data['data'] ?? [];
+      
+      // Extract SEO data for filters instead of raw meta tags
+      $page_info = $this->data['pluginPage'] ?? [];
+      $seo_params = $this->data['seoParamMap'] ?? [];
+      
+      $defaultTitle = ($this->data['info']['streetAddress'] ?? '').' '.($this->data['info']['cityAddress'] ?? '');
       if(!$this->sold) {
           $defaultTitle = 'Homes for sale - '.$defaultTitle;
       }
-      $meta_tags .= implode(PHP_EOL, [
-          '<title>'.$defaultTitle.'</title>',
-          '<meta property="og:title" content="{og:title}">',
-          '<meta property="og:description" content="{og:description}">',
-          '<meta property="og:image" content="{og:image}">',
-          '<meta property="og:image:width" content="1200">',
-          '<meta property="og:image:height" content="600">',
-      ]);
-      $seo_params = $data['data']['seoParamMap'] ?? [];
-      $result = preg_replace_callback('/\{([^}]+)}/', function ($matches) use ($seo_params) {
-          return $seo_params[$matches[1]] ?? $matches[0];
-      }, $meta_tags);
-      $this->metaTags = implode(PHP_EOL, LoftyIDXListingHelper::filterMetaTags($result));
-      $this->title = LoftyIDXListingHelper::filterTitle($result);
+      
+      // Store SEO data for use in filters
+      $this->seoData = [
+          'title' => $seo_params['og:title'] ?? $defaultTitle,
+          'description' => $seo_params['og:description'] ?? '',
+          'image' => $seo_params['og:image'] ?? ''
+      ];
+      
+      $this->title = $this->seoData['title'];
+  }
+
+  /**
+   * Setup SEO filters - simplified version
+   */
+  public function setupSeoFilters()
+  {
+      // WordPress core title filters
+      add_filter('document_title_parts', [$this, 'filterDocumentTitle'], 10, 1);
+      add_filter('wp_title', [$this, 'filterWpTitle'], 10, 2);
+      
+      // Common SEO plugin filters (Yoast is most popular)
+      add_filter('wpseo_title', [$this, 'filterSeoTitle'], 10, 1);
+      add_filter('wpseo_metadesc', [$this, 'filterSeoDescription'], 10, 1);
+      add_filter('wpseo_opengraph_title', [$this, 'filterSeoTitle'], 10, 1);
+      add_filter('wpseo_opengraph_desc', [$this, 'filterSeoDescription'], 10, 1);
+      add_filter('wpseo_opengraph_image', [$this, 'filterSeoImage'], 10, 1);
+      
+      // Fallback meta tags if no SEO plugin
+      add_action('wp_head', [$this, 'addFallbackMetaTags'], 1);
+  }
+
+  public function filterDocumentTitle($title_parts)
+  {
+      if (!empty($this->seoData['title'])) {
+          $title_parts['title'] = $this->seoData['title'];
+      }
+      return $title_parts;
+  }
+
+  public function filterWpTitle($title, $sep = '')
+  {
+      if (!empty($this->seoData['title'])) {
+          return $this->seoData['title'];
+      }
+      return $title;
+  }
+
+  public function filterSeoTitle($title)
+  {
+      if (!empty($this->seoData['title'])) {
+          return $this->seoData['title'];
+      }
+      return $title;
+  }
+
+  public function filterSeoDescription($description)
+  {
+      if (!empty($this->seoData['description'])) {
+          return $this->seoData['description'];
+      }
+      return $description;
+  }
+
+  public function filterSeoImage($image)
+  {
+      if (!empty($this->seoData['image'])) {
+          return $this->seoData['image'];
+      }
+      return $image;
+  }
+
+  /**
+   * Add fallback meta tags if no SEO plugin is detected
+   */
+  public function addFallbackMetaTags()
+  {
+      // Simple check - if Yoast is not active, add basic meta tags
+      if (!defined('WPSEO_VERSION') && !empty($this->seoData)) {
+          if (!empty($this->seoData['description'])) {
+              echo '<meta name="description" content="' . esc_attr($this->seoData['description']) . '">' . "\n";
+          }
+          if (!empty($this->seoData['title'])) {
+              echo '<meta property="og:title" content="' . esc_attr($this->seoData['title']) . '">' . "\n";
+          }
+          if (!empty($this->seoData['description'])) {
+              echo '<meta property="og:description" content="' . esc_attr($this->seoData['description']) . '">' . "\n";
+          }
+          if (!empty($this->seoData['image'])) {
+              echo '<meta property="og:image" content="' . esc_url($this->seoData['image']) . '">' . "\n";
+          }
+      }
   }
 
   public function getContextData()
@@ -98,10 +178,5 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
       'moduleId'=> $this->moduleId,
       'sold'=> $this->sold
     ];
-  }
-
-  public function injectMetaTags()
-  {
-    echo wp_kses($this->metaTags, $this->allowedTags);
   }
 }

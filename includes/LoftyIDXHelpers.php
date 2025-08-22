@@ -15,10 +15,10 @@ class LoftyIDXHelpers
 
     public static function get_current_url()
     {
-        $HTTP_REFERER = isset($_SERVER['HTTP_REFERER']) ? sanitize_url(wp_unslash($_SERVER['HTTP_REFERER'])) : "";
-        if (strlen($HTTP_REFERER) > 0) {
-            return  $HTTP_REFERER;
-        }
+        // $HTTP_REFERER = isset($_SERVER['HTTP_REFERER']) ? sanitize_url(wp_unslash($_SERVER['HTTP_REFERER'])) : "";
+        // if (strlen($HTTP_REFERER) > 0) {
+        //     return  $HTTP_REFERER;
+        // }
         $REQUEST_URI = isset($_SERVER['REQUEST_URI']) ? sanitize_url(wp_unslash($_SERVER['REQUEST_URI'])) : "";
         if (strlen(LOFTY_API_REFERRER) > 0) {
             return  LOFTY_API_REFERRER . $REQUEST_URI;
@@ -164,7 +164,7 @@ class LoftyIDXHelpers
     public static function loftyAssets($u, $dir)
     {
         $HTTP_HOST = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : "";
-        if (strpos($HTTP_HOST, '127.0.0.1') !== false || strpos($HTTP_HOST, 'localhost') !== false) {
+        if (LOFTY_IS_DEV) {
             return 'http://127.0.0.1:8083/' . $u;
         }
         return plugins_url($u, $dir) . "?t="  . LOFTY_BUILD_ID;
@@ -173,7 +173,7 @@ class LoftyIDXHelpers
     public static function loftyVites($u, $dir = '')
     {
         $HTTP_HOST = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : "";
-        if (strpos($HTTP_HOST, '127.0.0.1') !== false || strpos($HTTP_HOST, 'localhost') !== false) {
+        if (LOFTY_IS_DEV) {
             return 'http://127.0.0.1:5173/' . $u;
         }
         preg_match('/\/([^\/]+)\/index\.js$/', $u, $matches);

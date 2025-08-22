@@ -1,6 +1,6 @@
 {{ vite_js('src/module/profile/index.js', ['jquery']) }}
 
-<div id='{{ moduleId }}' class='lofty-profile-page'>
+<div id='{{ moduleId }}' class='lofty-profile-page lofty-reset-style'>
   <div id="lofty-app"></div>
   {% include 'module/md_disclaimer/index.html' %}
   <input id='lofty-data' value='{{ data }}' type='hidden'/>

@@ -62,23 +62,23 @@
   src: url("./fonts/Montserrat/700.ttf") format("truetype");
 }
 *[class^=lofty-] {
-  box-sizing: border-box;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
   font-family: var(--lofty-font-regular);
 }
 
-p,
-ul {
+.lofty-reset-style p,
+.lofty-reset-style ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
-* {
-  box-sizing: border-box;
+.lofty-reset-style * {
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
 }
-
-a {
+.lofty-reset-style a {
   color: currentColor;
   text-decoration: none;
 }
@@ -133,7 +133,8 @@ a {
   background: transparent;
   position: fixed;
   z-index: 10010;
-  transform: translateZ(10010px);
+  -webkit-transform: translateZ(10010px);
+          transform: translateZ(10010px);
 }
 
 .lofty-tooltip {
@@ -143,6 +144,8 @@ a {
   font-weight: 400;
   line-height: 20px;
   border-radius: 4px;
+  max-width: -webkit-fit-content;
+  max-width: -moz-fit-content;
   max-width: fit-content;
 }
 .lofty-tooltip .tooltip-arrow {
@@ -153,7 +156,8 @@ a {
   position: fixed;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
+          transform: translate(-50%, -50%);
   background-color: rgba(0, 0, 0, 0.8);
   color: #fff;
   padding: 20px 40px;
@@ -178,20 +182,45 @@ a {
     padding: 0 15px;
   }
 }
-@keyframes slideInDown {
+@-webkit-keyframes slideInDown {
   0% {
-    transform: translate(-50%, 0);
+    -webkit-transform: translate(-50%, 0);
+            transform: translate(-50%, 0);
   }
   100% {
-    transform: translate(-50%, -50%);
+    -webkit-transform: translate(-50%, -50%);
+            transform: translate(-50%, -50%);
+  }
+}
+@keyframes slideInDown {
+  0% {
+    -webkit-transform: translate(-50%, 0);
+            transform: translate(-50%, 0);
+  }
+  100% {
+    -webkit-transform: translate(-50%, -50%);
+            transform: translate(-50%, -50%);
+  }
+}
+@-webkit-keyframes slideOutUp {
+  0% {
+    -webkit-transform: translate(-50%, 0);
+            transform: translate(-50%, 0);
+  }
+  100% {
+    -webkit-transform: translate(-50%, -50%);
+            transform: translate(-50%, -50%);
+    opacity: 0;
   }
 }
 @keyframes slideOutUp {
   0% {
-    transform: translate(-50%, 0);
+    -webkit-transform: translate(-50%, 0);
+            transform: translate(-50%, 0);
   }
   100% {
-    transform: translate(-50%, -50%);
+    -webkit-transform: translate(-50%, -50%);
+            transform: translate(-50%, -50%);
     opacity: 0;
   }
 }

@@ -77,6 +77,7 @@ export default {
           color: #fff !important;
         }
         a {
+          display: block;
           text-decoration: none;
           color: inherit;
           background: transparent!important;

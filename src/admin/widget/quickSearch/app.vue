@@ -1,6 +1,6 @@
 <template>
   <!--这个组件被wordpress里面的一个原生的form表单包裹着，所以不要写原生的form表单元素-->
-  <div class="lofty-admin-widget-config" :style="{height: open ? '350px': 'unset'}">
+  <div class="lofty-admin-widget-config lofty-reset-style" :style="{height: open ? '350px': 'unset'}">
     <div class="form-group">
       <label>LAYOUT</label>
       <div class="lofty-fake-radio-container" @click="quick_layout = 'universal'">

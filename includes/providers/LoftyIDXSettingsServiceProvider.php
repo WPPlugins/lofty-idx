@@ -97,6 +97,22 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
       'lofty-idx-settings-admin', // page
       'lofty_idx_settings_section' // section
     );
+
+    add_settings_field(
+      'lofty_idx_auto_set_primary_menu', // id
+      'Auto Set as Primary Menu', // title
+      array($this, 'lofty_idx_auto_set_primary_menu_callback'), // callback
+      'lofty-idx-settings-admin', // page
+      'lofty_idx_settings_section' // section
+    );
+
+    add_settings_field(
+      'lofty_idx_template_cache_path', // id
+      'Template Cache Path', // title
+      array($this, 'lofty_idx_template_cache_path_callback'), // callback
+      'lofty-idx-settings-admin', // page
+      'lofty_idx_settings_section' // section
+    );
   }
 
   public function register_menus_locations()
@@ -138,6 +154,49 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
       $values['lofty_idx_api_key'] = sanitize_text_field(trim($input['lofty_idx_api_key']));
       LoftyIDXApiCache::clearAllCache();
     }
+    
+    // Handle auto set primary menu setting
+    $values['lofty_idx_auto_set_primary_menu'] = isset($input['lofty_idx_auto_set_primary_menu']) ? '1' : '0';
+    
+    // Handle template cache path setting
+    if (isset($input['lofty_idx_template_cache_path'])) {
+      $cache_path = sanitize_text_field(trim($input['lofty_idx_template_cache_path']));
+      
+      if (!empty($cache_path)) {
+        // Validate the cache path
+        if ($this->validateCachePath($cache_path)) {
+          $values['lofty_idx_template_cache_path'] = $cache_path;
+          
+          // Clear existing template cache if path changed
+          $current_settings = get_option('lofty_idx_settings', []);
+          $current_path = $current_settings['lofty_idx_template_cache_path'] ?? '';
+          if ($current_path !== $cache_path) {
+            $this->clearTemplateCache();
+          }
+          
+          add_settings_error(
+            'lofty_idx_settings',
+            'cache_path_success',
+            'Template cache path validated successfully: ' . $cache_path,
+            'updated'
+          );
+        } else {
+          add_settings_error(
+            'lofty_idx_settings',
+            'cache_path_error',
+            'The specified cache path is not writable or cannot be created: ' . $cache_path . '. Using default cache directory instead.',
+            'error'
+          );
+          // Don't save the invalid path, keep the previous value or empty
+          $current_settings = get_option('lofty_idx_settings', []);
+          $values['lofty_idx_template_cache_path'] = $current_settings['lofty_idx_template_cache_path'] ?? '';
+        }
+      } else {
+        // Empty path means use default
+        $values['lofty_idx_template_cache_path'] = '';
+      }
+    }
+    
     return $values;
   }
 
@@ -150,10 +209,45 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
         );
     }
 
+    function lofty_idx_auto_set_primary_menu_callback() {
+        $options = get_option('lofty_idx_settings', []);
+        $auto_set = isset($options['lofty_idx_auto_set_primary_menu']) ? esc_attr($options['lofty_idx_auto_set_primary_menu']) : '1'; // Default to enabled for backward compatibility
+        printf(
+            '<input type="checkbox" id="lofty_idx_auto_set_primary_menu" name="lofty_idx_settings[lofty_idx_auto_set_primary_menu]" value="1" %s />
+            <label for="lofty_idx_auto_set_primary_menu">Automatically set Lofty IDX menu as the primary menu (unchecking this will preserve your existing primary menu)</label>',
+            checked($auto_set, '1', false)
+        );
+    }
+
+    function lofty_idx_template_cache_path_callback() {
+        $options = get_option('lofty_idx_settings', []);
+        $cache_path = isset($options['lofty_idx_template_cache_path']) ? esc_attr($options['lofty_idx_template_cache_path']) : '';
+        $default_path = LOFTY_IDX_PATH . 'cache';
+        $wp_content_path = WP_CONTENT_DIR . '/cache/lofty-idx';
+        
+        printf(
+            '<input type="text" id="lofty_idx_template_cache_path" name="lofty_idx_settings[lofty_idx_template_cache_path]" value="%s" class="regular-text" placeholder="%s" />
+            <p class="description">
+                Custom path for template cache files. Leave empty to use default plugin cache directory.<br/>
+                <strong>Suggested paths:</strong><br/>
+                • Default: <code>%s</code><br/>
+                • Recommended: <code>%s</code><br/>
+                • Custom: <code>/path/to/your/cache/directory</code><br/>
+                <em>Note: The directory must be writable by the web server.</em>
+            </p>',
+            $cache_path,
+            $default_path,
+            $default_path,
+            $wp_content_path
+        );
+    }
 
   public function settings_section_info()
   {
-    // echo '<p>Settings for Lofty IDX</p>';
+    echo '<p>Configure Lofty IDX plugin settings below.</p>';
+    echo '<div class="notice notice-info inline">';
+    echo '<p><strong>Template Cache Path:</strong> For shared hosting or multi-server environments, you can specify a custom cache directory outside the plugin folder. This is useful when the plugin directory has restricted write access or when you need to share cache between multiple servers.</p>';
+    echo '</div>';
   }
 
   public function settings_page_render()
@@ -183,7 +277,8 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
                         form.submit();
                         return;
                     }
-                    fetch(`/wp-admin/admin-ajax.php?action=lofty_idx&path=${encodeURIComponent('/token/key/check')}`, {
+                    // Use PHP to output the correct admin AJAX URL directly
+                    fetch(`<?php echo esc_url(admin_url('admin-ajax.php')); ?>?action=lofty_idx&path=${encodeURIComponent('/token/key/check')}`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
@@ -263,14 +358,46 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
 
   public function loadAdminCss()
   {
-      add_action('admin_enqueue_scripts', function() {
-          wp_enqueue_style(
-              'lofty-iconfont',
-              LOFTY_IDX_URL . 'templates/style/iconfont.css',
-              [],
-              LOFTY_IDX_VERSION
-          );
+      add_action('admin_enqueue_scripts', function($hook_suffix) {
+          // Check if current page is a Lofty-related admin page
+          if ($this->isLoftyAdminPage($hook_suffix)) {
+              wp_enqueue_style(
+                  'lofty-iconfont',
+                  LOFTY_IDX_URL . 'templates/style/iconfont.css',
+                  [],
+                  LOFTY_IDX_VERSION
+              );
+          }
       });
+  }
+
+  /**
+   * Check if the current admin page is a Lofty-related page
+   * @param string $hook_suffix
+   * @return bool
+   */
+  private function isLoftyAdminPage($hook_suffix)
+  {
+      // Check if hook suffix contains 'lofty-idx'
+      if (strpos($hook_suffix, 'lofty-idx') !== false) {
+          return true;
+      }
+      
+      // Get current screen for additional checks
+      $screen = get_current_screen();
+      if ($screen) {
+          // Check screen id
+          if (strpos($screen->id, 'lofty-idx') !== false) {
+              return true;
+          }
+          
+          // Check screen base
+          if (strpos($screen->base, 'lofty-idx') !== false) {
+              return true;
+          }
+      }
+      
+      return false;
   }
 
   public function render_idx_pages_page()
@@ -291,5 +418,122 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
   public function render_global_customization_page()
   {
     LoftyIDXFacades::view('admin/customization/index');
+  }
+
+  /**
+   * Validates if a directory is writable and can be created.
+   * @param string $path The path to validate.
+   * @return bool True if writable, false otherwise.
+   */
+  private function validateCachePath($path)
+  {
+    // If path is empty, use default
+    if (empty($path)) {
+      return true;
+    }
+
+    // Handle both absolute and relative paths
+    if ($this->isAbsolutePath($path)) {
+      $absolute_path = wp_normalize_path($path);
+    } else {
+      // Relative paths are relative to ABSPATH
+      $absolute_path = wp_normalize_path(ABSPATH . ltrim($path, '/'));
+    }
+
+    // Check if directory exists and is writable
+    if (is_dir($absolute_path)) {
+      return is_writable($absolute_path);
+    }
+
+    // Get parent directory to check if we can create the directory
+    $parent_dir = dirname($absolute_path);
+    if (!is_dir($parent_dir) || !is_writable($parent_dir)) {
+      return false;
+    }
+
+    // Attempt to create directory
+    if (wp_mkdir_p($absolute_path)) {
+      $is_writable = is_writable($absolute_path);
+      // Clean up test directory if we created it for validation
+      if ($is_writable && !file_exists($absolute_path . '/.gitkeep')) {
+        rmdir($absolute_path);
+      }
+      return $is_writable;
+    }
+
+    return false;
+  }
+
+  /**
+   * Checks if a path is absolute.
+   * @param string $path The path to check.
+   * @return bool True if absolute, false otherwise.
+   */
+  private function isAbsolutePath($path)
+  {
+    // Check if path starts with a slash or a drive letter (Windows)
+    if (strpos($path, '/') === 0 || (strpos($path, ':') !== false && strpos($path, ':') === 1)) {
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Clears the template cache directory.
+   * This is called when cache path settings change.
+   */
+  private function clearTemplateCache()
+  {
+    try {
+      // Get current cache paths to clear
+      $paths_to_clear = [
+        LOFTY_IDX_PATH . 'cache',
+        WP_CONTENT_DIR . '/cache/lofty-idx'
+      ];
+
+      // Add custom path if it exists in current settings
+      $current_settings = get_option('lofty_idx_settings', []);
+      $custom_path = $current_settings['lofty_idx_template_cache_path'] ?? '';
+      if (!empty($custom_path)) {
+        if ($this->isAbsolutePath($custom_path)) {
+          $paths_to_clear[] = wp_normalize_path($custom_path);
+        } else {
+          $paths_to_clear[] = wp_normalize_path(ABSPATH . ltrim($custom_path, '/'));
+        }
+      }
+
+      foreach ($paths_to_clear as $cache_path) {
+        if (is_dir($cache_path)) {
+          $this->recursiveRemoveDirectory($cache_path);
+        }
+      }
+    } catch (Exception $e) {
+      // Silently fail cache clearing, it's not critical
+      error_log('Lofty IDX: Failed to clear template cache: ' . $e->getMessage());
+    }
+  }
+
+  /**
+   * Recursively removes a directory and its contents.
+   * @param string $dir The directory to remove.
+   */
+  private function recursiveRemoveDirectory($dir)
+  {
+    if (!is_dir($dir)) {
+      return;
+    }
+
+    $files = array_diff(scandir($dir), ['.', '..']);
+    foreach ($files as $file) {
+      $path = $dir . '/' . $file;
+      if (is_dir($path)) {
+        $this->recursiveRemoveDirectory($path);
+      } else {
+        unlink($path);
+      }
+    }
+    
+    // Don't remove the cache directory itself, just its contents
+    // This prevents permission issues when recreating the directory
   }
 }

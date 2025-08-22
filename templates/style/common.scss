@@ -76,19 +76,23 @@
   -webkit-tap-highlight-color: transparent;
   font-family: var(--lofty-font-regular);
 }
-p,
-ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+
+.lofty-reset-style{
+  p,
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  a {
+    color: currentColor;
+    text-decoration: none;
+  }
 }
-* {
-  box-sizing: border-box;
-}
-a {
-  color: currentColor;
-  text-decoration: none;
-}
+
 .lofty-listing-page {
   padding: 40px 50px;
   width: 100%;

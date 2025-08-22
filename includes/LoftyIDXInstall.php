@@ -15,10 +15,11 @@ class LoftyIDXInstall
     }
     LoftyIDXApiCache::clearAllCache();
     self::create_options();
+    
     /**
-     * Flush the rewrite rules after install or update;
+     * Set flag to flush the rewrite rules on next page load after install or update;
      */
-    do_action('lofty_idx_flush_rewrite_rules');
+    update_option('lofty_idx_needs_rewrite_flush', true);
 
     /**
      * Run after the plugin is installed or updated.
@@ -34,7 +35,8 @@ class LoftyIDXInstall
 
   public static function uninstall()
   {
-    do_action('lofty_idx_uninstall_rewrite_rules');
+    // Set flag to flush rewrite rules on next page load
+    update_option('lofty_idx_needs_rewrite_flush', true);
     LoftyIDXApiCache::clearAllCache();
   }
 
@@ -55,6 +57,9 @@ class LoftyIDXInstall
     add_option('lofty_idx_custom_css', '', '');
     add_option('lofty_idx_custom_js', '', '');
     add_option('lofty_idx_custom_html', '', '');
+    
+    // Clear any pending rewrite flush flag for clean installation
+    delete_option('lofty_idx_needs_rewrite_flush');
   }
 
 }

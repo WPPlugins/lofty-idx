@@ -4,6 +4,7 @@ namespace LoftyIDX\includes\common;
 
 use DateTime;
 use DateTimeZone;
+use Exception;
 use LoftyIDX\includes\LoftyIDX;
 use LoftyIDX\includes\common\LoftyIDXHouseHelper;
 use LoftyIDX\includes\LoftyIDXHelpers;
@@ -113,16 +114,32 @@ class LoftyIDXListingHelper
     {
         $forwarder = LoftyIDX::get_instance()->services['proxy'];
         $params = [];
-        $conditions = $info['condition'];
-        $timezone = $info['timezone'];
-        $sort = $info['sort'];
+        $conditions = $info['condition'] ?? [];
+        $timezone = $info['timezone'] ?? null;
+        $sort = $info['sort'] ?? null;
         foreach ($conditions as $item) {  // 遍历数组
             $data = [];
+            if (!is_array($item) && !is_object($item)) {
+                continue; // Skip if $item is not iterable
+            }
             foreach ($item as $key => $value) { // 遍历对象
+                $key = $key ?? '';
                 if(strpos($key, "date_") === 0) {
+                    $value = $value ?? '';
                     $date_array = explode(",", $value);
                     $timestamp_array = array_map(function($date) use ($timezone) {
-                        $datetime = DateTime::createFromFormat("Y/m/d", $date, new DateTimeZone($timezone));
+                        $date = trim($date ?? '');
+                        if (empty($date)) {
+                            return '';
+                        }
+                        // Use default timezone if $timezone is null or empty
+                        try {
+                            $tz = $timezone ? new DateTimeZone($timezone) : new DateTimeZone('UTC');
+                        } catch (Exception $e) {
+                            // If timezone is invalid, fall back to UTC
+                            $tz = new DateTimeZone('UTC');
+                        }
+                        $datetime = DateTime::createFromFormat("Y/m/d", $date, $tz);
                         if ($datetime) {
                             $datetime->setTime(0, 0, 0);  // 设置时间为 00:00:00
                             return $datetime->getTimestamp() * 1000; // 转换为毫秒
@@ -143,7 +160,7 @@ class LoftyIDXListingHelper
                 'sort' => $sort
             ]
         );
-        return $resp['data'];
+        return $resp['data'] ?? null;
     }
     public static function get_mls_info()
     {

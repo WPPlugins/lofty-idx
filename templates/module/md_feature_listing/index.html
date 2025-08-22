@@ -1,6 +1,6 @@
 {{ vite_js('src/module/feature-listing/index.js', ['jquery']) }}
 
-<div id='{{ moduleId }}' class='lofty-feature-listing-page {{ shortcode_class }}'>
+<div id='{{ moduleId }}' class='lofty-feature-listing-page lofty-reset-style {{ shortcode_class }}'>
     <div id="lofty-feature-listing-container" class="{{ layout }}">
         {% for house in list %}
             {% include 'module/md_feature_listing/house_card.html' with house %}

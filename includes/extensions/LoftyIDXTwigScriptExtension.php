@@ -13,13 +13,13 @@ class LoftyIDXTwigScriptExtension extends \Twig\Extension\AbstractExtension
   private $scripts = [];
   private $handle_counter = 0;
   private $twig;
+  private $scripts_removed = false;
 
   public function __construct(Environment $twig)
   {
     $this->twig = $twig;
-
-    // Remove WordPress's default scripts output
-    remove_action('wp_head', 'wp_print_scripts');
+    // Don't remove scripts globally in constructor
+    // Only remove when actually using vite_js function
   }
 
   public function getFunctions()
@@ -28,6 +28,20 @@ class LoftyIDXTwigScriptExtension extends \Twig\Extension\AbstractExtension
       new TwigFunction('vite_js', [$this, 'addViteScript'], ['needs_context' => true, 'needs_environment' => true]),
       new TwigFunction('render_scripts', [$this, 'renderScripts']),
     ];
+  }
+
+  /**
+   * Remove default WordPress script output only when needed
+   * This should only affect pages that use vite_js function
+   */
+  private function removeDefaultScripts()
+  {
+    if (!$this->scripts_removed) {
+      // Remove default WordPress scripts output from wp_head
+      // Note: wp_head() calls wp_print_head_scripts(), not wp_print_scripts()
+      remove_action('wp_head', 'wp_print_head_scripts');
+      $this->scripts_removed = true;
+    }
   }
 
   public function get_vite_manifest()
@@ -61,12 +75,13 @@ class LoftyIDXTwigScriptExtension extends \Twig\Extension\AbstractExtension
   // add type="module" script, for vite esm js
   public function addViteScript(Environment $env, $context, $path, $dependencies = [], $version = '', $args = ['strategy' => 'defer'])
   {
+    // Only remove default scripts when we're actually using vite scripts
+    $this->removeDefaultScripts();
+    
     // Generate a unique handle for the style
     $handle = 'twig-vite-' . ++$this->handle_counter;
     // check if dev mode
-    $HTTP_HOST = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : "";
-    $is_dev_mode = strpos($HTTP_HOST, '127.0.0.1') !== false || strpos($HTTP_HOST, 'localhost') !== false;
-    if ($is_dev_mode) {
+    if (LOFTY_IS_DEV) {
       // handle final url based on $path
       $url = esc_url(LoftyIDXHelpers::loftyVites($path));
 

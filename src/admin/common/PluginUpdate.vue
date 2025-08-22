@@ -1,5 +1,5 @@
 <template>
-  <div v-show="showNotice" class="lofty-update-notice">
+  <div v-show="showNotice" class="lofty-update-notice lofty-reset-style">
     <span v-if="showBuy" @click="buy">
       We’re now officially on the WordPress Marketplace! Enjoy seamless Lofty CRM integration, easy page migration, and a plug-and-play experience. Whitelist users can access Search Page functions only
       <span class="link">upgrade now to unlock all features!</span>

@@ -53,12 +53,12 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
       $data = $this->getContentData($content);
       $page = new LoftyIDXListingPage('module/md_result_listing/index', [
         'shortcode_config'=> [
-            'layout'=> $data['layout'],
-            'meta'=> $data['meta'],
+            'layout'=> $data['layout'] ?? null,
+            'meta'=> $data['meta'] ?? null,
             'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
-                'condition' => $data['conditions'],
-                'timezone' => $data['timezone'],
-                'sort' => $data['sort']
+                'condition' => $data['conditions'] ?? null,
+                'timezone' => $data['timezone'] ?? null,
+                'sort' => $data['sort'] ?? null
             ]),
         ]
       ]);
@@ -72,13 +72,13 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         $data = $this->getContentData($content);
         $page = new LoftyIDXQuickSearchPage('module/md_widget_quick_search/index', [
             'shortcode_config'=> [
-                'layout'=> $data['layout'],
-                'meta'=> $data['meta'],
-                'quick_listing_filters'=>explode(",", $data['quick_listing_filters']),
+                'layout'=> $data['layout'] ?? null,
+                'meta'=> $data['meta'] ?? null,
+                'quick_listing_filters'=>explode(",", $data['quick_listing_filters'] ?? ''),
                 'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
-                    'condition' => $data['conditions'],
-                    'timezone' => $data['timezone'],
-                    'sort' => $data['sort']
+                    'condition' => $data['conditions'] ?? null,
+                    'timezone' => $data['timezone'] ?? null,
+                    'sort' => $data['sort'] ?? null
                 ]),
             ]
         ]);
@@ -91,12 +91,12 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         $data = $this->getContentData($content);
         $page = new LoftyIDXListingPage('module/md_result_listing/index', [
             'shortcode_config'=> [
-               'layout'=>$data['layout'],
-               'meta'=> $data['meta'],
+               'layout'=>$data['layout'] ?? null,
+               'meta'=> $data['meta'] ?? null,
                'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
-                    'condition' => $data['conditions'],
-                    'timezone' => $data['timezone'],
-                    'sort' => $data['sort']
+                    'condition' => $data['conditions'] ?? null,
+                    'timezone' => $data['timezone'] ?? null,
+                    'sort' => $data['sort'] ?? null
                ]),
             ],
             'is_sold_page'=> true
@@ -111,13 +111,13 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
       $data = $this->getContentData($content);
       $page = new LoftyIDXFeatureListingPage('module/md_feature_listing/index', [
           'shortcode_config'=> [
-                'layout'=> $data['layout'],
-                'layout_config'=>$data['layout_config'],
-                'meta'=> $data['meta'],
+                'layout'=> $data['layout'] ?? null,
+                'layout_config'=>$data['layout_config'] ?? null,
+                'meta'=> $data['meta'] ?? null,
                 'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
-                    'condition' => $data['conditions'],
-                    'timezone' => $data['timezone'],
-                    'sort' => $data['sort']
+                    'condition' => $data['conditions'] ?? null,
+                    'timezone' => $data['timezone'] ?? null,
+                    'sort' => $data['sort'] ?? null
                 ]),
           ]
       ]);
@@ -130,15 +130,15 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
       $data = $this->getContentData($content);
       $page = new LoftyIDXMarketReportPage('module/md_market_report/index', [
         'shortcode_config'=> [
-            'title'=> $data['title'],
-            'location'=>$data['location'],
-            'show_new'=>$data['show_new'],
-            'show_pending'=>$data['show_pending'],
-            'show_sold'=>$data['show_sold'],
-            'meta'=> $data['meta'],
+            'title'=> $data['title'] ?? null,
+            'location'=>$data['location'] ?? null,
+            'show_new'=>$data['show_new'] ?? null,
+            'show_pending'=>$data['show_pending'] ?? null,
+            'show_sold'=>$data['show_sold'] ?? null,
+            'meta'=> $data['meta'] ?? null,
             'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
-                'condition' => $data['conditions'],
-                'timezone' => $data['timezone'],
+                'condition' => $data['conditions'] ?? null,
+                'timezone' => $data['timezone'] ?? null,
                 'sort' => 'RELEVANCE'
             ]),
         ]
@@ -152,14 +152,14 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         $data = $this->getContentData($content);
         $page = new LoftyIDXHomeValuationPage('module/md_home_valuation/index', [
             'shortcode_config' => [
-                'imgUrl'=>$data['img_url'],
+                'imgUrl'=>$data['img_url'] ?? null,
                 'config'=>[
-                   'step1'=> $data['step1'],
-                   'step2'=> $data['step2'],
-                   'step3'=> $data['step3'],
+                   'step1'=> $data['step1'] ?? null,
+                   'step2'=> $data['step2'] ?? null,
+                   'step3'=> $data['step3'] ?? null,
                 ],
-                'meta'=> $data['meta'],
-                'submitJs'=> $data['submitJs'],
+                'meta'=> $data['meta'] ?? null,
+                'submitJs'=> $data['submitJs'] ?? null,
             ]
         ]);
         wp_enqueue_style('lofty-common');
@@ -168,6 +168,11 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
     }
     public function getContentData($content = '')
     {
+        // Return empty array if content is empty or null
+        if (empty($content)) {
+            return [];
+        }
+        
         $json_string = html_entity_decode($content, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $json_string = wp_kses($json_string, [
             'meta'=> ['name'=> [], 'content'=> [], 'itemprop'=>[], 'property'=>[]],
@@ -180,8 +185,12 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         }, $json_string);
         $json_string = str_replace(['[[', ']]'], '', $json_string);
         $json_string = trim($json_string);
-        $json_string = str_replace(['“', '”'], '"', $json_string);
-        $json_string = str_replace(['‘', '’', '\'', '\''], '\'', $json_string);
-        return json_decode($json_string, true);
+        $json_string = str_replace(["\xe2\x80\x9c", "\xe2\x80\x9d"], '"', $json_string);
+        $json_string = str_replace(["\xe2\x80\x98", "\xe2\x80\x99", "\xe2\x80\x98", "\xe2\x80\x99"], "'", $json_string);
+        
+        $decoded = json_decode($json_string, true);
+        
+        // Return empty array if JSON decoding failed
+        return is_array($decoded) ? $decoded : [];
     }
 }

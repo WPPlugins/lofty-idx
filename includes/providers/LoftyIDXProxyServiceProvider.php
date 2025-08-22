@@ -34,7 +34,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         add_action('wp_ajax_lofty_idx', [$this, 'handle_request']);
 
         //  Handling of non-logged in users Ajax ask
-        add_action('wp_ajax_nopriv_lofty_idx', [$this, 'handle_request']);
+       // add_action('wp_ajax_nopriv_lofty_idx', [$this, 'handle_request']);
 
         add_action('wp_ajax_lofty_idx_api', [$this, 'api_request_proxy']);
 
@@ -141,18 +141,34 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
 
             if ($request_method === 'get') {
                 $url = add_query_arg($args, $url);
+                
+                // Check cache first
                 $cacheData = LoftyIDXApiCache::getApiCacheData($path);
-                if($cacheData === false) {
-                    $response = wp_remote_get($url, [
-                        'headers' => $default_headers,
-                        'timeout' => 30,
-                    ]);
-                    if (isset($response['response']['code']) && $response['response']['code'] == 200) {
-                        LoftyIDXApiCache::setApiCacheData($path, $response);
+                if($cacheData !== false) {
+                    // Check if it's an error response cache
+                    if (isset($cacheData['is_error']) && $cacheData['is_error'] === true) {
+                        return $this->fail('API temporarily unavailable');
                     }
-                    return $this->handle_response($response);
+                    // It's a valid cached response, use it
+                    return $this->handle_response($cacheData);
                 }
-                return $this->handle_response($cacheData);
+                
+                // No cache, make the API call
+                $response = wp_remote_get($url, [
+                    'headers' => $default_headers,
+                    'timeout' => 30,
+                ]);
+                
+                if (isset($response['response']['code']) && $response['response']['code'] == 200) {
+                    LoftyIDXApiCache::setApiCacheData($path, $response, 3600);
+                } else {
+                    if(!LOFTY_IS_DEV){
+                        // Cache the error for a short time (5 minutes) to prevent repeated API calls
+                        $errorCache = ['is_error' => true, 'timestamp' => time()];
+                        LoftyIDXApiCache::setApiCacheData($path, $errorCache, 300);
+                    }
+                }
+                return $this->handle_response($response);
             } elseif ($request_method === 'post') {
                 $response = wp_remote_post($url, [
                     'headers' => $default_headers, 
@@ -180,6 +196,10 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
     }
     function add_internal_routes_to_menu()
     {
+        // Check if auto-set primary menu is enabled
+        $settings = get_option('lofty_idx_settings', []);
+        $auto_set_primary = isset($settings['lofty_idx_auto_set_primary_menu']) ? $settings['lofty_idx_auto_set_primary_menu'] : '1'; // Default to enabled for backward compatibility
+        
         // First, check if a menu exists or create one
         $menu_name = 'Lofty IDX';
         $menu_exists = wp_get_nav_menu_object($menu_name);
@@ -240,10 +260,12 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
             }
         }
 
-        // set this menu as a theme location, as primary menu
-        $locations = get_theme_mod('nav_menu_locations');
-        $locations['primary-menu'] = $menu_id;
-        set_theme_mod('nav_menu_locations', $locations);
+        // Only set this menu as primary menu if the setting is enabled
+        if ($auto_set_primary === '1') {
+            $locations = get_theme_mod('nav_menu_locations');
+            $locations['primary-menu'] = $menu_id;
+            set_theme_mod('nav_menu_locations', $locations);
+        }
     }
 
     public function get_data($path, $args = [])
@@ -261,11 +283,31 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         }
         unset($args['path']);
         $url = add_query_arg($args, $url);
-        $response = LoftyIDXApiCache::getApiCacheData($path);
-        if($response === false) {
-            $response = wp_remote_get($url, ['headers' => $default_headers, 'timeout'=> 30]);
+        
+        // Check cache first
+        $cachedResponse = LoftyIDXApiCache::getApiCacheData($path);
+        if($cachedResponse !== false) {
+            // Check if it's an error response cache
+            if (isset($cachedResponse['is_error']) && $cachedResponse['is_error'] === true) {
+                return false;
+            }
+            // It's a valid cached response, use it
+            if (is_wp_error($cachedResponse) || $cachedResponse['response']['code'] != 200) {
+                return false;
+            }
+            $body = wp_remote_retrieve_body($cachedResponse);
+            return json_decode($body, true);
         }
+        
+        // No cache, make the API call
+        $response = wp_remote_get($url, ['headers' => $default_headers, 'timeout'=> 30]);
+        
         if (is_wp_error($response) || $response['response']['code'] != 200) {
+            // Cache the error for a short time (5 minutes) to prevent repeated API calls
+            $errorCache = ['is_error' => true, 'timestamp' => time()];
+            if(!LOFTY_IS_DEV){
+                LoftyIDXApiCache::setApiCacheData($path, $errorCache, 60);
+            }
             return false;
         }
         if ($hasApiKey) {

@@ -1,5 +1,5 @@
 <template>
-  <div class="lofty-admin-container">
+  <div class="lofty-admin-container lofty-reset-style">
     <main class="main-content">
       <header>
         <h1>Customization</h1>

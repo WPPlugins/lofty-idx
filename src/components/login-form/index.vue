@@ -1,5 +1,5 @@
 <template>
-  <div class="login-form-view">
+  <div class="login-form-view lofty-reset-style">
     <div v-show="type==='register'">
       <p class="sign-title">{{ title }}</p>
       <div class="sign-desc">{{loginSetting.description}}</div>
@@ -46,7 +46,7 @@
       </div>
     </div>
     <div class="change-login-type">
-      <div v-show="type==='register'">Already have an account? <span class="lofty-link" @click="type='login'">Sign ln</span></div>
+      <div v-show="type==='register'">Already have an account? <span class="lofty-link" @click="type='login'">Sign In</span></div>
       <div v-show="type==='login'">New here? <span class="lofty-link" @click="type='register'">Create an account</span></div>
     </div>
   </div>
@@ -234,7 +234,16 @@ async function threePartyLogin(user) {
 
 </script>
 <style lang="scss">
-.sign-title {
+.login-form-view {
+  width: 400px;
+  padding: 30px;
+  background: #fff;
+  @media (max-width: 600px) {
+    width: calc(100vw - 30px);
+    padding: 15px;
+    margin: 0 auto;
+  }
+  .sign-title {
   font-size: 22px;
   font-weight: 700;
   font-family: 'font-play-bold';
@@ -251,16 +260,7 @@ async function threePartyLogin(user) {
   line-height: 18px;
   color: rgb(80, 80, 80);
 }
-.login-form-view {
-  width: 400px;
-  padding: 30px;
-  background: #fff;
-  @media (max-width: 600px) {
-    width: calc(100vw - 30px);
-    padding: 15px;
-    margin: 0 auto;
-  }
-}
+
 .input-item {
   margin-top: 10px;
   border: 1px solid #dadada;
@@ -387,4 +387,6 @@ async function threePartyLogin(user) {
   font-size: 14px;
   color: rgb(80,80,80);
 }
+}
+
 </style>

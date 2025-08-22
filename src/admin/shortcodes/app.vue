@@ -1,5 +1,5 @@
 <template>
-  <div class="lofty-admin-container">
+  <div class="lofty-admin-container lofty-reset-style">
     <SideMenu :menuSections="Menus" @menuItemClick="menuItemClick" />
     <main class="main-content">
       <component :is="componentName" />

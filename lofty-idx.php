@@ -4,7 +4,7 @@
  * Plugin Name: Lofty IDX
  * Description: A powerful WordPress plugin that integrates IDX/MLS property listings.
  * Author: loftylisting
- * Version: 1.5.9
+ * Version: 1.6.0
  * License: GPLv2 or later
  * License URI: http://www.gnu.org/licenses/gpl-2.0.html
  */
@@ -41,10 +41,17 @@ define('LOFTY_BUILD_ID', isset($_ENV['LOFTY_BUILD_ID']) ? sanitize_text_field($_
 define('LOFTY_CURRENCY_SYMBOL', isset($_ENV['LOFTY_CURRENCY_SYMBOL']) ? sanitize_text_field($_ENV['LOFTY_CURRENCY_SYMBOL']) : '$');
 define('LOFTY_LANGUAGE', isset($_ENV['LOFTY_LANGUAGE']) ? sanitize_text_field($_ENV['LOFTY_LANGUAGE']) : 'en');
 
-define('LOFTY_IDX_VERSION', '1.5.9');
+define('LOFTY_IDX_VERSION', '1.6.0');
 
 define('LOFTY_IDX_PATH', plugin_dir_path(__FILE__));
 define('LOFTY_IDX_URL', plugin_dir_url(__FILE__));
+
+// Development mode - read from environment, default to false if not set
+define('LOFTY_IS_DEV', 
+    isset($_ENV['LOFTY_IS_DEV']) 
+        ? filter_var($_ENV['LOFTY_IS_DEV'], FILTER_VALIDATE_BOOLEAN) 
+        : false
+);
 
 // Template cache - read from environment, default to true if not set
 define('LOFTY_ENABLE_TEMPLATE_CACHE', 

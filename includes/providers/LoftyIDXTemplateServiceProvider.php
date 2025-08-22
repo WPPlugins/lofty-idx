@@ -25,9 +25,12 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
     {
         $is_dev_mode = defined('LOFTY_ENABLE_TEMPLATE_CACHE') && LOFTY_ENABLE_TEMPLATE_CACHE;
 
+        // Get cache path from configuration, with fallback to plugin directory
+        $cache_path = $this->getCachePath();
+
         $loader = new FilesystemLoader(LOFTY_IDX_PATH . 'templates');
         $this->viewer = new Environment($loader, [
-            'cache' => LOFTY_IDX_PATH . 'cache',
+            'cache' => $cache_path,
             'auto_reload' => $is_dev_mode,
             'debug' => $is_dev_mode
         ]);
@@ -36,6 +39,84 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
         $this->viewer->addExtension(new LoftyIDXTwigScriptExtension($this->viewer));
 
         return $this->viewer;
+    }
+
+    /**
+     * Get the template cache path, ensuring it exists and is writable
+     * @return string The cache path to use
+     */
+    private function getCachePath()
+    {
+        // Get cache path from WordPress settings
+        $settings = get_option('lofty_idx_settings', []);
+        $custom_cache_path = isset($settings['lofty_idx_template_cache_path']) && !empty($settings['lofty_idx_template_cache_path']) 
+            ? trim($settings['lofty_idx_template_cache_path']) 
+            : '';
+
+        $primary_cache_path = !empty($custom_cache_path) ? $custom_cache_path : LOFTY_IDX_PATH . 'cache';
+        $fallback_cache_path = LOFTY_IDX_PATH . 'cache';
+
+        // Try to use the primary cache path
+        if ($this->ensureCacheDirectory($primary_cache_path)) {
+            return $primary_cache_path;
+        }
+
+        // If primary path fails, try wp-content/cache/lofty-idx as fallback
+        $wp_content_cache = WP_CONTENT_DIR . '/cache/lofty-idx';
+        if ($this->ensureCacheDirectory($wp_content_cache)) {
+            return $wp_content_cache;
+        }
+
+        // Final fallback to plugin directory
+        if ($this->ensureCacheDirectory($fallback_cache_path)) {
+            return $fallback_cache_path;
+        }
+
+        // If all else fails, disable cache by returning false
+        return false;
+    }
+
+    /**
+     * Ensure cache directory exists and is writable
+     * @param string $path The directory path to check/create
+     * @return bool True if directory is ready to use, false otherwise
+     */
+    private function ensureCacheDirectory($path)
+    {
+        try {
+            // Check if directory exists
+            if (!is_dir($path)) {
+                // Try to create the directory
+                if (!wp_mkdir_p($path)) {
+                    return false;
+                }
+            }
+
+            // Check if directory is writable
+            if (!is_writable($path)) {
+                return false;
+            }
+
+            // Create .htaccess file to protect cache directory
+            $htaccess_file = $path . '/.htaccess';
+            if (!file_exists($htaccess_file)) {
+                $htaccess_content = "# Lofty IDX Template Cache\n";
+                $htaccess_content .= "# Deny access to cache files\n";
+                $htaccess_content .= "<Files \"*\">\n";
+                $htaccess_content .= "    Require all denied\n";
+                $htaccess_content .= "</Files>\n";
+                
+                file_put_contents($htaccess_file, $htaccess_content);
+            }
+
+            return true;
+        } catch (Exception $e) {
+            // Log error if logging is available
+            if (function_exists('error_log')) {
+                error_log('Lofty IDX: Failed to setup cache directory: ' . $e->getMessage());
+            }
+            return false;
+        }
     }
 
     public function register()
@@ -75,9 +156,16 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
         add_filter('query_vars', [$this, 'register_query_vars']);
         add_filter('template_include', array($this, 'template_load'));
         add_action('wp_head', array($this, 'set_header'));
-        add_action('lofty_idx_flush_rewrite_rules', [$this, 'add_rewrite_rules']);
-        add_action('after_switch_theme', [$this, 'add_rewrite_rules']);
-        add_action('lofty_idx_uninstall_rewrite_rules', [$this, 'mlp_deactivate_plugin']);
+        
+        // Check for pending flush on each page load
+        add_action('wp_loaded', [$this, 'check_and_flush_rewrite_rules']);
+        
+        // Set flush flags instead of immediate flushing
+        // This avoids timing issues where deactivation hooks run after init actions
+        add_action('lofty_idx_flush_rewrite_rules', [$this, 'set_flush_flag']);
+        add_action('lofty_idx_uninstall_rewrite_rules', [$this, 'set_flush_flag']);
+        add_action('after_switch_theme', [$this, 'set_flush_flag']);
+        
         add_action('admin_enqueue_scripts', [$this, 'add_custom_scripts'], 1);  // for admin
         add_action('wp_enqueue_scripts', [$this, 'add_custom_scripts'], 1); // for frontend
     }
@@ -229,6 +317,7 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
                 return;
             }
         }
+        
         $routes = LoftyIDXRouter::getRoutes();
         foreach ($routes as $route) {
             add_rewrite_rule(
@@ -237,7 +326,7 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
                 'top'
             );
         }
-        flush_rewrite_rules();
+        // Don't flush on every page load - only when really needed
     }
 
     public function register_query_vars($vars)
@@ -249,8 +338,29 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
         return $vars;
     }
 
-    public function mlp_deactivate_plugin()
+    /**
+     * Set a flag to indicate that rewrite rules should be flushed on next page load
+     * 
+     * This delayed approach solves timing issues where plugin deactivation hooks
+     * run after the init action (when add_rewrite_rule() calls happen).
+     * Instead of immediate flush, we set a flag and flush on next page load.
+     */
+    public function set_flush_flag()
     {
-        flush_rewrite_rules();
+        update_option('lofty_idx_needs_rewrite_flush', true);
+    }
+
+    /**
+     * Check if rewrite rules need to be flushed and do it if needed
+     * 
+     * This runs on wp_loaded hook to ensure all rewrite rules are added
+     * before we flush them. The flag is reset after successful flush.
+     */
+    public function check_and_flush_rewrite_rules()
+    {
+        if (get_option('lofty_idx_needs_rewrite_flush')) {
+            flush_rewrite_rules();
+            delete_option('lofty_idx_needs_rewrite_flush');
+        }
     }
 }

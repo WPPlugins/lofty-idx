@@ -1,5 +1,5 @@
 <template>
-  <div class="lofty-feature-listing-gallery">
+  <div class="lofty-feature-listing-gallery" v-if="list.length > 0">
     <img class="img-background" :src="backgroundImage" alt="" />
     <div class="mask"></div>
     <div class="gallery-house-content">
@@ -25,6 +25,12 @@
       {{ moreText }}
     </div>
   </div>
+  <div v-else class="lofty-feature-listing-gallery-empty">
+    <div class="lofty-no-listing">
+      <i class="lofty_iconfont lofty-icon-house_02"></i>
+      <div class="no-listing-text">No Listing Found</div>
+    </div>
+  </div>
 </template>
 
 <script setup>
@@ -37,6 +43,17 @@ const { list, showMore, moreText, moreClick } = store[id];
 const backgroundImage = LoftyIdxUtils.static_url(BgImage);
 </script>
 <style lang="scss">
+.lofty-feature-listing-gallery-empty{
+  width: 100%;
+  height: 535px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  @include media-600 {
+    padding-top: 40px;
+    height: 400px;
+  }
+}
 .lofty-feature-listing-gallery {
   position: relative;
   padding-top: 80px;
