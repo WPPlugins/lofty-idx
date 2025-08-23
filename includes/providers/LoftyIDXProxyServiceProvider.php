@@ -94,6 +94,9 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
             $request_method = strtolower(sanitize_key($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 
             if($request_method === 'post' && trim($path, '/') === 'token/key/check'){
+                if (!current_user_can('manage_options') ) {
+                    return $this->fail('permission denied');
+                }
                 return $this->updateApiKey($params);
             }
 
