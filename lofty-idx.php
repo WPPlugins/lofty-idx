@@ -4,7 +4,7 @@
  * Plugin Name: Lofty IDX
  * Description: A powerful WordPress plugin that integrates IDX/MLS property listings.
  * Author: loftylisting
- * Version: 1.6.2
+ * Version: 1.6.3
  * License: GPLv2 or later
  * License URI: http://www.gnu.org/licenses/gpl-2.0.html
  */
@@ -41,7 +41,7 @@ define('LOFTY_BUILD_ID', isset($_ENV['LOFTY_BUILD_ID']) ? sanitize_text_field($_
 define('LOFTY_CURRENCY_SYMBOL', isset($_ENV['LOFTY_CURRENCY_SYMBOL']) ? sanitize_text_field($_ENV['LOFTY_CURRENCY_SYMBOL']) : '$');
 define('LOFTY_LANGUAGE', isset($_ENV['LOFTY_LANGUAGE']) ? sanitize_text_field($_ENV['LOFTY_LANGUAGE']) : 'en');
 
-define('LOFTY_IDX_VERSION', '1.6.2');
+define('LOFTY_IDX_VERSION', '1.6.3');
 
 define('LOFTY_IDX_PATH', plugin_dir_path(__FILE__));
 define('LOFTY_IDX_URL', plugin_dir_url(__FILE__));
@@ -58,6 +58,25 @@ define('LOFTY_ENABLE_TEMPLATE_CACHE',
     isset($_ENV['LOFTY_ENABLE_TEMPLATE_CACHE']) 
         ? filter_var($_ENV['LOFTY_ENABLE_TEMPLATE_CACHE'], FILTER_VALIDATE_BOOLEAN) 
         : true
+);
+
+// Template cache path - read from environment for developer control only
+// This prevents users from setting dangerous cache paths through UI
+//
+// Usage in .env file:
+// LOFTY_TEMPLATE_CACHE_PATH=/path/to/custom/cache/directory
+// LOFTY_TEMPLATE_CACHE_PATH=wp-content/cache/my-custom-cache  (relative path)
+//
+// Examples:
+// - For shared hosting: LOFTY_TEMPLATE_CACHE_PATH=/tmp/lofty-cache
+// - For custom location: LOFTY_TEMPLATE_CACHE_PATH=wp-content/lofty-cache
+// - Leave empty to use default plugin cache directory
+//
+// SECURITY: Paths are still validated to prevent dangerous locations
+define('LOFTY_TEMPLATE_CACHE_PATH', 
+    isset($_ENV['LOFTY_TEMPLATE_CACHE_PATH']) 
+        ? sanitize_text_field($_ENV['LOFTY_TEMPLATE_CACHE_PATH']) 
+        : ''
 );
 
 // Customization env

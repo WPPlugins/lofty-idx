@@ -45,16 +45,22 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
      * Get the template cache path, ensuring it exists and is writable
      * @return string The cache path to use
      */
-    private function getCachePath()
+    public function getCachePath()
     {
-        // Get cache path from WordPress settings
-        $settings = get_option('lofty_idx_settings', []);
-        $custom_cache_path = isset($settings['lofty_idx_template_cache_path']) && !empty($settings['lofty_idx_template_cache_path']) 
-            ? trim($settings['lofty_idx_template_cache_path']) 
-            : '';
-
-        $primary_cache_path = !empty($custom_cache_path) ? $custom_cache_path : LOFTY_IDX_PATH . 'cache';
-        $fallback_cache_path = LOFTY_IDX_PATH . 'cache';
+        // Use cache path from environment variable if configured
+        $custom_cache_path = !empty(LOFTY_TEMPLATE_CACHE_PATH) ? trim(LOFTY_TEMPLATE_CACHE_PATH) : '';
+        
+        // Determine primary cache path
+        if (!empty($custom_cache_path)) {
+            // Handle both absolute and relative paths from environment
+            if ($this->isAbsolutePath($custom_cache_path)) {
+                $primary_cache_path = wp_normalize_path($custom_cache_path);
+            } else {
+                $primary_cache_path = wp_normalize_path(ABSPATH . ltrim($custom_cache_path, '/'));
+            }
+        } else {
+            $primary_cache_path = LOFTY_IDX_PATH . 'cache';
+        }
 
         // Try to use the primary cache path
         if ($this->ensureCacheDirectory($primary_cache_path)) {
@@ -68,12 +74,24 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
         }
 
         // Final fallback to plugin directory
+        $fallback_cache_path = LOFTY_IDX_PATH . 'cache';
         if ($this->ensureCacheDirectory($fallback_cache_path)) {
             return $fallback_cache_path;
         }
 
         // If all else fails, disable cache by returning false
         return false;
+    }
+
+    /**
+     * Checks if a path is absolute.
+     * @param string $path The path to check.
+     * @return bool True if absolute, false otherwise.
+     */
+    private function isAbsolutePath($path)
+    {
+        // Check if path starts with a slash or a drive letter (Windows)
+        return (strpos($path, '/') === 0 || (strpos($path, ':') !== false && strpos($path, ':') === 1));
     }
 
     /**

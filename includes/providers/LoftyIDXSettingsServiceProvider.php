@@ -4,7 +4,6 @@ namespace LoftyIDX\includes\providers;
 
 use LoftyIDX\includes\LoftyIDXHelpers;
 use LoftyIDX\includes\LoftyIDXFacades;
-use LoftyIDX\includes\pages\LoftyIDXPage;
 use LoftyIDX\includes\common\LoftyIDXApiCache;
 defined('ABSPATH') || exit;
 
@@ -105,14 +104,8 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
       'lofty-idx-settings-admin', // page
       'lofty_idx_settings_section' // section
     );
-
-    add_settings_field(
-      'lofty_idx_template_cache_path', // id
-      'Template Cache Path', // title
-      array($this, 'lofty_idx_template_cache_path_callback'), // callback
-      'lofty-idx-settings-admin', // page
-      'lofty_idx_settings_section' // section
-    );
+    // Cache path is now only configurable through .env file by developers
+    // No UI field needed for security reasons
   }
 
   public function register_menus_locations()
@@ -158,44 +151,8 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
     // Handle auto set primary menu setting
     $values['lofty_idx_auto_set_primary_menu'] = isset($input['lofty_idx_auto_set_primary_menu']) ? '1' : '0';
     
-    // Handle template cache path setting
-    if (isset($input['lofty_idx_template_cache_path'])) {
-      $cache_path = sanitize_text_field(trim($input['lofty_idx_template_cache_path']));
-      
-      if (!empty($cache_path)) {
-        // Validate the cache path
-        if ($this->validateCachePath($cache_path)) {
-          $values['lofty_idx_template_cache_path'] = $cache_path;
-          
-          // Clear existing template cache if path changed
-          $current_settings = get_option('lofty_idx_settings', []);
-          $current_path = $current_settings['lofty_idx_template_cache_path'] ?? '';
-          if ($current_path !== $cache_path) {
-            $this->clearTemplateCache();
-          }
-          
-          add_settings_error(
-            'lofty_idx_settings',
-            'cache_path_success',
-            'Template cache path validated successfully: ' . $cache_path,
-            'updated'
-          );
-        } else {
-          add_settings_error(
-            'lofty_idx_settings',
-            'cache_path_error',
-            'The specified cache path is not writable or cannot be created: ' . $cache_path . '. Using default cache directory instead.',
-            'error'
-          );
-          // Don't save the invalid path, keep the previous value or empty
-          $current_settings = get_option('lofty_idx_settings', []);
-          $values['lofty_idx_template_cache_path'] = $current_settings['lofty_idx_template_cache_path'] ?? '';
-        }
-      } else {
-        // Empty path means use default
-        $values['lofty_idx_template_cache_path'] = '';
-      }
-    }
+    // Cache path is now only configurable through .env file by developers
+    // No user input validation needed
     
     return $values;
   }
@@ -219,34 +176,31 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
         );
     }
 
-    function lofty_idx_template_cache_path_callback() {
-        $options = get_option('lofty_idx_settings', []);
-        $cache_path = isset($options['lofty_idx_template_cache_path']) ? esc_attr($options['lofty_idx_template_cache_path']) : '';
-        $default_path = LOFTY_IDX_PATH . 'cache';
-        $wp_content_path = WP_CONTENT_DIR . '/cache/lofty-idx';
-        
-        printf(
-            '<input type="text" id="lofty_idx_template_cache_path" name="lofty_idx_settings[lofty_idx_template_cache_path]" value="%s" class="regular-text" placeholder="%s" />
-            <p class="description">
-                Custom path for template cache files. Leave empty to use default plugin cache directory.<br/>
-                <strong>Suggested paths:</strong><br/>
-                • Default: <code>%s</code><br/>
-                • Recommended: <code>%s</code><br/>
-                • Custom: <code>/path/to/your/cache/directory</code><br/>
-                <em>Note: The directory must be writable by the web server.</em>
-            </p>',
-            $cache_path,
-            $default_path,
-            $default_path,
-            $wp_content_path
-        );
-    }
+
 
   public function settings_section_info()
   {
     echo '<p>Configure Lofty IDX plugin settings below.</p>';
+    
+    // Show current cache path information using the template service provider
+    $template_service = $this->container->services['template'] ?? null;
+    if ($template_service) {
+      $current_cache_path = $template_service->getCachePath();
+      if ($current_cache_path) {
+        echo '<div class="notice notice-info inline">';
+        echo '<p><strong>Current Template Cache Path:</strong> <code>' . esc_html($current_cache_path) . '</code></p>';
+        echo '</div>';
+      }
+    }
+    
     echo '<div class="notice notice-info inline">';
-    echo '<p><strong>Template Cache Path:</strong> For shared hosting or multi-server environments, you can specify a custom cache directory outside the plugin folder. This is useful when the plugin directory has restricted write access or when you need to share cache between multiple servers.</p>';
+    echo '<p><strong>Developer Configuration:</strong> Template cache path can be customized through the <code>.env</code> file using <code>LOFTY_TEMPLATE_CACHE_PATH</code> variable.</p>';
+    echo '<p><strong>Examples:</strong></p>';
+    echo '<p>';
+    echo '• Absolute path: <code>LOFTY_TEMPLATE_CACHE_PATH=/tmp/lofty-cache</code><br/>';
+    echo '• Relative path: <code>LOFTY_TEMPLATE_CACHE_PATH=wp-content/cache/lofty-idx</code><br/>';
+    echo '• Leave empty for default: <code># LOFTY_TEMPLATE_CACHE_PATH=</code>';
+    echo '</p>';
     echo '</div>';
   }
 
@@ -421,50 +375,6 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
   }
 
   /**
-   * Validates if a directory is writable and can be created.
-   * @param string $path The path to validate.
-   * @return bool True if writable, false otherwise.
-   */
-  private function validateCachePath($path)
-  {
-    // If path is empty, use default
-    if (empty($path)) {
-      return true;
-    }
-
-    // Handle both absolute and relative paths
-    if ($this->isAbsolutePath($path)) {
-      $absolute_path = wp_normalize_path($path);
-    } else {
-      // Relative paths are relative to ABSPATH
-      $absolute_path = wp_normalize_path(ABSPATH . ltrim($path, '/'));
-    }
-
-    // Check if directory exists and is writable
-    if (is_dir($absolute_path)) {
-      return is_writable($absolute_path);
-    }
-
-    // Get parent directory to check if we can create the directory
-    $parent_dir = dirname($absolute_path);
-    if (!is_dir($parent_dir) || !is_writable($parent_dir)) {
-      return false;
-    }
-
-    // Attempt to create directory
-    if (wp_mkdir_p($absolute_path)) {
-      $is_writable = is_writable($absolute_path);
-      // Clean up test directory if we created it for validation
-      if ($is_writable && !file_exists($absolute_path . '/.gitkeep')) {
-        rmdir($absolute_path);
-      }
-      return $is_writable;
-    }
-
-    return false;
-  }
-
-  /**
    * Checks if a path is absolute.
    * @param string $path The path to check.
    * @return bool True if absolute, false otherwise.
@@ -478,62 +388,4 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
     return false;
   }
 
-  /**
-   * Clears the template cache directory.
-   * This is called when cache path settings change.
-   */
-  private function clearTemplateCache()
-  {
-    try {
-      // Get current cache paths to clear
-      $paths_to_clear = [
-        LOFTY_IDX_PATH . 'cache',
-        WP_CONTENT_DIR . '/cache/lofty-idx'
-      ];
-
-      // Add custom path if it exists in current settings
-      $current_settings = get_option('lofty_idx_settings', []);
-      $custom_path = $current_settings['lofty_idx_template_cache_path'] ?? '';
-      if (!empty($custom_path)) {
-        if ($this->isAbsolutePath($custom_path)) {
-          $paths_to_clear[] = wp_normalize_path($custom_path);
-        } else {
-          $paths_to_clear[] = wp_normalize_path(ABSPATH . ltrim($custom_path, '/'));
-        }
-      }
-
-      foreach ($paths_to_clear as $cache_path) {
-        if (is_dir($cache_path)) {
-          $this->recursiveRemoveDirectory($cache_path);
-        }
-      }
-    } catch (Exception $e) {
-      // Silently fail cache clearing, it's not critical
-      error_log('Lofty IDX: Failed to clear template cache: ' . $e->getMessage());
-    }
-  }
-
-  /**
-   * Recursively removes a directory and its contents.
-   * @param string $dir The directory to remove.
-   */
-  private function recursiveRemoveDirectory($dir)
-  {
-    if (!is_dir($dir)) {
-      return;
-    }
-
-    $files = array_diff(scandir($dir), ['.', '..']);
-    foreach ($files as $file) {
-      $path = $dir . '/' . $file;
-      if (is_dir($path)) {
-        $this->recursiveRemoveDirectory($path);
-      } else {
-        unlink($path);
-      }
-    }
-    
-    // Don't remove the cache directory itself, just its contents
-    // This prevents permission issues when recreating the directory
-  }
 }
