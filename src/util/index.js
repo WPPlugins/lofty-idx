@@ -170,8 +170,8 @@ const util = {
             if(Object.hasOwnProperty.call(obj,a)){
                 if(obj[a] === 'true' || obj[a] === 'false') {
                     obj[a] = obj[a] == 'true' ? true : false;
-                }else if(!isNaN(parseFloat(obj[a]))) {
-                    obj[a]  = parseFloat(obj[a]);
+                }else if(!isNaN(Number(obj[a]))) {
+                    obj[a]  = Number(obj[a]);
                 }
             }
         }
