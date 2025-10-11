@@ -187,13 +187,13 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
     if ($template_service) {
       $current_cache_path = $template_service->getCachePath();
       if ($current_cache_path) {
-        echo '<div class="notice notice-info inline">';
+        echo '<div class="lofty-notice lofty-notice-info inline">';
         echo '<p><strong>Current Template Cache Path:</strong> <code>' . esc_html($current_cache_path) . '</code></p>';
         echo '</div>';
       }
     }
     
-    echo '<div class="notice notice-info inline">';
+    echo '<div class="lofty-notice lofty-notice-info inline">';
     echo '<p><strong>Developer Configuration:</strong> Template cache path can be customized through the <code>.env</code> file using <code>LOFTY_TEMPLATE_CACHE_PATH</code> variable.</p>';
     echo '<p><strong>Examples:</strong></p>';
     echo '<p>';
@@ -321,6 +321,13 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
                   [],
                   LOFTY_IDX_VERSION
               );
+              wp_enqueue_style(
+                'lofty-common',
+                LOFTY_IDX_URL . 'templates/style/lofty-idx-settings.css',
+                [],
+                LOFTY_IDX_VERSION
+              );
+              
           }
       });
   }

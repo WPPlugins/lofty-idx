@@ -1,0 +1,16 @@
+
+.lofty-notice{
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-left-width: 4px;
+    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+    margin: 5px 15px 2px;
+    padding: 1px 12px;
+    &.lofty-notice-info{
+        border-left-color: #72aee6;
+    }
+}
+
+#lofty_idx_api_key{
+    min-height: 120px;
+}
