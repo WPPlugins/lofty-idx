@@ -1,10 +1,10 @@
 {
   "name": "lofty-idx-web",
   "private": true,
-  "version": "1.6.5",
+  "version": "1.6.6",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
+    "dev": "vite",
     "build:online": "vite build --mode production",
     "build:stage": "vite build --mode stage",
     "preview": "vite preview",

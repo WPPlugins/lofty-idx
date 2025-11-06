@@ -1,11 +1,10 @@
 // LoftyIdxUtils registered by backend, don't modify it.
 function static_url(path = '') {
   // auto check dev/prod mode
-  const dev_mode = ['127.0.0.1', 'localhost'].includes(location.hostname)
   if (path.startsWith('/')) {
     path = path.slice(1)
   }
-  if (dev_mode) {
+  if (window._LOFTY_IS_DEV_) {
     return path
   }
   return LoftyIdxUtils.plugin_root_url + 'assets/' + path

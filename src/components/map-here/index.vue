@@ -18,6 +18,27 @@ import ToolMapType from './tools/map-type.vue'
 import { useMap } from './useMap.js'
 import { isMobile } from '@/util'
 provide('isMobile', isMobile)
+const preventDefaultProxy = (event) => {
+    const oldPreventDefault = Event.prototype.preventDefault;
+    Event.prototype.preventDefault = function() {
+      // console.log('preventDefault', this.target);
+        try {
+          if(this.target && this.target.closest){
+            if(this.target.closest('#open_radius_search_form')){
+              return;
+            }
+            if(this.target.closest('.marker-dom')){
+              return;
+            }
+          }
+        } catch (e) {
+            // preventDefault 生效
+            return oldPreventDefault.apply(this, arguments);
+        }
+        // preventDefault 生效
+        return oldPreventDefault.apply(this, arguments);
+    };
+}
 
 const emits = defineEmits(['init'])
 const mapbox = useTemplateRef('mapbox')
@@ -52,6 +73,7 @@ onMounted(() => {
     rootRef.value.style.height = rootRef.value.parentNode.clientHeight || 600 + 'px'
   }
   initMap()
+  preventDefaultProxy();
 })
 provide('mapbox', mapbox)
 

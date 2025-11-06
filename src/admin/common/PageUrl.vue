@@ -26,7 +26,7 @@
 <script setup>
 import {ref, watch} from 'vue';
 import { useCopy } from '@/hooks/useCopy.js'
-
+import { LOFTY_IS_DEV } from '@/const';
 const {initialVal, pageConfig} = defineProps({
   initialVal: String,
   canEdit: {
@@ -46,7 +46,7 @@ const domain=computed(()=> {
     return pageConfig.domain
   }
   // local dev
-  if(['localhost', '127.0.0.1'].includes(location.hostname)) {
+  if(LOFTY_IS_DEV) {
     return location.origin
   }
   return 'https://' + pageConfig.domain

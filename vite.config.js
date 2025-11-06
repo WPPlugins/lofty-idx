@@ -10,8 +10,10 @@ export default defineConfig(({mode,command})=>{
   const region = (process.env.REGION || 'US').toUpperCase();
    mode =  mode|| 'production';
    let envPath = path.resolve(__dirname, `./regions/${region}/.env.${mode}`);
+   let LOFTY_IS_DEV = false;
    if(command == 'serve'){
     envPath = path.resolve(__dirname, `./.env`);
+    LOFTY_IS_DEV = true;
    }
   const env = dotenv.config({path: envPath}).parsed;
 
@@ -20,11 +22,18 @@ export default defineConfig(({mode,command})=>{
   
   return {
     server: {
-      origin: 'http://127.0.0.1:5173',
+      host: true, // This will bind to all network interfaces
+      port: 5173,
+      strictPort: true,
+      cors: true,
+      hmr: {
+        port: 5173
+      }
     },
     define: {
       '_LOFTY_CURRENCY_SYMBOL_': JSON.stringify(env.LOFTY_CURRENCY_SYMBOL || '$'),
       '_LOFTY_VERSION_': JSON.stringify(version),
+      '_LOFTY_IS_DEV_': JSON.stringify(LOFTY_IS_DEV),
     },
     plugins: [
         vue({

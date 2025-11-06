@@ -161,18 +161,8 @@ class LoftyIDXHelpers
     }
 
 
-    public static function loftyAssets($u, $dir)
-    {
-        $HTTP_HOST = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : "";
-        if (LOFTY_IS_DEV) {
-            return 'http://127.0.0.1:8083/' . $u;
-        }
-        return plugins_url($u, $dir) . "?t="  . LOFTY_BUILD_ID;
-    }
-
     public static function loftyVites($u, $dir = '')
     {
-        $HTTP_HOST = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : "";
         if (LOFTY_IS_DEV) {
             return 'http://127.0.0.1:5173/' . $u;
         }
