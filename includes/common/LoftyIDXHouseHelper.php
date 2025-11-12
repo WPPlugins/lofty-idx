@@ -80,22 +80,22 @@ class LoftyIDXHouseHelper
         $format = function ($count, $key) use ($isNeedUnit, $Fixed, $split) {
             return self::numberGFormat($count, $key, ['isNeedUnit' => $isNeedUnit, 'Fixed' => $Fixed, 'split' => $split]);
         };
-        if ($info['propertyType'] == "Vacant Land") {
-            if ($info['totalAvailableAcres'] > 0) {
+        if (isset($info['propertyType']) && $info['propertyType'] == "Vacant Land") {
+            if (isset($info['totalAvailableAcres']) && $info['totalAvailableAcres'] > 0) {
                 $text = $format(
                     $info['totalAvailableAcres'] / (10890 * 4),
                     "common:house.acres"
                 );
             }
         } else {
-            if ($info['sqft'] > 0) {
+            if (isset($info['sqft']) && $info['sqft'] > 0) {
                 $text = $format($info['sqft'], "common:house.sqft");
-            } elseif ($info['totalAvailableAcres'] >= 10890) {
+            } elseif (isset($info['totalAvailableAcres']) && $info['totalAvailableAcres'] >= 10890) {
                 $text = $format(
                     $info['totalAvailableAcres'] / (10890 * 4),
                     "common:house.acresLot"
                 );
-            } elseif ($info['totalAvailableAcres'] > 0 && $info['totalAvailableAcres'] < 10890) {
+            } elseif (isset($info['totalAvailableAcres']) && $info['totalAvailableAcres'] > 0 && $info['totalAvailableAcres'] < 10890) {
                 $text = $format($info['totalAvailableAcres'], "common:house.sqftLot");
             }
         }
@@ -127,7 +127,7 @@ class LoftyIDXHouseHelper
     public static function get_bed_bath_sqft_text($info)
     {
         //  $bedroomsText . $bathroomsText . $sqftText
-        return self::get_bed_text($info["bedrooms"]) . self::get_bath_text($info["bathrooms"]) . self::get_sqft_text($info);
+        return self::get_bed_text(isset($info["bedrooms"]) ? $info["bedrooms"] : null) . self::get_bath_text(isset($info["bathrooms"]) ? $info["bathrooms"] : null) . self::get_sqft_text($info);
     }
 
     public static function get_trend($soldPrice, $price)
@@ -191,10 +191,10 @@ class LoftyIDXHouseHelper
     public static function get_provider_html($template, $info)
     {
         $agentCellPhone = self::format_phone_num(
-            $info["agentCellPhone"]
+            isset($info["agentCellPhone"]) ? $info["agentCellPhone"] : ''
         );
         $agentOfficePhone = self::format_phone_num(
-            $info["agentOfficePhone"]
+            isset($info["agentOfficePhone"]) ? $info["agentOfficePhone"] : ''
         );
         $info["agentCellPhone"] = $agentCellPhone;
         $info["agentOfficePhone"] = $agentOfficePhone;
@@ -271,7 +271,7 @@ class LoftyIDXHouseHelper
         if (empty($mls_list)) {
             $mls_list = [];
         }
-        $mlsOrgId = $data['mlsOrgId'];
+        $mlsOrgId = isset($data['mlsOrgId']) ? $data['mlsOrgId'] : null;
 
         $ids = array_map(function ($o) {
             if (is_array($o)) {
@@ -306,40 +306,40 @@ class LoftyIDXHouseHelper
      */
     public static function format_house($data, $mls_list = null)
     {
-        $mlsOrgHas74 = $data['mlsOrg']['mlsOrgHas74'];
-        $soldProtected = $data['mlsOrg']['soldProtected'] ?? '';
+        $mlsOrgHas74 = isset($data['mlsOrg']['mlsOrgHas74']) ? $data['mlsOrg']['mlsOrgHas74'] : false;
+        $soldProtected = isset($data['mlsOrg']['soldProtected']) ? $data['mlsOrg']['soldProtected'] : '';
         $listingPictures = isset($data['listingPictures']) ? explode('|', $data['listingPictures']) : [];
         $isMobile = LoftyIDXHelpers::is_mobile();
 
         $mlsInfo = self::format_mls_info($data, $mls_list);
         $targetMls = array_filter($mls_list, function($item) use($data) {
-            return $item['id'] === $data['mlsOrg']['id'];
+            return isset($data['mlsOrg']['id']) && $item['id'] === $data['mlsOrg']['id'];
         });
         $targetMls = reset($targetMls);
         $formatted = [
-            'id' => $data['id'],
+            'id' => isset($data['id']) ? $data['id'] : null,
             'detailUrlTarget' => $isMobile ? '_self' : '_blank',
-            'link' => $data['detailLink'],
-            'detailUrl' => $data['detailUrl'],
+            'link' => isset($data['detailLink']) ? $data['detailLink'] : null,
+            'detailUrl' => isset($data['detailUrl']) ? $data['detailUrl'] : null,
             'preview' => $listingPictures[0] ?? '',
-            'status' => $data['listingStatus'],
+            'status' => isset($data['listingStatus']) ? $data['listingStatus'] : null,
             'tour3D' => preg_match('/matterport\.(com|cn)\/show/', sprintf('%s %s', $data['link'] ?? '', $data['chimeVideoLink'] ?? '')),
             'picturesNum' => $data['picturesNum'] ?? 0,
             'collected' => $data['collectStatus'] ?? '',
-            'price' => '$' . number_format($data['price'], 0),
+            'price' => '$' . number_format(isset($data['price']) ? $data['price'] : 0, 0),
             'address' =>  preg_replace('/, */', ', ', $data['address'] ?? ''),
-            'streetAddress' => $data['streetAddress'],
-            'cityAddress' => $data['cityAddress'],
-            'propertyType' => $data['propertyTypeText'] ?? $data['propertyType'],
+            'streetAddress' => isset($data['streetAddress']) ? $data['streetAddress'] : null,
+            'cityAddress' => isset($data['cityAddress']) ? $data['cityAddress'] : null,
+            'propertyType' => $data['propertyTypeText'] ?? (isset($data['propertyType']) ? $data['propertyType'] : null),
             'statusOrigin' => strtolower($data['statusOrigin'] ?? ''), //leased
             'desc' => $data['detailsDescribe'] ?? '',
             'listingPictures' => $data['listingPictures'] ?? '',
             'previewPictures' => $listingPictures,
-            'latitude' => $data['latitude'],
-            'longitude' => $data['longitude'],
-            'showMls' => $mlsOrgHas74 && $data['mlsListingId'],
-            'showSoldPrice' => $targetMls['showSoldPrice'],
-            'mlsid' => $data['mlsListingId'],
+            'latitude' => isset($data['latitude']) ? $data['latitude'] : null,
+            'longitude' => isset($data['longitude']) ? $data['longitude'] : null,
+            'showMls' => $mlsOrgHas74 && (isset($data['mlsListingId']) ? $data['mlsListingId'] : null),
+            'showSoldPrice' => $targetMls ? $targetMls['showSoldPrice'] : false,
+            'mlsid' => isset($data['mlsListingId']) ? $data['mlsListingId'] : null,
             'mlsLogo' => $mlsInfo['mlsLogo'],
             'soldDate' => $data['soldDate'] ?? null,
             'mlsOrgHas74' => $mlsOrgHas74,
@@ -348,11 +348,11 @@ class LoftyIDXHouseHelper
             'listingSource' => $data['listingSource'] ?? '',
             'nodisclosureDes' => $data['nodisclosureDes'] ?? '',
             'vow' => $soldProtected,
-            'isProtected' => strpos($soldProtected, $data['listingStatus']) !== false,
+            'isProtected' => strpos($soldProtected, isset($data['listingStatus']) ? $data['listingStatus'] : '') !== false,
             'flagText' => $data['flagText'] ?? '',
             'statusText' => $data['listingStatusText'] ?? '',
-            'bedrooms' => $data['bedrooms'],
-            'bathrooms' => $data['bathrooms'],
+            'bedrooms' => isset($data['bedrooms']) ? $data['bedrooms'] : null,
+            'bathrooms' => isset($data['bathrooms']) ? $data['bathrooms'] : null,
             'sqft' => $data['sqft'] ?? 0,
             'provided' => $mlsInfo['provided'],
         ];
@@ -385,7 +385,7 @@ class LoftyIDXHouseHelper
             return $item['id'] === $data['mlsOrg']['id'];
         });
         $targetMls = reset($targetMls);
-        $data['showSoldPrice'] = $targetMls['showSoldPrice'];
+        $data['showSoldPrice'] = $targetMls ? $targetMls['showSoldPrice'] : false;
         $data['isProtected'] = self::get_house_protected($data);
         $data['loginStatus'] = isset($_COOKIE['lofty_idx_lead_id']);
         $data['vowStatus'] = self::$vowStatus;

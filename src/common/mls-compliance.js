@@ -1,13 +1,22 @@
 import { getQueryParams } from '@/util';
+import { getProviderText } from './format/house-format';
 import http from '@/api';
+import { userState } from './sign-log/user';
 
 export const checkMlsCompliance = async function () {
     const params = getQueryParams();
     const { mlsOrgId, complianceCheck } = params;
 
-    // only proceed if both required parameters are present
-    if (!mlsOrgId || !complianceCheck) return;
+    /**
+     * 22000 is the manual listing id - fixed value, it's a our internal data
+     * we'll skip it
+     */
+    if (!mlsOrgId || !complianceCheck || mlsOrgId === 22000) return;
+    getMlsStatus(mlsOrgId);
+};
 
+export const getMlsStatus = async (mlsOrgId) => {
+    if (!mlsOrgId || mlsOrgId === 22000) return;
     try {
         const response = await http.get(`/listing/site-mls/${mlsOrgId}`);
 
@@ -23,3 +32,69 @@ export const checkMlsCompliance = async function () {
         console.error('error', error);
     }
 };
+
+const MLS_ORGS = {
+    BahamasMLS: {
+        id: 878,
+        name: 'BahamasMLS',
+        defaultText: 'Courtesy of: The Bahamas MLS',
+    },
+};
+
+export const SPECIFIC_MLS_ID = [MLS_ORGS.BahamasMLS.id];
+
+const isSpecificMLS = (house, mlsKey) => {
+    if (!house?.mlsOrg?.id) return false;
+    return house.mlsOrg.id === MLS_ORGS[mlsKey].id;
+};
+
+export const getTemplate = (house, officeStatus, templateKey = 'template') => {
+    if (!house || !house.mlsOrg || !house.mlsOrg[templateKey]) return '';
+    if (isSpecificMLS(house, 'BahamasMLS')) {
+        return officeStatus
+            ? getProviderText(house.mlsOrg[templateKey], house)
+            : MLS_ORGS.BahamasMLS.defaultText;
+    }
+    return house.mlsOrg[templateKey];
+};
+
+/**
+ * @param {*} listingManagementType - 10 is office type's value - hard code
+ * @returns
+ */
+
+export const getOfficeStatus = async (
+    listingIds,
+    listingType,
+    listingManagementType = 10
+) => {
+    if (!listingIds || !listingIds.length) {
+        console.warn('listing id is empty in getOfficeStatus');
+        return {};
+    }
+
+    try {
+        const response = await http.post('/listing/mls/checkInOffice', {
+            data: {
+                listingIds,
+                soldFlag: listingType,
+                listingManagementType,
+                userId: userState.agent.id,
+            },
+        });
+
+        if (response.data && typeof response.data === 'object') {
+            return response.data;
+        }
+        return {};
+    } catch (error) {
+        console.error('error call api in getOfficeStatus:', error);
+        return {};
+    }
+};
+
+/**
+ * 1: above - show above the price
+ * 2: under - show below the copy right part
+ * 3: top - show right below the image
+ */

@@ -96,7 +96,7 @@
     {% endif %}
     <div class="lofty-mls-info">
         <div class="lofty-text">
-            <p class="lofty-house-tag">{{ house.mlsOrg.cardTemplate | raw }}</p>
+            <p class="lofty-house-tag" style="display: none">{{ house.mlsOrg.cardTemplate | raw }}</p>
         </div>
         {% if house.mlsOrg.logo %}
         <div class="lofty-mls-logo lofty-pc-mls-logo"><img src="{{ house.mlsOrg.logo }}" alt="{{ house.mlsOrg.name ?? house.mlsOrg.id }}"></div>

@@ -13,35 +13,42 @@ import { autoVow } from '@/common/verify-vow.js';
 import showMlsPop from '@/common/popup-mls.js';
 import { checkMlsCompliance } from '@/common/mls-compliance.js';
 
-autoLogin();
-autoVow();
-userState.initState(() => {
-    listingTrigger();
-    userState.mlsList?.forEach?.((mls) => showMlsPop(mls));
-});
+(async () => {
+    autoLogin();
+    autoVow();
 
-checkMlsCompliance();
+    await userState.initState(() => {
+        listingTrigger();
+        userState.mlsList?.forEach?.((mls) => showMlsPop(mls));
+    });
 
-jQuery('.lofty-listing-page').ready(function () {
-    // when use shortcode, one page may contain multiple modules
-    const modules = document.querySelectorAll('.lofty-listing-page');
-    if (modules.length > 0) {
-        modules.forEach((m) => {
-            const moduleId = m.getAttribute('id');
-            const module = createModule(moduleId);
-            const { id, $ } = module;
-            initStore(module);
-            const config = module.getModuleData();
-            createApp(SearchBar, { id }).mount($('#lofty-listing-search'));
-            createApp(ListingFilter, { id }).mount(
-                $('#lofty_filter_container')
-            );
-            createApp(ListingPagination, { id }).mount(
-                $('#lofty_pagination_container')
-            );
-            if (config.hasMap) {
-                createApp(ListingMap, { id }).mount($('#lofty-map-container'));
-            }
-        });
-    }
-});
+    checkMlsCompliance();
+
+    jQuery('.lofty-listing-page').ready(function () {
+        // when using shortcode, one page may contain multiple modules
+        const modules = document.querySelectorAll('.lofty-listing-page');
+        if (modules.length > 0) {
+            modules.forEach((m) => {
+                const moduleId = m.getAttribute('id');
+                const module = createModule(moduleId);
+                const { id, $ } = module;
+                initStore(module);
+                const config = module.getModuleData();
+
+                createApp(SearchBar, { id }).mount($('#lofty-listing-search'));
+                createApp(ListingFilter, { id }).mount(
+                    $('#lofty_filter_container')
+                );
+                createApp(ListingPagination, { id }).mount(
+                    $('#lofty_pagination_container')
+                );
+
+                if (config.hasMap) {
+                    createApp(ListingMap, { id }).mount(
+                        $('#lofty-map-container')
+                    );
+                }
+            });
+        }
+    });
+})();

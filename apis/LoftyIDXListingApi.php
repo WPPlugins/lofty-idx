@@ -21,7 +21,9 @@ class LoftyIDXListingApi
         if ($params['path'] === urldecode('/search/realTimeListings')) {
             try {
                 $data = [];
-                if (isset($params['listingType']) && $params['listingType'] === 'sold-listing') {
+                $isSoldListing = isset($params['listingType']) && $params['listingType'] === 'sold-listing';
+
+                if ($isSoldListing) {
                     $data = LoftyIDXListingHelper::getSoldListing($params);
                 } else {
                     $data = LoftyIDXListingHelper::getActiveListing($params);
@@ -36,7 +38,7 @@ class LoftyIDXListingApi
                 }
                 $data["listings"] = $data["listings"]??[];
                 $data["currentCount"] = count($data["listings"]??[]);
-                $data["html"] = LoftyIDXListingHelper::render_listing_list($data, self::$mlsList, isset($params['listingType']) && $params['listingType'] === 'sold-listing');
+                $data["html"] = LoftyIDXListingHelper::render_listing_list($data, self::$mlsList, $isSoldListing);
 
                 $result['data'] = $data;
             } catch (\Exception $e) {

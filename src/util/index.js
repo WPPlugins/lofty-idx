@@ -177,6 +177,52 @@ const util = {
         }
         return obj;
     },
+    setQueryField(fields, url, replace) {
+        if (url === true) {
+            replace = true;
+            url = window.location.href;
+        } else if (!url) {
+            url = '';
+            replace = false;
+        }
+        if (fields) {
+            let param = '';
+            // eslint-disable-next-line no-unused-vars
+            for (let field in fields) {
+                if (Object.hasOwnProperty.call(fields, field)) {
+                    let value = fields[field];
+                    field = encodeURIComponent(field);
+                    if (!value) {
+                        url = url.replace(
+                            new RegExp(
+                                '([?&]' +
+                                    field +
+                                    '=[^&]+$)|((?![?&])' +
+                                    field +
+                                    '=[^&]+&)'
+                            ),
+                            ''
+                        );
+                    } else {
+                        value = encodeURIComponent(value);
+                        const reg = new RegExp('([?&]' + field + '=)([^&]+)');
+                        if (reg.test(url)) {
+                            url = url.replace(reg, '$1' + value);
+                        } else {
+                            param = param + '&' + field + '=' + value;
+                        }
+                    }
+                }
+            }
+            url = param
+                ? url + (url.indexOf('?') === -1 ? '?' : '&') + param.substr(1)
+                : url;
+        }
+        if (replace) {
+            window.history.replaceState(null, null, url);
+        }
+        return url;
+    },
     objectToQuery(obj) {
         let str = [];
         for(let key in obj){
@@ -312,6 +358,14 @@ const util = {
             }
         }
     },
+    safeReload() {
+        if(getQueryParams().lofty_try) {
+            return true;
+        }
+        setQueryField({lofty_try:1},window.location.href, true);
+        window.location.reload()
+        return false;
+    }
 }
 export const {
     isMobile,
@@ -321,6 +375,8 @@ export const {
     throttle,
     isObject,
     getQueryParams,
-    objectToQuery
+    objectToQuery,
+    setQueryField,
+    safeReload
 } = util
 export default util

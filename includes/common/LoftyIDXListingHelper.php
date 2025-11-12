@@ -14,6 +14,7 @@ defined('ABSPATH') || exit;
 
 class LoftyIDXListingHelper
 {
+
     public static function mergeSearchOptions($options, $params)
     {
         $options = array_merge($options, $params);

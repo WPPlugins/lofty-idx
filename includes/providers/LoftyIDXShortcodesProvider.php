@@ -115,9 +115,9 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
                 'layout_config'=>$data['layout_config'] ?? null,
                 'meta'=> $data['meta'] ?? null,
                 'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
-                    'condition' => $data['conditions'] ?? null,
-                    'timezone' => $data['timezone'] ?? null,
-                    'sort' => $data['sort'] ?? null
+                    'condition' => isset($data['conditions']) ? $data['conditions'] : null,
+                    'timezone' => isset($data['timezone']) ? $data['timezone'] : null,
+                    'sort' => isset($data['sort']) ? $data['sort'] : null
                 ]),
           ]
       ]);
@@ -137,8 +137,8 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
             'show_sold'=>$data['show_sold'] ?? null,
             'meta'=> $data['meta'] ?? null,
             'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
-                'condition' => $data['conditions'] ?? null,
-                'timezone' => $data['timezone'] ?? null,
+                'condition' => isset($data['conditions']) ? $data['conditions'] : null,
+                'timezone' => isset($data['timezone']) ? $data['timezone'] : null,
                 'sort' => 'RELEVANCE'
             ]),
         ]
@@ -159,7 +159,7 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
                    'step3'=> $data['step3'] ?? null,
                 ],
                 'meta'=> $data['meta'] ?? null,
-                'submitJs'=> $data['submitJs'] ?? null,
+                'submitJs'=> isset($data['submitJs']) ? $data['submitJs'] : null,
             ]
         ]);
         wp_enqueue_style('lofty-common');

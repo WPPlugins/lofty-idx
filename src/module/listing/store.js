@@ -1,18 +1,24 @@
-import http from "@/api";
-import axios from "axios";
+import http from '@/api';
+import axios from 'axios';
 import util, { debounce, getQueryParams, objectToQuery } from '@/util';
-import { isValidValue } from "@/components/search-bar/util.js";
-import { showLoading } from "@/common/loading.js";
-import mapUtil from "@/components/map-here/js/mapUtil.js";
-import Latlng from "@/components/map-here/js/latlng.js";
-import formatHouse, { getHouseProtected } from "@/common/format/house-format.js";
-import collectHouse from "@/common/collect-house.js";
-import verifyEmail from "@/common/verify-email.js";
-import { showSignIn } from "@/common/sign-log/index.js";
+import { isValidValue } from '@/components/search-bar/util.js';
+import { showLoading } from '@/common/loading.js';
+import mapUtil from '@/components/map-here/js/mapUtil.js';
+import Latlng from '@/components/map-here/js/latlng.js';
+import formatHouse, {
+    getHouseProtected,
+} from '@/common/format/house-format.js';
+import collectHouse from '@/common/collect-house.js';
+import verifyEmail from '@/common/verify-email.js';
+import { showSignIn } from '@/common/sign-log/index.js';
+import {
+    SPECIFIC_MLS_ID,
+    getOfficeStatus,
+    getTemplate,
+} from '@/common/mls-compliance.js';
 
-
-const timezone = util.getTimeZone()
-const store = {}
+const timezone = util.getTimeZone();
+const store = {};
 function createStore(module) {
     const state = {
         cancelList: null,
@@ -21,13 +27,13 @@ function createStore(module) {
         hasMap: ref(true),
         showMap: ref(!util.isMobile),
         featureListingName: ref(''),
-        listingType: computed(()=>{
-            if(state.featureListingName.value && !state.sold.value) {
-                return 'featured-listing'
-            } else if(state.sold.value) {
-                return 'sold-listing'
+        listingType: computed(() => {
+            if (state.featureListingName.value && !state.sold.value) {
+                return 'featured-listing';
+            } else if (state.sold.value) {
+                return 'sold-listing';
             }
-            return ''
+            return '';
         }),
         // list variable
         counts: ref(0),
@@ -47,10 +53,10 @@ function createStore(module) {
         zoom: ref(14),
         mapSyncList: ref(false),
         rect: null,
-        mapSyncType: ref(''),  // mapArea, polygon, radius
+        mapSyncType: ref(''), // mapArea, polygon, radius
         mapPath: ref(''),
-        needMapPath: computed(()=>{
-            return ['mapArea', 'polygon'].includes(state.mapSyncType.value)
+        needMapPath: computed(() => {
+            return ['mapArea', 'polygon'].includes(state.mapSyncType.value);
         }),
         mapRadius: ref([]),
         polygonPath: ref([]),
@@ -59,7 +65,7 @@ function createStore(module) {
             house: [],
             school: [],
             activeHouse: null,
-            activeHouseKey: 1
+            activeHouseKey: 1,
         }),
         showSchool: ref(false),
         schoolData: {},
@@ -67,15 +73,17 @@ function createStore(module) {
         geometry: ref([]),
         // other scene config
         shortCodeConfig: ref({}),
-        isShortCode: computed(()=>!!state.shortCodeConfig.value.layout)
-    }
+        isShortCode: computed(() => !!state.shortCodeConfig.value.layout),
+    };
     const methods = {
         searchList: debounce(async function () {
             try {
                 if (state.cancelList) {
-                    state.cancelList.cancel("search-list canceled due to new request.");
+                    state.cancelList.cancel(
+                        'search-list canceled due to new request.'
+                    );
                 }
-                state.cancelList = axios.CancelToken.source()
+                state.cancelList = axios.CancelToken.source();
                 const data = {
                     condition: JSON.stringify(helper.formatCondition()),
                     pageSize: state.pageSize.value,
@@ -87,59 +95,110 @@ function createStore(module) {
                     timeline: true,
                     mls_list_id: JSON.stringify(state.mlsList),
                     uiConfig: JSON.stringify(state.uiConfig),
-                    timezone
-                }
-                let obj =  getQueryParams();
-                if(obj.mlsOrgId && obj.complianceCheck){
+                    timezone,
+                };
+                let obj = getQueryParams();
+                if (obj.mlsOrgId && obj.complianceCheck) {
                     data.mlsOrgId = obj.mlsOrgId;
                     data.complianceCheck = obj.complianceCheck;
                 }
-                if(state.mapSyncList.value) {
-                    let newCondition = helper.formatCondition()
-                    if(state.mapSyncType.value === 'radius') {
-                        newCondition.location = { mapRadius: state.mapRadius.value}
-                    } else if(state.needMapPath.value) {
-                        newCondition.location = { mapPath: state.mapPath.value }
-                        if(!state.mapPath.value) {
-                            return
+                if (state.mapSyncList.value) {
+                    let newCondition = helper.formatCondition();
+                    if (state.mapSyncType.value === 'radius') {
+                        newCondition.location = {
+                            mapRadius: state.mapRadius.value,
+                        };
+                    } else if (state.needMapPath.value) {
+                        newCondition.location = {
+                            mapPath: state.mapPath.value,
+                        };
+                        if (!state.mapPath.value) {
+                            return;
                         }
                     }
-                    data.condition = JSON.stringify(newCondition)
+                    data.condition = JSON.stringify(newCondition);
                 }
                 const options = {
                     action: 'lofty_idx_api',
                     data,
-                    cancelToken: state.cancelList.token
-                }
-                const list = state.module.$(".lofty-listing");
+                    cancelToken: state.cancelList.token,
+                };
+                const list = state.module.$('.lofty-listing');
                 const hideLoading = showLoading(list);
-                list.classList.add("lofty-empty-listing");
+                list.classList.add('lofty-empty-listing');
                 helper.asyncListConditionToUrl(data);
-                console.log('searchList')
-                const res = await http.get('/search/realTimeListings', options)
+                const res = await http.get('/search/realTimeListings', options);
                 hideLoading();
+                // Send check-in data for the listings
                 list.innerHTML = res.data.html;
                 state.totalPage.value = res.data.totalPage;
                 state.counts.value = res.data.counts;
-                state.listings.value = res.data.listings
-                state.searchType.value = res.data.searchType
-                list.classList.remove("lofty-empty-listing");
-                methods.addCardEvents()
+                state.listings.value = res.data.listings;
+                state.searchType.value = res.data.searchType;
+
+                const listHouseTags = list.querySelectorAll('.lofty-house-tag');
+                const listingIds = [];
+                for (const house of res.data.listings) {
+                    if (SPECIFIC_MLS_ID.includes(house.mlsOrgId))
+                        listingIds.push(house.id);
+                }
+
+                if (listingIds?.length) {
+                    const res = await getOfficeStatus(
+                        listingIds,
+                        state.listingType.value === 'sold-listing'
+                    );
+
+                    if (res && Object.keys(res).length) {
+                        state.listings.value.forEach((house, index) => {
+                            const officeStatus = res[house.id] || false;
+                            state.listings.value[index] = {
+                                ...house,
+                                mlsOrg: {
+                                    ...house.mlsOrg,
+                                    cardTemplate: getTemplate(
+                                        house,
+                                        officeStatus,
+                                        'cardTemplate'
+                                    ),
+                                },
+                            };
+                            if (listHouseTags[index])
+                                listHouseTags[index].innerHTML =
+                                    state.listings.value[
+                                        index
+                                    ].mlsOrg.cardTemplate;
+                        });
+                    }
+                }
+
+                listHouseTags.forEach((tag) => {
+                    tag.style.display = 'block';
+                });
+
+                list.classList.remove('lofty-empty-listing');
+                methods.addCardEvents();
             } catch (e) {}
         }, 300),
         searchMap: debounce(async function () {
-            if(!state.showMap.value || !state.map.value || !Number.isInteger(state.zoom.value)) {
-                return
+            if (
+                !state.showMap.value ||
+                !state.map.value ||
+                !Number.isInteger(state.zoom.value)
+            ) {
+                return;
             }
             try {
                 if (state.cancelMap) {
-                    state.cancelMap.cancel("search-map canceled due to new request.");
+                    state.cancelMap.cancel(
+                        'search-map canceled due to new request.'
+                    );
                 }
-                state.cancelMap = axios.CancelToken.source()
-                if(state.mapSyncList.value && state.needMapPath.value) {
-                    await methods.getMapPath()
-                    state.currPage.value = 1
-                    methods.searchList()
+                state.cancelMap = axios.CancelToken.source();
+                if (state.mapSyncList.value && state.needMapPath.value) {
+                    await methods.getMapPath();
+                    state.currPage.value = 1;
+                    methods.searchList();
                 }
                 const data = {
                     mobile: util.isMobile,
@@ -151,318 +210,386 @@ function createStore(module) {
                     zoom: state.zoom.value,
                     rect: helper.getRect(),
                     condition: JSON.stringify(helper.formatCondition()),
-                    timezone
-                }
-                let obj =  getQueryParams();
-                if(obj.mlsOrgId && obj.complianceCheck){
+                    timezone,
+                };
+                let obj = getQueryParams();
+                if (obj.mlsOrgId && obj.complianceCheck) {
                     data.mlsOrgId = obj.mlsOrgId;
                     data.complianceCheck = obj.complianceCheck;
                 }
-                helper.formatLocation(data)
+                helper.formatLocation(data);
                 const options = {
                     action: 'lofty_idx_api',
                     data: data,
                     cancelToken: state.cancelMap.token,
-                }
-                methods.searchSchool(state.schoolData)
-                helper.asyncMapConditionToUrl()
-                console.log('searchMap')
-                const res = await http.get('/search/realTimeListings', options)
-                state.markerData.aggregation = helper.dealAggregationData(res.data.aggregation || [])
-                state.markerData.house = helper.dealHouseData(res.data.house || [])
-                state.markerData.activeHouse = null
-                state.markerData.activeHouseKey = Date.now()
+                };
+                methods.searchSchool(state.schoolData);
+                helper.asyncMapConditionToUrl();
+                const res = await http.get('/search/realTimeListings', options);
+                state.markerData.aggregation = helper.dealAggregationData(
+                    res.data.aggregation || []
+                );
+                state.markerData.house = helper.dealHouseData(
+                    res.data.house || []
+                );
+                state.markerData.activeHouse = null;
+                state.markerData.activeHouseKey = Date.now();
             } catch (e) {}
         }, 300),
         searchSchool: debounce(async function (schoolData) {
-            if(state.showSchool.value) {
-                state.schoolData = schoolData
+            if (state.showSchool.value) {
+                state.schoolData = schoolData;
                 const data = {
                     ...schoolData,
                     condition: JSON.stringify(helper.formatCondition()),
                     zoom: state.zoom.value,
                     rect: helper.getRect(),
                     mapSearch: false,
-                    t: Date.now()
+                    t: Date.now(),
+                };
+                if (state.mapSyncList.value) {
+                    let newCondition = helper.formatCondition();
+                    newCondition.location = {};
+                    data.condition = JSON.stringify(newCondition);
+                    helper.formatLocation(data);
                 }
-                if(state.mapSyncList.value) {
-                    let newCondition = helper.formatCondition()
-                    newCondition.location = {}
-                    data.condition = JSON.stringify(newCondition)
-                    helper.formatLocation(data)
-                }
-                state.markerData.school = []
-                console.log('searchSchool')
-                const res = await http.get('/search/schools', { data })
-                if(res && res.data) {
-                    state.markerData.school = res.data.map(item => {
-                        item.key = `school-${item.latitude}${item.longitude}${Date.now()}`
-                        item.lat = +item.latitude
-                        item.lng = +item.longitude
-                        return item
-                    })
+                state.markerData.school = [];
+                const res = await http.get('/search/schools', { data });
+                if (res && res.data) {
+                    state.markerData.school = res.data.map((item) => {
+                        item.key = `school-${item.latitude}${
+                            item.longitude
+                        }${Date.now()}`;
+                        item.lat = +item.latitude;
+                        item.lng = +item.longitude;
+                        return item;
+                    });
                 }
             }
         }, 300),
         async getMapPath() {
             const options = {
                 data: {
-                    mapPointList: mapUtil.getFormatBounds(state.map.value)
-                }
+                    mapPointList: mapUtil.getFormatBounds(state.map.value),
+                },
+            };
+            if (state.mapSyncType.value === 'polygon') {
+                options.data.mapPointList = state.polygonPath.value;
             }
-            if(state.mapSyncType.value === 'polygon') {
-                options.data.mapPointList = state.polygonPath.value
-            }
-            const res = await http.post('/search/mapPath', options)
-            state.mapPath.value = res.data.regionId
+            const res = await http.post('/search/mapPath', options);
+            state.mapPath.value = res.data.regionId;
         },
         removeMapTag() {
-            console.log('removeMapTag')
-            state.mapSyncList.value = false
-            state.mapSyncType.value = ''
-            state.mapPath.value = null
-            state.polygonPath.value = []
-            state.mapRadius.value = []
+            state.mapSyncList.value = false;
+            state.mapSyncType.value = '';
+            state.mapPath.value = null;
+            state.polygonPath.value = [];
+            state.mapRadius.value = [];
         },
         addCardEvents() {
             const houseList = module.$all('.lofty-listing .lofty-house-item');
-            Array.from(houseList).forEach(item => {
+            Array.from(houseList).forEach((item) => {
                 const heartIcon = item.querySelector('.collect-heart');
                 if (heartIcon) {
                     heartIcon.onclick = () => {
-                        const houseId = item.getAttribute('house-id')
-                        const isCollected = heartIcon.classList.contains('lofty-icon-heart-fill')
-                        collectHouse(houseId, isCollected, ()=>{
-                            if(isCollected) {
-                                heartIcon.classList.remove('lofty-icon-heart-fill')
-                                heartIcon.classList.add('lofty-icon-heart')
+                        const houseId = item.getAttribute('house-id');
+                        const isCollected = heartIcon.classList.contains(
+                            'lofty-icon-heart-fill'
+                        );
+                        collectHouse(houseId, isCollected, () => {
+                            if (isCollected) {
+                                heartIcon.classList.remove(
+                                    'lofty-icon-heart-fill'
+                                );
+                                heartIcon.classList.add('lofty-icon-heart');
                             } else {
-                                heartIcon.classList.remove('lofty-icon-heart')
-                                heartIcon.classList.add('lofty-icon-heart-fill')
+                                heartIcon.classList.remove('lofty-icon-heart');
+                                heartIcon.classList.add(
+                                    'lofty-icon-heart-fill'
+                                );
                             }
-                        })
-                    }
+                        });
+                    };
                 }
                 const loginBox = item.querySelector('.lofty-house-login-box');
                 if (loginBox) {
-                    if(loginBox.querySelector('.lofty-register')) {
-                        loginBox.querySelector('.lofty-register').onclick = () => {
-                            showSignIn(()=>{ window.location.reload() },'', 'register')
-                        }
+                    if (loginBox.querySelector('.lofty-register')) {
+                        loginBox.querySelector('.lofty-register').onclick =
+                            () => {
+                                showSignIn(
+                                    () => {
+                                        window.location.reload();
+                                    },
+                                    '',
+                                    'register'
+                                );
+                            };
                     }
-                    if(loginBox.querySelector('.lofty-login')) {
+                    if (loginBox.querySelector('.lofty-login')) {
                         loginBox.querySelector('.lofty-login').onclick = () => {
-                            showSignIn(()=>{ window.location.reload() },'', 'login')
-                        }
+                            showSignIn(
+                                () => {
+                                    window.location.reload();
+                                },
+                                '',
+                                'login'
+                            );
+                        };
                     }
-                    if(loginBox.querySelector('.lofty-verify')) {
-                        loginBox.querySelector('.lofty-verify').onclick = () => {
-                            verifyEmail()
-                        }
+                    if (loginBox.querySelector('.lofty-verify')) {
+                        loginBox.querySelector('.lofty-verify').onclick =
+                            () => {
+                                verifyEmail();
+                            };
                     }
                 }
-            })
-        }
-    }
+            });
+        },
+    };
     const helper = {
         formatCondition() {
-            let condition = {}
-            for(let key in state.condition) {
-                let value = state.condition[key]
-                if(state.uiConfig[key] && state.uiConfig[key].sqft === 'acre') {
-                    value = value.split(',').map(e => +e ? (+e) * 43560 : '').toString()
+            let condition = {};
+            for (let key in state.condition) {
+                let value = state.condition[key];
+                if (
+                    state.uiConfig[key] &&
+                    state.uiConfig[key].sqft === 'acre'
+                ) {
+                    value = value
+                        .split(',')
+                        .map((e) => (+e ? +e * 43560 : ''))
+                        .toString();
                 }
-                if(isValidValue(value)) {
-                    condition[key] = value
+                if (isValidValue(value)) {
+                    condition[key] = value;
                 }
             }
-            state.address.value = ''
-            if(condition.location && state.mapSyncList.value === false) {
-                const allAddress = Object.values(condition.location).reduce((res, cur) => res.concat(cur),[])
-                if(allAddress.length === 1) {
-                    state.address.value = allAddress[0].split(',')[0]
+            state.address.value = '';
+            if (condition.location && state.mapSyncList.value === false) {
+                const allAddress = Object.values(condition.location).reduce(
+                    (res, cur) => res.concat(cur),
+                    []
+                );
+                if (allAddress.length === 1) {
+                    state.address.value = allAddress[0].split(',')[0];
                 }
             }
-            return condition
+            return condition;
         },
         formatLocation(data) {
-            if(state.mapSyncType.value === 'polygon') {
-                let newCondition = helper.formatCondition()
-                newCondition.location = { mapPath: state.mapPath.value}
-                data.condition = JSON.stringify(newCondition)
-            } else if(state.mapSyncType.value === 'radius') {
-                let newCondition = helper.formatCondition()
-                newCondition.location = { mapRadius: state.mapRadius.value}
-                data.condition = JSON.stringify(newCondition)
+            if (state.mapSyncType.value === 'polygon') {
+                let newCondition = helper.formatCondition();
+                newCondition.location = { mapPath: state.mapPath.value };
+                data.condition = JSON.stringify(newCondition);
+            } else if (state.mapSyncType.value === 'radius') {
+                let newCondition = helper.formatCondition();
+                newCondition.location = { mapRadius: state.mapRadius.value };
+                data.condition = JSON.stringify(newCondition);
             }
         },
         asyncListConditionToUrl(data) {
-            if(state.isShortCode.value) {
-                return
+            if (state.isShortCode.value) {
+                return;
             }
             let pathname = window.location.pathname;
-            let obj =  getQueryParams();
+            let obj = getQueryParams();
             Object.entries(data).forEach(([key, value]) => {
                 let val = value;
-                if (typeof value === "object") {
+                if (typeof value === 'object') {
                     val = JSON.stringify(value);
                 }
                 if (key === 'uiConfig' || key === 'condition') {
                     val = encodeURIComponent(val);
                 }
-                if (!!val && ['currPage','pageSize','listingSort','listingType','uiConfig','condition', 'featureListingName'].includes(key)) {
+                if (
+                    !!val &&
+                    [
+                        'currPage',
+                        'pageSize',
+                        'listingSort',
+                        'listingType',
+                        'uiConfig',
+                        'condition',
+                        'featureListingName',
+                    ].includes(key)
+                ) {
                     obj[key] = val;
                 }
                 obj.address = encodeURIComponent(state.address.value);
-                if(!document.querySelector('.lofty-is-shortcode')) {
-                    obj.pageKey = state.sold.value ? 'sold_listing': 'search'
+                if (!document.querySelector('.lofty-is-shortcode')) {
+                    obj.pageKey = state.sold.value ? 'sold_listing' : 'search';
                 }
             });
-            obj.hideMap = state.showMap.value ? 0 : 1
-            pathname = pathname + "?" + objectToQuery(obj);
-            window.history.pushState(null, "", pathname);
+            obj.hideMap = state.showMap.value ? 0 : 1;
+            pathname = pathname + '?' + objectToQuery(obj);
+            window.history.pushState(null, '', pathname);
         },
         asyncMapConditionToUrl() {
-            if(state.isShortCode.value) {
-                return
+            if (state.isShortCode.value) {
+                return;
             }
             let pathname = window.location.pathname;
-            let obj =  getQueryParams();
+            let obj = getQueryParams();
             // obj是一个对象，值都是字符串
-            delete obj.rect
-            delete obj.polygonPath
-            delete obj.mapRadius
+            delete obj.rect;
+            delete obj.polygonPath;
+            delete obj.mapRadius;
             obj.zoom = state.zoom.value;
-            if(obj.condition) {
-                obj.condition = encodeURIComponent(obj.condition)
+            if (obj.condition) {
+                obj.condition = encodeURIComponent(obj.condition);
             }
-            if(obj.uiConfig) {
-                obj.uiConfig = encodeURIComponent(obj.uiConfig)
+            if (obj.uiConfig) {
+                obj.uiConfig = encodeURIComponent(obj.uiConfig);
             }
-            if(state.mapSyncList.value) {
-                if(state.mapSyncType.value === 'mapArea') {
-                    obj.rect = encodeURIComponent(helper.getRect())
-                } else if(state.mapSyncType.value === 'polygon') {
-                    obj.polygonPath = encodeURIComponent(JSON.stringify(state.polygonPath.value))
-                } else if(state.mapSyncType.value === 'radius') {
-                    obj.mapRadius = encodeURIComponent(JSON.stringify(state.mapRadius.value))
+            if (state.mapSyncList.value) {
+                if (state.mapSyncType.value === 'mapArea') {
+                    obj.rect = encodeURIComponent(helper.getRect());
+                } else if (state.mapSyncType.value === 'polygon') {
+                    obj.polygonPath = encodeURIComponent(
+                        JSON.stringify(state.polygonPath.value)
+                    );
+                } else if (state.mapSyncType.value === 'radius') {
+                    obj.mapRadius = encodeURIComponent(
+                        JSON.stringify(state.mapRadius.value)
+                    );
                 }
             }
-            pathname = pathname + "?" + objectToQuery(obj);
-            window.history.pushState(null, "", pathname);
+            pathname = pathname + '?' + objectToQuery(obj);
+            window.history.pushState(null, '', pathname);
         },
         initConditionFromUrl() {
             const url = getQueryParams();
-            if(url.currPage || url.condition) {
-                let urlCondition = url.condition ? JSON.parse(decodeURIComponent(url.condition)) : {};
-                let urlConfig = url.uiConfig ? JSON.parse(decodeURIComponent(url.uiConfig)) : {};
-                if(urlCondition.location?.mapPath) {
-                    delete urlCondition.location.mapPath
+            if (url.currPage || url.condition) {
+                let urlCondition = url.condition
+                    ? JSON.parse(decodeURIComponent(url.condition))
+                    : {};
+                let urlConfig = url.uiConfig
+                    ? JSON.parse(decodeURIComponent(url.uiConfig))
+                    : {};
+                if (urlCondition.location?.mapPath) {
+                    delete urlCondition.location.mapPath;
                 }
                 if(urlCondition.location?.mapRadius) {
+                    if(!url.mapRadius){
+                        url.mapRadius = JSON.stringify(urlCondition.location.mapRadius)
+                    }
                     delete urlCondition.location.mapRadius
                 }
-                if(url.rect) {
-                    state.rect = decodeURIComponent(url.rect)
-                    state.mapSyncType.value = 'mapArea'
-                    state.mapSyncList.value = true
-                } else if(url.polygonPath) {
-                    state.polygonPath.value = JSON.parse(decodeURIComponent(url.polygonPath))
-                    state.mapSyncType.value = 'polygon'
-                    state.mapSyncList.value = true
-                } else if(url.mapRadius) {
-                    state.mapSyncType.value = 'radius'
-                    state.mapRadius.value = JSON.parse(decodeURIComponent(url.mapRadius))
-                    state.mapSyncList.value = true
+                if (url.rect) {
+                    state.rect = decodeURIComponent(url.rect);
+                    state.mapSyncType.value = 'mapArea';
+                    state.mapSyncList.value = true;
+                } else if (url.polygonPath) {
+                    state.polygonPath.value = JSON.parse(
+                        decodeURIComponent(url.polygonPath)
+                    );
+                    state.mapSyncType.value = 'polygon';
+                    state.mapSyncList.value = true;
+                } else if (url.mapRadius) {
+                    state.mapSyncType.value = 'radius';
+                    state.mapRadius.value = JSON.parse(
+                        decodeURIComponent(url.mapRadius)
+                    );
+                    state.mapSyncList.value = true;
                 }
-                Object.keys(urlCondition).forEach(key => {state.condition[key] = urlCondition[key]});
-                Object.keys(urlConfig).forEach(key => {state.uiConfig[key] = urlConfig[key]});
-                state.address.value = decodeURIComponent(url.address || '')
-                state.listingSort.value = url.listingSort || 'RELEVANCE'
-                state.currPage.value = +url.currPage || 1
-                state.pageSize.value = +url.pageSize || 12
-                state.zoom.value = +url.zoom || 14
-                state.showMap.value = url.hideMap !== '1'
+                Object.keys(urlCondition).forEach((key) => {
+                    state.condition[key] = urlCondition[key];
+                });
+                Object.keys(urlConfig).forEach((key) => {
+                    state.uiConfig[key] = urlConfig[key];
+                });
+                state.address.value = decodeURIComponent(url.address || '');
+                state.listingSort.value = url.listingSort || 'RELEVANCE';
+                state.currPage.value = +url.currPage || 1;
+                state.pageSize.value = +url.pageSize || 12;
+                state.zoom.value = +url.zoom || 14;
+                state.showMap.value = url.hideMap !== '1';
             }
         },
         dealAggregationData(list) {
-            list.forEach(item => {
-                item.key = `key-${item.latitude}${item.longitude}${Date.now()}`
-                item.lat = +item.latitude
-                item.lng = +item.longitude
-                if(Array.isArray(item.bounds)) {
-                    item.bounds = item.bounds.map(point => {
+            list.forEach((item) => {
+                item.key = `key-${item.latitude}${item.longitude}${Date.now()}`;
+                item.lat = +item.latitude;
+                item.lng = +item.longitude;
+                if (Array.isArray(item.bounds)) {
+                    item.bounds = item.bounds.map((point) => {
                         return {
                             lat: point.latitude,
-                            lng: point.longitude
-                        }
-                    })
+                            lng: point.longitude,
+                        };
+                    });
                 }
-            })
-            return list
+            });
+            return list;
         },
         dealHouseData(list) {
-            list = list.filter(item => !getHouseProtected(item))
+            list = list.filter((item) => !getHouseProtected(item));
             function getMinPrice(items) {
                 return items.reduce((pre, cur) => {
-                    if(pre === null) {
-                        return cur
+                    if (pre === null) {
+                        return cur;
                     }
-                    let prePrice = pre.soldPrice || pre.price
-                    let curPrice = cur.soldPrice || cur.price
-                    return curPrice < prePrice ? cur : pre
-                }, null)
+                    let prePrice = pre.soldPrice || pre.price;
+                    let curPrice = cur.soldPrice || cur.price;
+                    return curPrice < prePrice ? cur : pre;
+                }, null);
             }
 
             const listings = Latlng.generateDataByLatlng(list);
-            listings.forEach(item => {
-                const min = getMinPrice(item.items)
-                item.key = `key-${item.lat}${item.lng}${Date.now()}`
-                item.price = min.soldPrice || min.price
-                item.nodisclosureDes = min.nodisclosureDes
-                item.items.forEach(e => formatHouse(e))
-            })
-            return listings
+            listings.forEach((item) => {
+                const min = getMinPrice(item.items);
+                item.key = `key-${item.lat}${item.lng}${Date.now()}`;
+                item.price = min.soldPrice || min.price;
+                item.nodisclosureDes = min.nodisclosureDes;
+                item.items.forEach((e) => formatHouse(e));
+            });
+            return listings;
         },
         getRect() {
-            const box = state.map.value.getViewModel().getLookAtData().bounds.getBoundingBox()
+            const box = state.map.value
+                .getViewModel()
+                .getLookAtData()
+                .bounds.getBoundingBox();
             if (box) {
-                return `${box.getTop()},${box.getLeft()},${box.getBottom()},${box.getRight()}`
+                return `${box.getTop()},${box.getLeft()},${box.getBottom()},${box.getRight()}`;
             }
         },
         toggleMap() {
-            state.showMap.value = !state.showMap.value
-            state.currPage.value = 1
-            state.pageSize.value = state.showMap.value ? 12 : 24
-            helper.toggleClass()
-            methods.searchList()
+            state.showMap.value = !state.showMap.value;
+            state.currPage.value = 1;
+            state.pageSize.value = state.showMap.value ? 12 : 24;
+            helper.toggleClass();
+            methods.searchList();
         },
         toggleClass() {
-            if(!state.hasMap.value) {
-                return
+            if (!state.hasMap.value) {
+                return;
             }
-            if(state.showMap.value) {
-                module.$('.lofty-result-listing').classList.add('has-map')
-                module.$('#lofty-map-container').classList.remove('lofty-hidden')
+            if (state.showMap.value) {
+                module.$('.lofty-result-listing').classList.add('has-map');
+                module
+                    .$('#lofty-map-container')
+                    .classList.remove('lofty-hidden');
             } else {
-                module.$('.lofty-result-listing').classList.remove('has-map')
-                module.$('#lofty-map-container').classList.add('lofty-hidden')
+                module.$('.lofty-result-listing').classList.remove('has-map');
+                module.$('#lofty-map-container').classList.add('lofty-hidden');
             }
-        }
-    }
+        },
+    };
     const data = module.getModuleData();
-    state.counts.value = data.counts || 0
-    state.mlsList = reactive(data.mls_list)
-    state.searchType.value = data.searchType
-    state.totalPage.value = data.totalPage || 0
-    state.sold.value = data.sold
-    state.hasMap.value = data.hasMap
-    state.shortCodeConfig.value = data.shortcode_config || {}
-    state.featureListingName.value = data.featureListingName || ''
-    if(!state.shortCodeConfig.value.layout) { // is-shortCode
-        helper.initConditionFromUrl()
+    state.counts.value = data.counts || 0;
+    state.mlsList = reactive(data.mls_list);
+    state.searchType.value = data.searchType;
+    state.totalPage.value = data.totalPage || 0;
+    state.sold.value = data.sold;
+    state.hasMap.value = data.hasMap;
+    state.shortCodeConfig.value = data.shortcode_config || {};
+    state.featureListingName.value = data.featureListingName || '';
+    if (!state.shortCodeConfig.value.layout) {
+        // is-shortCode
+        helper.initConditionFromUrl();
     }
-    methods.searchList()
+    methods.searchList();
     return {
         ...state,
         ...methods,
@@ -471,10 +598,10 @@ function createStore(module) {
         getRect: helper.getRect,
         toggleMap: helper.toggleMap,
         toggleClass: helper.toggleClass,
-        dealHouseData: helper.dealHouseData
-    }
+        dealHouseData: helper.dealHouseData,
+    };
 }
 export function initStore(module) {
-    store[module.id] = createStore(module)
+    store[module.id] = createStore(module);
 }
-export default store
+export default store;

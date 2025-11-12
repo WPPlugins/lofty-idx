@@ -46,8 +46,17 @@
       </div>
     </div>
     <div class="list-body" :class="{'has-pagination': totalPage>1}">
-      <div v-for="item in list" class="list-row">
-        <div class="header-title">{{ item.title }}</div>
+      <div v-for="(item, index) in list" :key="index" class="list-row">
+        <div class="header-title">
+           <Tooltip>
+            <template #trigger>
+              {{item.title}}
+            </template>
+            <template #content>
+              {{item.title}}
+            </template>
+          </Tooltip>
+        </div>
         <div class="header-subscribe">{{ item.subscribeCount }}</div>
         <div class="header-display">
           <Switch class="mt10" v-model="item.collectionDisplay" @change="changeDisplay($event, item)" needConfirm></Switch>
@@ -227,6 +236,18 @@ $width-4: 160px;
       padding-left: 10px;
       flex: 1;
       border-right: $border;
+      .lofty-tooltip-wrapper{
+        width: 100%;
+        .trigger{
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .lofty-tooltip{
+          max-width: 100%;
+          left: -12px;
+        }
+      }
     }
     .header-subscribe {
       width: $width-2;

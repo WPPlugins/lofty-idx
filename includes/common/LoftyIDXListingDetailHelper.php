@@ -18,10 +18,10 @@ class LoftyIDXListingDetailHelper
     public static function createTime($info, $mls_list)
     {
         $targetMls = array_filter($mls_list, function($item) use($info) {
-            return $item['id'] === $info['mlsOrg']['id'];
+            return isset($info['mlsOrg']['id']) && $item['id'] === $info['mlsOrg']['id'];
         });
         $targetMls = reset($targetMls);
-        $is_sold = $info["listingStatus"] === 'Sold';
+        $is_sold = isset($info["listingStatus"]) && $info["listingStatus"] === 'Sold';
         $days_on_market = $targetMls["daysOnMarket"];
         // daysOnMarket is 1 means hide
         if ($is_sold || $days_on_market) {
@@ -64,8 +64,8 @@ class LoftyIDXListingDetailHelper
     {
         $firstGroup = null;
         $info = !empty($listing_detail["info"]) ? $listing_detail["info"] : array();
-        $mlsOrg = $info['mlsOrg'];
-        $listingGroups = $listing_detail["listingGroups"];
+        $mlsOrg = isset($info['mlsOrg']) ? $info['mlsOrg'] : [];
+        $listingGroups = isset($listing_detail["listingGroups"]) ? $listing_detail["listingGroups"] : [];
         if (!empty($listingGroups)) {
             $customFields = array(
               'mls listing id' => array(
@@ -74,7 +74,7 @@ class LoftyIDXListingDetailHelper
               )
             );
             $firstGroup = $listingGroups[0];
-            if ($mlsOrg['showPurchaseType'] == 0) {
+            if (isset($mlsOrg['showPurchaseType']) && $mlsOrg['showPurchaseType'] == 0) {
                 $firstGroup["fields"] = array_filter(
                     $firstGroup["fields"],
                     function ($field) {
@@ -94,7 +94,7 @@ class LoftyIDXListingDetailHelper
                     }
                 }
                 if ($name == 'sold price') {
-                    if ($info["listingStatus"] != 'Sold') {
+                    if (!isset($info["listingStatus"]) || $info["listingStatus"] != 'Sold') {
                         $field["value"] = '-';
                         continue;
                     }
@@ -102,7 +102,7 @@ class LoftyIDXListingDetailHelper
                         $note = $info["nodisclosureDes"];
                         $field["value"] = '$ &#xfe61;&#xfe61;&#xfe61;&#xfe61;&#xfe61; (' . $note . ')';
                     } else {
-                        $field["value"] = LoftyIDXHelpers::numeral($info["soldPrice"], 0);
+                        $field["value"] = LoftyIDXHelpers::numeral(isset($info["soldPrice"]) ? $info["soldPrice"] : 0, 0);
                     }
                 }
                 foreach ($customFields as $key => $customField) {
@@ -111,7 +111,7 @@ class LoftyIDXListingDetailHelper
                     }
                 }
             }
-            if ($info["listingStatus"] != 'Sold') {
+            if (!isset($info["listingStatus"]) || $info["listingStatus"] != 'Sold') {
                 $firstGroup["fields"] = array_filter(
                     $firstGroup["fields"],
                     function ($field) {
@@ -119,7 +119,7 @@ class LoftyIDXListingDetailHelper
                     }
                 );
             }
-            if ($info["pricePerSqft"]) {
+            if (isset($info["pricePerSqft"]) && $info["pricePerSqft"]) {
                 $firstGroup["fields"] = array_filter(
                     $firstGroup["fields"],
                     function ($field) {

@@ -40,8 +40,8 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
       $this->data = $data['data'] ?? [];
       
       // Extract SEO data for filters from API response
-      $page_info = $this->data['pluginPage'] ?? [];
-      $seo_params = $this->data['seoParamMap'] ?? [];
+      $page_info = isset($this->data['pluginPage']) ? $this->data['pluginPage'] : [];
+      $seo_params = isset($this->data['seoParamMap']) ? $this->data['seoParamMap'] : [];
       
       $defaultTitle = ($this->data['info']['streetAddress'] ?? '').' '.($this->data['info']['cityAddress'] ?? '');
       if(!$this->sold) {
@@ -246,29 +246,29 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
   {
     $mls_list = LoftyIDXListingHelper::get_mls_info();
     $first_groups = LoftyIDXListingDetailHelper::first_group($this->data);
-    $other_groups = array_slice($this->data["listingGroups"] ?: [], 1);
-    $original_info = $this->data['info'];
-    $info = LoftyIDXHouseHelper::format_house($this->data['info'], $mls_list);
-    $mapCenter = [
-        'lat' => $info['latitude'],
-        'lng' => $info['longitude']
-    ];
-    $info['marketInfo'] = LoftyIDXListingDetailHelper::createTime($original_info, $mls_list);
-    $info['mlsInfo'] = LoftyIDXHouseHelper::get_provider_html($original_info['mlsOrg']['template'] ?? null, $original_info);
-    $info['bedInfo'] = LoftyIDXHouseHelper::get_bed_bath_sqft_text($original_info);
-    $info['firstGroup'] = $first_groups;
-    $info['otherGroup'] = $other_groups;
-    $info['detailsDescribe'] = $original_info['detailsDescribe'] ?? '';
-    $info['tourLink'] = $original_info['link'] ?? '';
-    $info['updateTimeLong'] = $original_info['updateTimeLong'] ?? 0;
-    $info['mlsOrg'] = $original_info['mlsOrg'];
+    $other_groups = array_slice(isset($this->data["listingGroups"]) ? $this->data["listingGroups"] : [], 1);
+    $original_info = isset($this->data['info']) ? $this->data['info'] : [];
+    $info = LoftyIDXHouseHelper::format_house(isset($this->data['info']) ? $this->data['info'] : [], $mls_list);
+            $mapCenter = [
+            'lat' => isset($info['latitude']) ? $info['latitude'] : null,
+            'lng' => isset($info['longitude']) ? $info['longitude'] : null
+        ];
+            $info['marketInfo'] = LoftyIDXListingDetailHelper::createTime($original_info, $mls_list);
+        $info['mlsInfo'] = LoftyIDXHouseHelper::get_provider_html(isset($original_info['mlsOrg']['template']) ? $original_info['mlsOrg']['template'] : null, $original_info);
+        $info['bedInfo'] = LoftyIDXHouseHelper::get_bed_bath_sqft_text($original_info);
+        $info['firstGroup'] = $first_groups;
+        $info['otherGroup'] = $other_groups;
+        $info['detailsDescribe'] = $original_info['detailsDescribe'] ?? '';
+        $info['tourLink'] = $original_info['link'] ?? '';
+        $info['updateTimeLong'] = $original_info['updateTimeLong'] ?? 0;
+        $info['mlsOrg'] = isset($original_info['mlsOrg']) ? $original_info['mlsOrg'] : [];
     $data['data']['info'] = $info;
     $isActiveMls = LoftyIDXHouseHelper::is_active_mls($original_info, $mls_list);
 
     // ssr data
     $json = wp_json_encode([
-      'listingId' => $info['id'],
-      'previewPictures' => $info['previewPictures'],
+                  'listingId' => isset($info['id']) ? $info['id'] : null,
+            'previewPictures' => isset($info['previewPictures']) ? $info['previewPictures'] : [],
       'sold'=> $this->sold,
       'mapCenter' => $mapCenter
     ]);

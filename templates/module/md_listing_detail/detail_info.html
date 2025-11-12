@@ -3,11 +3,14 @@
 
 <div class="lofty-detail-info lofty-flex">
     <div class="lofty-detail-info-content">
+        {% if info.mlsOrg.listingProviderDirection == 3 %}
+            <p class="lofty-mls-info" style="display: none">{{ info.mlsInfo | raw }}</p>
+        {% endif %}
         <p class="lofty-detail-address">
-        <span class="lofty-address-text">
-            {{ info.streetAddress }}
-            <span class="lofty-city-address">{{ info.cityAddress }}</span>
-        </span>
+            <span class="lofty-address-text">
+                {{ info.streetAddress }}
+                <span class="lofty-city-address">{{ info.cityAddress }}</span>
+            </span>
             {% for tag in info.listingTags  %}
                 <span class="lofty-status-tag {{ tag.style.className }}">{{ tag.value }}</span>
             {% endfor %}
@@ -19,7 +22,7 @@
             <span class="lofty-house-market-text">{{ info.marketInfo }}</span>
         </p>
         {% if info.mlsOrg.listingProviderDirection == 1 %}
-            <p class="lofty-mls-info">{{ info.mlsInfo | raw }}</p>
+            <p class="lofty-mls-info" style="display: none">{{ info.mlsInfo | raw }}</p>
         {% endif %}
         {% if info.soldDate and info.showSoldPrice %}
             <div class="lofty-price-box">
