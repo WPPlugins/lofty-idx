@@ -41,6 +41,7 @@ import BgImage from '@/static/feature-listing-slider.jpg';
 import { isMobile } from "@/util/index.js";
 import HouseSlider from "@/module/feature-listing/houseSlider.vue";
 import formatHouse from "@/common/format/house-format.js";
+import { getHouseOfficeStatus } from '@/common/mls-compliance.js';
 
 const { id } = defineProps({ id: String })
 const { module, featureListingName } = store[id]
@@ -62,6 +63,10 @@ async function getList() {
     condition: condition
   }
   const res = await http.get('/search/realTimeListings', { data, action: 'lofty_idx_api' })
+  if(res.data.listings?.length){
+    const resOfficeStatus = await getHouseOfficeStatus(res.data, false);
+    res.data = {...res.data, ...resOfficeStatus}
+  }
   res.data.listings.forEach(item => formatHouse(item))
   list.value = res.data.listings
   loading.value = false

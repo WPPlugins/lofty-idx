@@ -161,7 +161,10 @@ export default function (house) {
     house.isProtected = getHouseProtected(house);
     house.basic = getBasic(house);
     house.showMls = house.mlsListingId && house.mlsOrg?.mlsOrgHas74;
-    house.provided = getProviderText(house.mlsOrg?.cardTemplate, house);
+    house.provided = getProviderText(
+        house.mlsOrg?.cardTemplate || house.mlsOrg?.template,
+        house
+    );
     house.soldPrice = house.isProtected
         ? '$ ****'
         : numberFormat(house.soldPrice, null, 2, '$');

@@ -98,3 +98,33 @@ export const getOfficeStatus = async (
  * 2: under - show below the copy right part
  * 3: top - show right below the image
  */
+
+export async function getHouseOfficeStatus(data, isSold) {
+    if (!data?.listings) {
+        return data;
+    }
+
+    let list = data.listings || data.house || [];
+    let listingIds = [];
+    list.forEach((v) => {
+        if (SPECIFIC_MLS_ID.includes(v.mlsOrg?.id)) {
+            listingIds.push(v.id);
+        }
+    });
+    if (!listingIds.length) {
+        return data;
+    }
+
+    const res = await getOfficeStatus(listingIds, isSold);
+    if (!res) {
+        return data;
+    }
+
+    data.listings.forEach((v) => {
+        if (listingIds.includes(v.id)) {
+            v.mlsOrg.cardTemplate = getTemplate(v, res[v.id], 'cardTemplate');
+            v.mlsOrg.template = getTemplate(v, res[v.id], 'template');
+        }
+    });
+    return data;
+}

@@ -45,6 +45,8 @@ import numberFormat from "@/common/format/number-format.js";
 import util, { isMobile } from "@/util/index.js";
 import { useConfirm } from '@/hooks/useConfirm.js';
 import dateFormat from '@/common/format/date-format.js';
+import { getHouseOfficeStatus } from '@/common/mls-compliance.js';
+
 const { search } = defineProps({search: Object})
 const createTime = dateFormat('MM/dd/yyyy', new Date(search.createTime))
 const emits = defineEmits(['refresh'])
@@ -148,6 +150,10 @@ async function searchHouse() {
   const res = await http.get('/search/realTimeListings', options)
   loading.value = false
   counts.value = res.data.counts
+  if(res.data.listings?.length){
+    const resOfficeStatus = await getHouseOfficeStatus(res.data, false);
+    res.data = {...res.data, ...resOfficeStatus}
+  }
   const list = res.data.listings.slice(0, pageSize)
   list.forEach(item => houseFormat(item))
   houseList.value = list

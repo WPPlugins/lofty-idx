@@ -44,6 +44,8 @@ import StandardPage from '@/components/pagination/standard.vue';
 import Loading from '@/components/loading/index.vue';
 import http from '@/api'
 import { isMobile } from "@/util/index.js";
+import {getHouseOfficeStatus} from '@/common/mls-compliance.js'
+
 const empty = LoftyIdxUtils.static_url(Image)
 function getPageSize() {
   if(isMobile) {
@@ -78,6 +80,10 @@ async function getList() {
   const res = await http.get(`/lead/profile/favorite-listing/list`, options);
   loading.value = false
   if (res.status.code === 0) {
+    if(res.data.listings?.length){
+      const resOfficeStatus = await getHouseOfficeStatus(res.data, false);
+      res.data = {...res.data, ...resOfficeStatus}
+    }
     list.value = res.data.listings
     list.value.forEach(houseFormat)
     totalPage.value = res.data.totalPage
@@ -97,6 +103,10 @@ async function getRecommendList() {
   }
   const res = await http.get(`/search/recommended-listings`, { data: params });
   if(res.status.code === 0) {
+    if(res.data.listings?.length){
+      const resOfficeStatus = await getHouseOfficeStatus(res.data, false);
+      res.data = {...res.data, ...resOfficeStatus}
+    }
     recommendList.value = res.data.listings
     recommendList.value.forEach(houseFormat)
   }

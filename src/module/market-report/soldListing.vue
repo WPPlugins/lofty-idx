@@ -19,6 +19,8 @@ import formatHouse from "@/common/format/house-format.js";
 import HouseCard from "@/components/house-card/index.vue"
 import store from "./store.js";
 import { isMobile } from "@/util/index.js";
+import { getHouseOfficeStatus } from '@/common/mls-compliance.js';
+
 const { id } = defineProps({ id: String })
 const { featureListingName, getPageSize } = store[id]
 
@@ -41,6 +43,10 @@ async function getList() {
     condition: condition
   }
   const res = await http.get('/search/realTimeListings', { data, action: 'lofty_idx_api' })
+  if(res.data.listings?.length){
+    const resOfficeStatus = await getHouseOfficeStatus(res.data, true);
+    res.data = {...res.data, ...resOfficeStatus}
+  }
   res.data.listings.forEach(item => formatHouse(item))
   list.value = res.data.listings
   loading.value = false
