@@ -15,13 +15,21 @@ class LoftyIDXHelpers
 
     public static function get_current_url()
     {
-        // $HTTP_REFERER = isset($_SERVER['HTTP_REFERER']) ? sanitize_url(wp_unslash($_SERVER['HTTP_REFERER'])) : "";
-        // if (strlen($HTTP_REFERER) > 0) {
-        //     return  $HTTP_REFERER;
-        // }
+        // 构建当前页面的完整URL
         $REQUEST_URI = isset($_SERVER['REQUEST_URI']) ? sanitize_url(wp_unslash($_SERVER['REQUEST_URI'])) : "";
         if (strlen(LOFTY_API_REFERRER) > 0) {
-            return  LOFTY_API_REFERRER . $REQUEST_URI;
+            return LOFTY_API_REFERRER . $REQUEST_URI;
+        }
+        // 检查 HTTP_REFERER 是否来自同一域名
+        $HTTP_REFERER = isset($_SERVER['HTTP_REFERER']) ? sanitize_url(wp_unslash($_SERVER['HTTP_REFERER'])) : "";
+        if (strlen($HTTP_REFERER) > 0) {
+            $referer_host = wp_parse_url($HTTP_REFERER, PHP_URL_HOST);
+            $current_host = wp_parse_url(home_url(), PHP_URL_HOST);
+            
+            // 只有当 referer 来自同一域名时才使用，避免第三方域名跳转的问题
+            if ($referer_host === $current_host) {
+                return $HTTP_REFERER;
+            }
         }
         return home_url($REQUEST_URI);
     }

@@ -56,6 +56,12 @@ export const Menus = [
         path: "lead-center",
         component: "LeadCenter",
         visible: true,
+      },
+      {
+        title: "Password Reset",
+        path: "password-reset",
+        component: "PasswordReset",
+        visible: true,
       }
     ],
   },

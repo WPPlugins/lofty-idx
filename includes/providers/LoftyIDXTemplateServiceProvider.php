@@ -198,6 +198,7 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
         global $wp_query;
         if (!empty($wp_query->query_vars['lofty_page']) || !empty($wp_query->query_vars['name'])) {
             // when page url dynamically changed, lofty_page maybe null, name param maybe not normalized
+            // http://127.0.0.1:8000/xxxx?pagekey=search&name=listing
             $page = $wp_query->query_vars['lofty_page'] ?? $wp_query->query_vars['name'];
             $routes = LoftyIDXRouter::getRoutes();
             

@@ -5,6 +5,7 @@ import SoldListings from "../sold-listings/index.vue";
 import SoldListingDetail from "../sold-listing-detail/index.vue";
 import LeadCenter from '../lead-center/index.vue';
 import MarketReport from '../market-report/index.vue';
+import PasswordReset from '../password-reset/index.vue';
 export default {
   SearchPage,
   ListingDetail,
@@ -12,5 +13,6 @@ export default {
   SoldListings,
   SoldListingDetail,
   LeadCenter,
-  MarketReport
+  MarketReport,
+  PasswordReset
 };

@@ -1,5 +1,5 @@
 <template>
-  <div class="login-form-view lofty-reset-style">
+  <form class="login-form-view lofty-reset-style" @submit.prevent="submit">
     <div v-show="type==='register'">
       <p class="sign-title">{{ title }}</p>
       <div class="sign-desc">{{loginSetting.description}}</div>
@@ -13,13 +13,15 @@
       <input v-model="form.phoneNumber" type="tel" inputmode="tel" class="input-item" :class="{'lofty-error-field': error.phoneNumber}" placeholder="Phone (Used as your password)" name="phoneNumber">
       <p v-show="error.phoneNumber" class="lofty-error-msg">{{error.phoneNumber}}</p>
     </div>
-
     <div v-show="type==='login'">
       <p class="sign-title">{{ title }}</p>
       <div class="form-label mt10">Email <span class="red">*</span></div>
       <input v-model="form.account" type="text" class="input-item" :class="{'lofty-error-field': error.account}" placeholder="Email*" name="account" maxlength="300">
       <p v-show="error.account" class="lofty-error-msg">{{error.account}}</p>
-      <div class="form-label mt20">Password <span class="red">*</span></div>
+      <div class="form-label mt20 password-label">
+        <div>Password <span class="red">*</span></div>
+        <a class="lofty-a-link" href="/pwreset/?pageKey=pwreset&lofty_page=pwreset" rel="noopener noreferrer">Forgot?</a>
+      </div>
       <div class="password-container">
         <input v-model="form.password" :type="passwordType" class="input-item" :class="{'lofty-error-field': error.password}" placeholder="The initial password is phone number" name="password">
         <i v-show="form.password" class="lofty_iconfont lofty-icon-cancel_02" @click="form.password = ''"></i>
@@ -32,7 +34,7 @@
       <Checkbox v-model="agreePolicy"/>
       <span v-html="disclaimer" class="policy-text"></span>
     </div>
-    <button class="submit-button lofty-btn" :disabled="disabledSubmit" @click="submit">
+    <button type="submit" class="submit-button lofty-btn" :disabled="disabledSubmit">
       {{ loginSetting.buttonText }}
     </button>
     <div v-if="loginSetting.googleLogin || loginSetting.facebookLogin">
@@ -49,7 +51,7 @@
       <div v-show="type==='register'">Already have an account? <span class="lofty-link" @click="type='login'">Sign In</span></div>
       <div v-show="type==='login'">New here? <span class="lofty-link" @click="type='register'">Create an account</span></div>
     </div>
-  </div>
+  </form>
 </template>
 
 <script setup>
@@ -62,6 +64,7 @@ import FacebookSvg from "@/static/facebook.svg";
 import GoogleSvg from "@/static/google.svg";
 import { useGoogle } from "@/hooks/useGoogle.js";
 import { useFacebook } from "@/hooks/useFacebook.js";
+import { isEmailValid, isPhoneValid } from '@/common/reg-verify.js';
 const { callback, account, formType } = defineProps({ callback : Function, account: String, formType: String })
 const loginSetting = userState.commonData.loginSetting || getDefault()
 const type = ref(formType || 'register')
@@ -155,17 +158,15 @@ function resetError() {
   }, 5000)
 }
 function verifyEmail() {
-  const emailReg = /^([a-z0-9]+\+)?[a-z0-9.'\-_]+@[a-z0-9\-_]+\.[a-z0-9.\-]+$/i;
   const { account } = form
-  error.account = !account ? errorMsg : (!emailReg.test(account)? 'Email invalid' : '')
+  error.account = !account ? errorMsg : (!isEmailValid(account)? 'Email invalid' : '')
   resetError()
-  return emailReg.test(account)
+  return isEmailValid(account)
 }
 async function verifyPhone() {
   const { phoneNumber } = form
   if (loginSetting.phoneNumberRequired || !!phoneNumber) {
-    const phoneReg = /^\d{3}-?\d{3}-?\d{4}$/;
-    if(!phoneReg.test(phoneNumber)) {
+    if(!isPhoneValid(phoneNumber)) {
       error.phoneNumber = 'Phone invalid'
       resetError()
       return false
@@ -243,6 +244,9 @@ async function threePartyLogin(user) {
     padding: 15px;
     margin: 0 auto;
   }
+  .lofty-a-link{
+    color: rgb(76, 132, 255);
+  }
   .sign-title {
   font-size: 22px;
   font-weight: 700;
@@ -294,6 +298,14 @@ async function threePartyLogin(user) {
   line-height: 21px;
   .red {
     color: rgba(240, 69, 76, 1);
+  }
+  &.password-label{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    a{
+      font-size: 14px;
+    }
   }
 }
 .password-container {

@@ -42,6 +42,9 @@ class LoftyIDXApiCache
 
     public static function setApiCacheData($path, $data, $expiration = 3600)
     {
+        if(LOFTY_IS_DEV){
+            return false;
+        }
         if (in_array($path, self::$cacheApi)) {
             $cache_key = self::getCacheKey($path);
             set_transient($cache_key, $data, $expiration);
@@ -49,7 +52,10 @@ class LoftyIDXApiCache
     }
 
     public static function getApiCacheData($path)
-    {
+    {   
+        if(LOFTY_IS_DEV){
+            return false;
+        }
         if (in_array($path, self::$cacheApi)) {
             $cache_key = self::getCacheKey($path);
             return get_transient($cache_key);

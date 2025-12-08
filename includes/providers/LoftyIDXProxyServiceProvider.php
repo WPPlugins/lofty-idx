@@ -165,11 +165,9 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
                 if (isset($response['response']['code']) && $response['response']['code'] == 200) {
                     LoftyIDXApiCache::setApiCacheData($path, $response, 3600);
                 } else {
-                    if(!LOFTY_IS_DEV){
-                        // Cache the error for a short time (5 minutes) to prevent repeated API calls
-                        $errorCache = ['is_error' => true, 'timestamp' => time()];
-                        LoftyIDXApiCache::setApiCacheData($path, $errorCache, 300);
-                    }
+                    // Cache the error for a short time (5 minutes) to prevent repeated API calls
+                    $errorCache = ['is_error' => true, 'timestamp' => time()];
+                    LoftyIDXApiCache::setApiCacheData($path, $errorCache, 300);
                 }
                 return $this->handle_response($response);
             } elseif ($request_method === 'post') {
@@ -308,9 +306,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         if (is_wp_error($response) || $response['response']['code'] != 200) {
             // Cache the error for a short time (5 minutes) to prevent repeated API calls
             $errorCache = ['is_error' => true, 'timestamp' => time()];
-            if(!LOFTY_IS_DEV){
-                LoftyIDXApiCache::setApiCacheData($path, $errorCache, 60);
-            }
+            LoftyIDXApiCache::setApiCacheData($path, $errorCache, 60);
             return false;
         }
         if ($hasApiKey) {

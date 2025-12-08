@@ -1,0 +1,8 @@
+{{ vite_js('src/module/md-password-reset/index.js', ['jquery']) }}
+
+<div id='{{ moduleId }}' class='lofty-password-reset-page lofty-reset-style'>
+    <div id="lofty-password-reset-container"></div>
+  <input id='lofty-data' value='{{ data }}' type='hidden'/>
+</div>
+
+{{ render_scripts()}}

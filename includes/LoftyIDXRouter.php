@@ -60,6 +60,13 @@ class LoftyIDXRouter
             'template' => 'market-report.php',
             'pageKey' => 'market_report_page'
         ],
+        'pwreset' => [
+            'url' => '/pwreset',
+            'pattern' => '^pwreset$',
+            'match' => 'index.php?lofty_page=pwreset',
+            'template' => 'password-reset.php',
+            'pageKey' => 'pwreset'
+        ],
     ];
 
     public  static function getRoutes($from_api = true)
