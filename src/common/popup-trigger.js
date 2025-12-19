@@ -70,7 +70,7 @@ function listDetailTrigger() {
         if (type === 'time') {
             setTimeout(showSignIn, time * 1000)
         } else {
-            const num = (getStorage(PAGE_COUNT_KEY) || 0) + 1
+            const num = (getStorage(DETAIL_COUNT_KEY) || 0) + 1;
             if (num >= count) {
                 showSignIn(()=>{
                     setStorage(DETAIL_COUNT_KEY, 0)

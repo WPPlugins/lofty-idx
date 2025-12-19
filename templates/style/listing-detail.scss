@@ -329,6 +329,12 @@
 #lofty-listing-pictures .swiper-wrapper .swiper-slide {
     cursor: pointer;
     flex: none;
+    width: 33.32vw;
+    margin-right: 2px;
+    @include mobile {
+        width: 100vw;
+        margin-right: 0;
+    }
 }
 #lofty-listing-pictures .swiper-wrapper .swiper-slide img {
     width: 100%;

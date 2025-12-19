@@ -1,531 +1,494 @@
 .lofty-listing-detail-page {
-    width: 100%;
+  width: 100%;
 }
 
 .lofty-listing-detail {
-    position: relative;
+  position: relative;
 }
 
 .lofty-detail-info {
-    width: 90%;
-    margin: auto;
-    position: unset;
+  width: 90%;
+  margin: auto;
+  position: unset;
 }
 .lofty-detail-info.mt-40 {
-    margin-top: 40px;
+  margin-top: 40px;
 }
 .lofty-detail-info-content {
-    margin-top: 40px;
-    display: -webkit-box;
-    display: -ms-flexbox;
-    display: flex;
-    -webkit-box-orient: vertical;
-    -webkit-box-direction: normal;
-    -ms-flex-direction: column;
-    flex-direction: column;
-    gap: 10px;
+  margin-top: 40px;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 10px;
 }
 .lofty-detail-info .lofty-detail-address {
-    font-size: 24px;
-    font-weight: 600;
-    line-height: 34px;
-    text-align: left;
-    color: #111111;
-    display: -webkit-box;
-    display: -ms-flexbox;
-    display: flex;
-    -webkit-box-align: center;
-    -ms-flex-align: center;
-    align-items: center;
-    gap: 10px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 34px;
+  text-align: left;
+  color: #111111;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  gap: 10px;
 }
 .lofty-detail-info .lofty-detail-address .lofty-address-text {
-    word-break: break-word;
+  word-break: break-word;
 }
-.lofty-detail-info
-    .lofty-detail-address
-    .lofty-address-text
-    .lofty-city-address {
-    font-weight: 400;
-    color: #282828;
+.lofty-detail-info .lofty-detail-address .lofty-address-text .lofty-city-address {
+  font-weight: 400;
+  color: #282828;
 }
 .lofty-detail-info .lofty-detail-address .lofty-status-tag {
-    height: 22px;
-    padding: 0 8px;
+  height: 22px;
+  padding: 0 8px;
 }
 .lofty-detail-info .lofty-update-time {
-    margin-top: 10px;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 17px;
-    text-align: left;
-    color: #aaaaaa;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17px;
+  text-align: left;
+  color: #aaaaaa;
 }
 .lofty-detail-info .lofty-update-time .lofty-house-market-text {
-    margin-left: 10px;
+  margin-left: 10px;
 }
 .lofty-detail-info .lofty-mls-info {
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 14px;
-    text-align: left;
-    font-family: var(--lofty-font-bold);
-    color: #555555;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 14px;
+  text-align: left;
+  font-family: var(--lofty-font-bold);
+  color: #555555;
 }
 .lofty-detail-info .lofty-price-box {
-    margin-top: 28px;
-    display: -webkit-box;
-    display: -ms-flexbox;
-    display: flex;
-    gap: 15px;
+  margin-top: 28px;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  gap: 15px;
 }
 @media (max-width: 600px) {
-    .lofty-detail-info .lofty-price-box {
-        margin-top: 20px;
-    }
+  .lofty-detail-info .lofty-price-box {
+    margin-top: 20px;
+  }
 }
 .lofty-detail-info .lofty-mls-price {
-    font-size: 48px;
-    font-family: var(--lofty-font-bold);
-    line-height: 58px;
-    text-align: left;
-    color: #111111;
-    margin-top: 25px;
+  font-size: 48px;
+  font-family: var(--lofty-font-bold);
+  line-height: 58px;
+  text-align: left;
+  color: #111111;
+  margin-top: 25px;
 }
 .lofty-detail-info .lofty-initial-price {
-    color: #a8a8a8;
-    font-size: 20px;
-    display: -webkit-box;
-    display: -ms-flexbox;
-    display: flex;
-    -webkit-box-align: center;
-    -ms-flex-align: center;
-    align-items: center;
-    margin-top: 15px;
+  color: #a8a8a8;
+  font-size: 20px;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  margin-top: 15px;
 }
 .lofty-detail-info .lofty-initial-price .lofty-trend-rate {
-    text-decoration: none;
-    font-weight: 600;
-    display: -webkit-inline-box;
-    display: -ms-inline-flexbox;
-    display: inline-flex;
-    margin-left: 12px;
-    -webkit-box-align: center;
-    -ms-flex-align: center;
-    align-items: center;
+  text-decoration: none;
+  font-weight: 600;
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  margin-left: 12px;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
 }
 .lofty-detail-info .lofty-initial-price .lofty-trend-rate.lofty-down-color {
-    color: #fd3131;
+  color: #fd3131;
 }
 .lofty-detail-info .lofty-initial-price .lofty-trend-rate.lofty-up-color {
-    color: #25c44e;
+  color: #25c44e;
 }
 .lofty-detail-info .lofty-initial-price .lofty-trend-rate .lofty_iconfont {
-    margin-right: 5px;
-    font-size: 12px;
+  margin-right: 5px;
+  font-size: 12px;
 }
 .lofty-detail-info .lofty-baseinfo-detail {
-    margin-top: 20px;
+  margin-top: 20px;
 }
 .lofty-detail-info .lofty-baseinfo-detail span {
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 18px;
-    text-align: center;
-    color: #555555;
-    padding: 0 10px;
-    border-right: 1px solid rgba(85, 85, 85, 0.1);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  color: #555555;
+  padding: 0 10px;
+  border-right: 1px solid rgba(85, 85, 85, 0.1);
 }
 .lofty-detail-info .lofty-baseinfo-detail span:first-child {
-    padding-left: 0px;
+  padding-left: 0px;
 }
 .lofty-detail-info .lofty-baseinfo-detail span:last-child {
-    border: none;
+  border: none;
 }
 .lofty-detail-info .lofty-detail-wrapper {
-    display: -webkit-box;
-    display: -ms-flexbox;
-    display: flex;
-    margin-top: 15px;
-    -webkit-box-pack: justify;
-    -ms-flex-pack: justify;
-    justify-content: space-between;
-    border-bottom: 1px solid rgba(17, 17, 17, 0.1);
-    -ms-flex-wrap: wrap;
-    flex-wrap: wrap;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  margin-top: 15px;
+  -webkit-box-pack: justify;
+      -ms-flex-pack: justify;
+          justify-content: space-between;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.1);
+  -ms-flex-wrap: wrap;
+      flex-wrap: wrap;
 }
 .lofty-detail-info .lofty-detail-wrapper .lofty-detail-key-detail-item {
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 24px;
-    text-align: left;
-    color: #555555;
-    padding: 10px 0;
-    border-top: 1px solid rgba(17, 17, 17, 0.1);
-    -webkit-box-flex: 0;
-    -ms-flex: none;
-    flex: none;
-    width: 50%;
-    display: -webkit-box;
-    display: -ms-flexbox;
-    display: flex;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: left;
+  color: #555555;
+  padding: 10px 0;
+  border-top: 1px solid rgba(17, 17, 17, 0.1);
+  -webkit-box-flex: 0;
+      -ms-flex: none;
+          flex: none;
+  width: 50%;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
 }
-.lofty-detail-info
-    .lofty-detail-wrapper
-    .lofty-detail-key-detail-item
-    .lofty-key {
-    display: inline-block;
-    width: 150px;
-    margin-right: 22px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.lofty-detail-info .lofty-detail-wrapper .lofty-detail-key-detail-item .lofty-key {
+  display: inline-block;
+  width: 150px;
+  margin-right: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.lofty-detail-info
-    .lofty-detail-wrapper
-    .lofty-detail-key-detail-item
-    .lofty-value {
-    display: inline-block;
-    max-width: 270px;
-    word-break: break-word;
-    padding-right: 15px;
+.lofty-detail-info .lofty-detail-wrapper .lofty-detail-key-detail-item .lofty-value {
+  display: inline-block;
+  max-width: 270px;
+  word-break: break-word;
+  padding-right: 15px;
 }
-.lofty-detail-info
-    .lofty-detail-wrapper
-    .lofty-detail-key-detail-item
-    .lofty-value
-    .up-rate,
-.lofty-detail-info
-    .lofty-detail-wrapper
-    .lofty-detail-key-detail-item
-    .lofty-value
-    .down-rate {
-    display: none;
+.lofty-detail-info .lofty-detail-wrapper .lofty-detail-key-detail-item .lofty-value .up-rate,
+.lofty-detail-info .lofty-detail-wrapper .lofty-detail-key-detail-item .lofty-value .down-rate {
+  display: none;
 }
 .lofty-detail-info .lofty-mls-desc {
-    margin-top: 30px;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 24px;
-    text-align: left;
-    color: #aaaaaa;
+  margin-top: 30px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: left;
+  color: #aaaaaa;
 }
 @media (max-width: 600px) {
-    .lofty-detail-info {
-        width: 100%;
-        padding: 0 15px 0;
-    }
-    .lofty-detail-info-content {
-        margin-top: 20px;
-    }
-    .lofty-detail-info .lofty-detail-address {
-        font-size: 18px;
-        line-height: 24px;
-        -ms-flex-wrap: wrap;
+  .lofty-detail-info {
+    width: 100%;
+    padding: 0 15px 0;
+  }
+  .lofty-detail-info-content {
+    margin-top: 20px;
+  }
+  .lofty-detail-info .lofty-detail-address {
+    font-size: 18px;
+    line-height: 24px;
+    -ms-flex-wrap: wrap;
         flex-wrap: wrap;
-    }
-    .lofty-detail-info .lofty-update-time {
-        font-size: 12px;
-        line-height: 14px;
-    }
-    .lofty-detail-info .lofty-mls-info {
-        margin-top: 10px;
-        line-height: 1.5;
-    }
-    .lofty-detail-info .lofty-mls-price {
-        font-size: 24px;
-        line-height: 40px;
-        font-weight: 700;
-    }
-    .lofty-detail-info .lofty-initial-price {
-        font-size: 16px;
-        margin-top: 0;
-    }
-    .lofty-detail-info .lofty-baseinfo-detail {
-        margin-top: 10px;
-    }
-    .lofty-detail-info .lofty-key-detail .lofty-detail-wrapper {
-        -ms-flex-wrap: wrap;
+  }
+  .lofty-detail-info .lofty-update-time {
+    font-size: 12px;
+    line-height: 14px;
+  }
+  .lofty-detail-info .lofty-mls-info {
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+  .lofty-detail-info .lofty-mls-price {
+    font-size: 24px;
+    line-height: 40px;
+    font-weight: 700;
+  }
+  .lofty-detail-info .lofty-initial-price {
+    font-size: 16px;
+    margin-top: 0;
+  }
+  .lofty-detail-info .lofty-baseinfo-detail {
+    margin-top: 10px;
+  }
+  .lofty-detail-info .lofty-key-detail .lofty-detail-wrapper {
+    -ms-flex-wrap: wrap;
         flex-wrap: wrap;
-    }
-    .lofty-detail-info
-        .lofty-key-detail
-        .lofty-detail-wrapper
-        .lofty-detail-key-detail-item {
-        width: 100%;
-        -webkit-box-align: center;
+  }
+  .lofty-detail-info .lofty-key-detail .lofty-detail-wrapper .lofty-detail-key-detail-item {
+    width: 100%;
+    -webkit-box-align: center;
         -ms-flex-align: center;
-        align-items: center;
-    }
-    .lofty-detail-info
-        .lofty-key-detail
-        .lofty-detail-wrapper
-        .lofty-detail-key-detail-item
-        .lofty-key,
-    .lofty-detail-info
-        .lofty-key-detail
-        .lofty-detail-wrapper
-        .lofty-detail-key-detail-item
-        .lofty-value {
-        display: inline-block;
-        white-space: break-spaces;
-    }
-    .lofty-detail-info
-        .lofty-key-detail
-        .lofty-detail-wrapper
-        .lofty-detail-key-detail-item
-        .lofty-key.lofty-key,
-    .lofty-detail-info
-        .lofty-key-detail
-        .lofty-detail-wrapper
-        .lofty-detail-key-detail-item
-        .lofty-value.lofty-key {
-        width: 100px;
-        -webkit-box-flex: 0;
+            align-items: center;
+  }
+  .lofty-detail-info .lofty-key-detail .lofty-detail-wrapper .lofty-detail-key-detail-item .lofty-key,
+  .lofty-detail-info .lofty-key-detail .lofty-detail-wrapper .lofty-detail-key-detail-item .lofty-value {
+    display: inline-block;
+    white-space: break-spaces;
+  }
+  .lofty-detail-info .lofty-key-detail .lofty-detail-wrapper .lofty-detail-key-detail-item .lofty-key.lofty-key,
+  .lofty-detail-info .lofty-key-detail .lofty-detail-wrapper .lofty-detail-key-detail-item .lofty-value.lofty-key {
+    width: 100px;
+    -webkit-box-flex: 0;
         -ms-flex: none;
-        flex: none;
-    }
-    .lofty-detail-info
-        .lofty-key-detail
-        .lofty-detail-wrapper
-        .lofty-detail-key-detail-item
-        .lofty-key.lofty-value,
-    .lofty-detail-info
-        .lofty-key-detail
-        .lofty-detail-wrapper
-        .lofty-detail-key-detail-item
-        .lofty-value.lofty-value {
-        -webkit-box-flex: 1;
+            flex: none;
+  }
+  .lofty-detail-info .lofty-key-detail .lofty-detail-wrapper .lofty-detail-key-detail-item .lofty-key.lofty-value,
+  .lofty-detail-info .lofty-key-detail .lofty-detail-wrapper .lofty-detail-key-detail-item .lofty-value.lofty-value {
+    -webkit-box-flex: 1;
         -ms-flex: 1;
-        flex: 1;
-    }
-    .lofty-detail-info .lofty-detail-content {
-        line-height: 20px;
-    }
-    .lofty-detail-info .lofty-mls-desc {
-        margin-top: 20px;
-        line-height: 20px;
-    }
+            flex: 1;
+  }
+  .lofty-detail-info .lofty-detail-content {
+    line-height: 20px;
+  }
+  .lofty-detail-info .lofty-mls-desc {
+    margin-top: 20px;
+    line-height: 20px;
+  }
 }
 
 .lofty-detail-info-content {
-    width: calc(100% - 400px);
+  width: calc(100% - 400px);
 }
 @media (max-width: 600px) {
-    .lofty-detail-info-content {
-        width: 100%;
-    }
+  .lofty-detail-info-content {
+    width: 100%;
+  }
 }
 
 .lofty-flex {
-    display: -webkit-box;
-    display: -ms-flexbox;
-    display: flex;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
 }
 .lofty-flex #lofty-request-tour {
-    width: 350px;
-    margin-left: auto;
+  width: 350px;
+  margin-left: auto;
 }
 @media (max-width: 600px) {
-    .lofty-flex #lofty-request-tour {
-        width: unset;
-        margin-left: unset;
-    }
+  .lofty-flex #lofty-request-tour {
+    width: unset;
+    margin-left: unset;
+  }
 }
 
 .lofty-detail-title {
-    margin-top: 80px;
-    font-family: var(--lofty-font-play-bold);
-    font-size: 34px;
+  margin-top: 80px;
+  font-family: var(--lofty-font-play-bold);
+  font-size: 34px;
 }
 @media (max-width: 600px) {
-    .lofty-detail-title {
-        margin-top: 40px;
-        font-size: 20px;
-    }
+  .lofty-detail-title {
+    margin-top: 40px;
+    font-size: 20px;
+  }
 }
 
 .lofty-info-title {
-    font-size: 16px;
-    font-family: var(--lofty-font-bold);
-    line-height: 20px;
-    margin-top: 40px;
+  font-size: 16px;
+  font-family: var(--lofty-font-bold);
+  line-height: 20px;
+  margin-top: 40px;
 }
 @media (max-width: 600px) {
-    .lofty-info-title {
-        margin-top: 20px;
-    }
+  .lofty-info-title {
+    margin-top: 20px;
+  }
 }
 
 .lofty-open-other-fields {
-    text-align: center;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 36px;
-    cursor: pointer;
-    margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 36px;
+  cursor: pointer;
+  margin-top: 20px;
 }
 .lofty-open-other-fields .lofty_iconfont {
-    display: inline-block;
-    -webkit-transform: rotate(90deg);
-    transform: rotate(90deg);
-    font-size: 14px;
+  display: inline-block;
+  -webkit-transform: rotate(90deg);
+          transform: rotate(90deg);
+  font-size: 14px;
 }
 .lofty-open-other-fields .lofty_iconfont.lofty-arrow-up {
-    -webkit-transform: rotate(-90deg);
-    transform: rotate(-90deg);
+  -webkit-transform: rotate(-90deg);
+          transform: rotate(-90deg);
 }
 .lofty-open-other-fields:hover {
-    background: rgba(17, 17, 17, 0.0509803922);
+  background: rgba(17, 17, 17, 0.0509803922);
 }
 .lofty-open-other-fields:active {
-    background: rgba(17, 17, 17, 0.0509803922);
+  background: rgba(17, 17, 17, 0.0509803922);
 }
 @media (max-width: 600px) {
-    .lofty-open-other-fields:hover,
-    .lofty-open-other-fields:active {
-        background: none;
-    }
+  .lofty-open-other-fields:hover, .lofty-open-other-fields:active {
+    background: none;
+  }
 }
 
 .lofty-line {
-    width: 100%;
-    margin-top: 40px;
-    height: 1px;
-    background-color: rgba(17, 17, 17, 0.1);
+  width: 100%;
+  margin-top: 40px;
+  height: 1px;
+  background-color: rgba(17, 17, 17, 0.1);
 }
 @media (max-width: 600px) {
-    .lofty-line {
-        margin-top: 20px;
-    }
+  .lofty-line {
+    margin-top: 20px;
+  }
 }
 
 .lofty-detail-content {
-    margin-top: 15px;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 24px;
-    text-align: left;
-    color: #505050;
+  margin-top: 15px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: left;
+  color: #505050;
 }
 .lofty-detail-content .lofty-detail-mls-logo {
-    height: 30px;
+  height: 30px;
 }
 .lofty-detail-content > span {
-    display: block;
-    color: #aaa;
-    margin-top: 15px;
+  display: block;
+  color: #aaa;
+  margin-top: 15px;
 }
 
 #lofty-listing-pictures {
-    position: relative;
-    overflow: hidden;
+  position: relative;
+  overflow: hidden;
 }
 
 #lofty-listing-pictures .swiper-wrapper {
-    width: 100%;
-    display: -webkit-box;
-    display: -ms-flexbox;
-    display: flex;
-    height: 350px;
+  width: 100%;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  height: 350px;
 }
 
 #lofty-listing-pictures .swiper-wrapper .swiper-slide {
-    cursor: pointer;
-    -webkit-box-flex: 0;
-    -ms-flex: none;
-    flex: none;
+  cursor: pointer;
+  -webkit-box-flex: 0;
+      -ms-flex: none;
+          flex: none;
+  width: 33.32vw;
+  margin-right: 2px;
+}
+@media (max-width: 600px) {
+  #lofty-listing-pictures .swiper-wrapper .swiper-slide {
+    width: 100vw;
+    margin-right: 0;
+  }
 }
 
 #lofty-listing-pictures .swiper-wrapper .swiper-slide img {
-    width: 100%;
-    height: 100%;
-    -o-object-fit: cover;
-    object-fit: cover;
+  width: 100%;
+  height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
 }
 
 .lofty-detail-btns {
-    position: absolute;
-    width: -webkit-max-content;
-    width: -moz-max-content;
-    width: max-content;
-    top: 20px;
-    right: 50px;
-    display: -webkit-box;
-    display: -ms-flexbox;
-    display: flex;
-    -webkit-box-align: center;
-    -ms-flex-align: center;
-    align-items: center;
-    -webkit-column-gap: 10px;
-    -moz-column-gap: 10px;
-    column-gap: 10px;
-    z-index: 10000;
+  position: absolute;
+  width: -webkit-max-content;
+  width: -moz-max-content;
+  width: max-content;
+  top: 20px;
+  right: 50px;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-column-gap: 10px;
+     -moz-column-gap: 10px;
+          column-gap: 10px;
+  z-index: 10000;
 }
 .lofty-detail-btns .lofty-btn-item {
-    position: relative;
-    display: -webkit-inline-box;
-    display: -ms-inline-flexbox;
-    display: inline-flex;
-    -webkit-box-align: center;
-    -ms-flex-align: center;
-    align-items: center;
-    -webkit-box-pack: center;
-    -ms-flex-pack: center;
-    justify-content: center;
-    -webkit-column-gap: 10px;
-    -moz-column-gap: 10px;
-    column-gap: 10px;
-    width: -webkit-max-content;
-    width: -moz-max-content;
-    width: max-content;
-    padding: 10px 20px;
-    height: 37px;
-    border: 1px solid rgba(218, 218, 218, 0.5);
-    font-size: 14px;
-    font-weight: 400;
-    cursor: pointer;
-    background-color: white;
-    color: #191919;
+  position: relative;
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  -webkit-column-gap: 10px;
+     -moz-column-gap: 10px;
+          column-gap: 10px;
+  width: -webkit-max-content;
+  width: -moz-max-content;
+  width: max-content;
+  padding: 10px 20px;
+  height: 37px;
+  border: 1px solid rgba(218, 218, 218, 0.5);
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  background-color: white;
+  color: #191919;
 }
 .lofty-detail-btns .lofty-btn-item.lofty-save .lofty-icon-heart-fill {
-    color: #f0454c;
+  color: #f0454c;
 }
 
 .lofty-tour-btns {
-    position: absolute;
-    width: -webkit-max-content;
-    width: -moz-max-content;
-    width: max-content;
-    left: 15px;
-    bottom: 15px;
-    z-index: 10;
-    display: -webkit-box;
-    display: -ms-flexbox;
-    display: flex;
-    -webkit-box-align: center;
-    -ms-flex-align: center;
-    align-items: center;
-    -webkit-column-gap: 10px;
-    -moz-column-gap: 10px;
-    column-gap: 10px;
+  position: absolute;
+  width: -webkit-max-content;
+  width: -moz-max-content;
+  width: max-content;
+  left: 15px;
+  bottom: 15px;
+  z-index: 10;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-column-gap: 10px;
+     -moz-column-gap: 10px;
+          column-gap: 10px;
 }
 .lofty-tour-btns .lofty-btn-item {
-    background: #191919;
-    color: #fff;
-    font-size: 12px;
-    height: 22px;
-    font-family: var(--lofty-font-mon-bold);
-    border: none;
-    padding: 4px 8px;
-    line-height: 12px;
+  background: #191919;
+  color: #fff;
+  font-size: 12px;
+  height: 22px;
+  font-family: var(--lofty-font-mon-bold);
+  border: none;
+  padding: 4px 8px;
+  line-height: 12px;
 }
 .lofty-tour-btns .lofty-btn-item .lofty_iconfont {
-    font-size: 12px;
+  font-size: 12px;
 }
 
 @media (max-width: 600px) {
-    .lofty-detail-btns {
-        right: 15px;
-    }
+  .lofty-detail-btns {
+    right: 15px;
+  }
 }
