@@ -94,6 +94,7 @@ function openPreviewPop(index) {
     height: 100%;
     object-fit: cover;
     cursor: pointer;
+    object-position: bottom right;
   }
 }
 .listingDetail-prev-button,
