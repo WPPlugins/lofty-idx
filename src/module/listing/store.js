@@ -97,11 +97,7 @@ function createStore(module) {
                     uiConfig: JSON.stringify(state.uiConfig),
                     timezone,
                 };
-                let obj = getQueryParams();
-                if (obj.mlsOrgId && obj.complianceCheck) {
-                    data.mlsOrgId = obj.mlsOrgId;
-                    data.complianceCheck = obj.complianceCheck;
-                }
+              
                 if (state.mapSyncList.value) {
                     let newCondition = helper.formatCondition();
                     if (state.mapSyncType.value === 'radius') {
@@ -212,11 +208,7 @@ function createStore(module) {
                     condition: JSON.stringify(helper.formatCondition()),
                     timezone,
                 };
-                let obj = getQueryParams();
-                if (obj.mlsOrgId && obj.complianceCheck) {
-                    data.mlsOrgId = obj.mlsOrgId;
-                    data.complianceCheck = obj.complianceCheck;
-                }
+                
                 helper.formatLocation(data);
                 const options = {
                     action: 'lofty_idx_api',

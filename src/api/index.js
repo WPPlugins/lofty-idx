@@ -1,5 +1,19 @@
 import axios from "axios";
 import { LOFTY_VERSION } from "@/const";
+
+import {  getQueryParams } from '@/util';
+function acceptRequest(headers,data) {
+  let obj = getQueryParams();
+  if (obj.mlsOrgId && obj.complianceCheck) {
+      data.mlsOrgId = obj.mlsOrgId;
+      data.complianceCheck = obj.complianceCheck;
+  }
+  if(data.mlsOrgId && data.complianceCheck){
+    headers['including-inactive-mls'] = true;
+  }
+ 
+}
+
 export default {
   get(url, options = {}) {
     const action = options.action || "lofty_idx";
@@ -13,6 +27,7 @@ export default {
     let header = options.headers || {};
     header["Lofty-Version"] = LOFTY_VERSION;
     header["Content-Type"] = "application/x-www-form-urlencoded;charset=UTF-8";
+    acceptRequest(header,data);
     return new Promise(function (resolve, reject) {
       axios({
         method: "GET",
@@ -45,6 +60,7 @@ export default {
       ...(options.data || {}),
       // _ajax_nonce: LoftyIdxUtils.ajax_nonce || Date.now(),
     };
+    acceptRequest(header,data);
     return new Promise(function (resolve, reject) {
       axios({
         method: "POST",

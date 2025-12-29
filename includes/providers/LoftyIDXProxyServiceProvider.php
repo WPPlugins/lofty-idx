@@ -146,7 +146,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
                 $url = add_query_arg($args, $url);
                 
                 // Check cache first
-                $cacheData = LoftyIDXApiCache::getApiCacheData($path);
+                $cacheData = LoftyIDXApiCache::getApiCacheData($path, 'GET', $args);
                 if($cacheData !== false) {
                     // Check if it's an error response cache
                     if (isset($cacheData['is_error']) && $cacheData['is_error'] === true) {
@@ -163,11 +163,11 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
                 ]);
                 
                 if (isset($response['response']['code']) && $response['response']['code'] == 200) {
-                    LoftyIDXApiCache::setApiCacheData($path, $response, 3600);
+                    LoftyIDXApiCache::setApiCacheData($path, $response, 'GET', $args, 3600);
                 } else {
                     // Cache the error for a short time (5 minutes) to prevent repeated API calls
                     $errorCache = ['is_error' => true, 'timestamp' => time()];
-                    LoftyIDXApiCache::setApiCacheData($path, $errorCache, 300);
+                    LoftyIDXApiCache::setApiCacheData($path, $errorCache, 'GET', $args, 300);
                 }
                 return $this->handle_response($response);
             } elseif ($request_method === 'post') {
@@ -286,7 +286,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         $url = add_query_arg($args, $url);
         
         // Check cache first
-        $cachedResponse = LoftyIDXApiCache::getApiCacheData($path);
+        $cachedResponse = LoftyIDXApiCache::getApiCacheData($path, 'GET', $args);
         if($cachedResponse !== false) {
             // Check if it's an error response cache
             if (isset($cachedResponse['is_error']) && $cachedResponse['is_error'] === true) {
@@ -306,11 +306,11 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         if (is_wp_error($response) || $response['response']['code'] != 200) {
             // Cache the error for a short time (5 minutes) to prevent repeated API calls
             $errorCache = ['is_error' => true, 'timestamp' => time()];
-            LoftyIDXApiCache::setApiCacheData($path, $errorCache, 60);
+            LoftyIDXApiCache::setApiCacheData($path, $errorCache, 'GET', $args, 60);
             return false;
         }
         if ($hasApiKey) {
-            LoftyIDXApiCache::setApiCacheData($path, $response);
+            LoftyIDXApiCache::setApiCacheData($path, $response, 'GET', $args);
         }
         $body = wp_remote_retrieve_body($response);
         return json_decode($body, true);
@@ -370,22 +370,24 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
           'referrerUrl' => $this->make_signature(LoftyIDXHelpers::get_current_url()),
         ];
 
+
         if (
             isset($params['complianceCheck']) &&
             $params['complianceCheck'] === true &&
             isset($params['mlsOrgId']) && (
             $params['lofty_page'] == 'listing' ||
-            $params['lofty_page'] == 'sold-listing'
+            $params['lofty_page'] == 'sold-listing' ||
+            $params['pageKey'] == 'sold_listing' ||
+            $params['pageKey'] == 'search'
             )
         ) {
-            $default_headers['Including-Inactive-Mls'] = 'true';
+            $default_headers['Including-Inactive-Mls'] = true;
         }
         
         $headers = $this->get_all_headers();
-        
         if (!isset($default_headers['Including-Inactive-Mls'])) {
-            if (isset($headers['Including-Inactive-Mls'])) {
-                $default_headers['Including-Inactive-Mls'] = $headers['Including-Inactive-Mls'];
+            if (isset($headers['including-inactive-mls'])) {
+                $default_headers['Including-Inactive-Mls'] = $headers['including-inactive-mls'];
             }
         }
         if (isset($headers['trackingpagekey'])) {
@@ -405,7 +407,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         if (!empty($lead_id)) {
             $default_headers['wpLead'] = $this->make_signature($lead_id);
         }
-
+     // error_log("default_headers:===============> " . json_encode($default_headers). ' '. json_encode($params). ' '. json_encode($headers));
         return $default_headers;
     }
 
