@@ -15,6 +15,7 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
   protected $sold = false;
   protected $data = [];
   protected $seoData = [];
+  private static $metaTagsInjected = false;
 
   public function __construct($template='', $options=[])
   {
@@ -24,6 +25,7 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
         $this->getListingDetail();
         $this->changePageTitle();
         $this->setupSeoFilters();
+        
   }
 
   public function getListingDetail()
@@ -68,7 +70,7 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
    */
   public function setupSeoFilters()
   {
-      // WordPress core title filters
+    // WordPress core title filters
       add_filter('document_title_parts', [$this, 'filterDocumentTitle'], 10, 1);
       add_filter('wp_title', [$this, 'filterWpTitle'], 10, 2);
       
@@ -141,6 +143,12 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
    */
   public function addCustomMetaTags()
   {
+      // prevent duplicate execution across multiple instances
+      if (self::$metaTagsInjected) {
+          return;
+      }
+      self::$metaTagsInjected = true;
+      
       // Debug comment to confirm this method is called
       echo "<!-- LoftyIDX Custom Meta Tags Start -->\n";
       
@@ -161,50 +169,58 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
           // Always process API-specific meta tags (these are unique to our plugin)
           $this->processApiMetaTags();
           
-          // Only add basic meta tags if no SEO plugin is present
+          // Only add basic meta tags if no SEO plugin is present AND no API meta tags were processed
           if (!$has_seo_plugin) {
-              echo "<!-- No SEO plugin detected, adding fallback meta tags -->\n";
+              // Check if API meta tags already contain title/description to avoid duplication
+              $page_info = $this->seoData['page_info'] ?? [];
+              $api_meta_tag = $page_info['metaTag'] ?? $page_info['metaTagHtml'] ?? '';
+              $has_api_meta = strpos($api_meta_tag, '<meta') !== false;
               
-              // Basic meta tags
-              if (!empty($this->seoData['description'])) {
-                  echo '<meta name="description" content="' . esc_attr($this->seoData['description']) . '">' . "\n";
+              if (!$has_api_meta) {
+                  echo "<!-- No SEO plugin detected and no api meta tags, adding fallback meta tags -->\n";
+                  
+                  // Basic meta tags
+                  if (!empty($this->seoData['description'])) {
+                      echo '<meta name="description" content="' . esc_attr($this->seoData['description']) . '">' . "\n";
+                  }
+                  
+                  if (!empty($this->seoData['keywords'])) {
+                      echo '<meta name="keywords" content="' . esc_attr($this->seoData['keywords']) . '">' . "\n";
+                  }
+                  
+                  // Open Graph meta tags
+                  if (!empty($this->seoData['title'])) {
+                      echo '<meta property="og:title" content="' . esc_attr($this->seoData['title']) . '">' . "\n";
+                  }
+                  if (!empty($this->seoData['description'])) {
+                      echo '<meta property="og:description" content="' . esc_attr($this->seoData['description']) . '">' . "\n";
+                  }
+                  if (!empty($this->seoData['image'])) {
+                      echo '<meta property="og:image" content="' . esc_url($this->seoData['image']) . '">' . "\n";
+                  }
+                  
+                  echo '<meta property="og:type" content="website">' . "\n";
+                  echo '<meta property="og:url" content="' . esc_url(get_permalink()) . '">' . "\n";
+                  
+                  // Twitter Card meta tags
+                  echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
+                  if (!empty($this->seoData['title'])) {
+                      echo '<meta name="twitter:title" content="' . esc_attr($this->seoData['title']) . '">' . "\n";
+                  }
+                  if (!empty($this->seoData['description'])) {
+                      echo '<meta name="twitter:description" content="' . esc_attr($this->seoData['description']) . '">' . "\n";
+                  }
+                  if (!empty($this->seoData['image'])) {
+                      echo '<meta name="twitter:image" content="' . esc_url($this->seoData['image']) . '">' . "\n";
+                  }
+                  
+                  // Canonical URL
+                  if (!empty($this->seoData['canonical'])) {
+                      echo '<link rel="canonical" href="' . esc_url($this->seoData['canonical']) . '">' . "\n";
+                  }
+              } else {
+                  echo "<!-- no seo plugin detected but API meta tags present, skipping fallback meta tags -->\n";
               }
-              
-              if (!empty($this->seoData['keywords'])) {
-                  echo '<meta name="keywords" content="' . esc_attr($this->seoData['keywords']) . '">' . "\n";
-              }
-              
-              // Open Graph meta tags
-              if (!empty($this->seoData['title'])) {
-                  echo '<meta property="og:title" content="' . esc_attr($this->seoData['title']) . '">' . "\n";
-              }
-              if (!empty($this->seoData['description'])) {
-                  echo '<meta property="og:description" content="' . esc_attr($this->seoData['description']) . '">' . "\n";
-              }
-              if (!empty($this->seoData['image'])) {
-                  echo '<meta property="og:image" content="' . esc_url($this->seoData['image']) . '">' . "\n";
-              }
-              
-              echo '<meta property="og:type" content="website">' . "\n";
-              echo '<meta property="og:url" content="' . esc_url(get_permalink()) . '">' . "\n";
-              
-              // Twitter Card meta tags
-              echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
-              if (!empty($this->seoData['title'])) {
-                  echo '<meta name="twitter:title" content="' . esc_attr($this->seoData['title']) . '">' . "\n";
-              }
-              if (!empty($this->seoData['description'])) {
-                  echo '<meta name="twitter:description" content="' . esc_attr($this->seoData['description']) . '">' . "\n";
-              }
-              if (!empty($this->seoData['image'])) {
-                  echo '<meta name="twitter:image" content="' . esc_url($this->seoData['image']) . '">' . "\n";
-              }
-              
-              // Canonical URL
-              if (!empty($this->seoData['canonical'])) {
-                  echo '<link rel="canonical" href="' . esc_url($this->seoData['canonical']) . '">' . "\n";
-              }
-              
           } else {
               echo "<!-- SEO plugin detected, using filters only -->\n";
           }

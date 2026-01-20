@@ -23,6 +23,7 @@ class LoftyIDXMarketReportPage extends LoftyIDXPage
         $this->getMetaTags();
         $this->changePageTitle();
         add_action('wp_head', [$this, 'injectMetaTags']);
+        
     }
 
     public function getSiteConfig()

@@ -14,6 +14,7 @@ abstract class LoftyIDXPage
   protected $options = [];  // page options
   protected $customizationHelper = null;
   protected $title = null;
+  protected static $injectedMetaTags = [];
   protected $allowedTags = [
       'meta'=> ['name'=> [], 'content'=> [], 'itemprop'=>[], 'property'=>[]],
       'title' => [],
@@ -76,6 +77,33 @@ abstract class LoftyIDXPage
               return $this->title;
           }, 10, 2);
 
+      }
+  }
+  
+  /**
+   * prevent duplicate meta tag injection across multiple page instances
+   */
+  protected function preventDuplicateMetaInjection($instanceKey = '')
+  {
+      $key = get_class($this) . $instanceKey;
+      if (isset(self::$injectedMetaTags[$key])) {
+          return false; // already injected
+      }
+      self::$injectedMetaTags[$key] = true;
+      return true; // first time injection
+  }
+  
+  /**
+   * generic meta tag injection method with duplicate prevention
+   */
+  public function injectMetaTags()
+  {
+      if (!$this->preventDuplicateMetaInjection()) {
+          return; // skip if already injected
+      }
+      
+      if (property_exists($this, 'metaTags') && !empty($this->metaTags)) {
+          echo wp_kses($this->metaTags, $this->allowedTags);
       }
   }
   public function handleCustomization()

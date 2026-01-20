@@ -15,6 +15,7 @@ class LoftyIDXPassWordResetPage extends LoftyIDXPage
         $this->getMetaTags();
         $this->changePageTitle();
         add_action('wp_head', [$this, 'injectMetaTags']);
+        
     }
     public function getContextData() {
         return [
