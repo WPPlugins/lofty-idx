@@ -17,7 +17,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
     protected $count = 1;
 
     protected $api_url = LOFTY_API_PROXY;
-
+    
     public function __construct($container)
     {
         $this->container = $container;
@@ -159,7 +159,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
                 // No cache, make the API call
                 $response = wp_remote_get($url, [
                     'headers' => $default_headers,
-                    'timeout' => 30,
+                    'timeout' => 10,
                 ]);
                 
                 if (isset($response['response']['code']) && $response['response']['code'] == 200) {
@@ -174,7 +174,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
                 $response = wp_remote_post($url, [
                     'headers' => $default_headers, 
                     'body' => wp_json_encode($args),
-                    'timeout' => 30,
+                    'timeout' => 10,
                 ]);
                 if($path === 'admin/common/page/setting/update') {
                     LoftyIDXApiCache::deleteApiCacheData('admin/listing-search/searchCondition/init-info');
@@ -301,7 +301,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         }
         
         // No cache, make the API call
-        $response = wp_remote_get($url, ['headers' => $default_headers, 'timeout'=> 30]);
+        $response = wp_remote_get($url, ['headers' => $default_headers, 'timeout'=> 10]);
         
         if (is_wp_error($response) || $response['response']['code'] != 200) {
             // Cache the error for a short time (5 minutes) to prevent repeated API calls
@@ -329,7 +329,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         $default_headers = $this->set_default_headers();
         $response = wp_remote_post($url, [
             'headers' => $default_headers,
-            'timeout'=> 30,
+            'timeout'=> 10,
             'body'=> wp_json_encode($params)
         ]);
         if (is_wp_error($response) || $response['response']['code'] != 200) {
@@ -344,7 +344,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         $url = $this->api_url . 'token/key/check';
         $response = wp_remote_post($url, [
             'headers' => ['Content-Type' => 'application/json'],
-            'timeout'=> 30,
+            'timeout'=> 10,
             'body'=> wp_json_encode($params)
         ]);
         $this->initLoftyNavMenu($response['body']);

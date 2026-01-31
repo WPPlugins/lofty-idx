@@ -17,6 +17,11 @@ class LoftyIDXListingDetailHelper
 
     public static function createTime($info, $mls_list)
     {
+        
+        if (!is_array($info) || !is_array($mls_list)) {
+            return '';
+        }
+        
         $targetMls = array_filter($mls_list, function($item) use($info) {
             return isset($info['mlsOrg']['id']) && $item['id'] === $info['mlsOrg']['id'];
         });

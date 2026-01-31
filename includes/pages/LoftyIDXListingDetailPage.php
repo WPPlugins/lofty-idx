@@ -269,7 +269,7 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
             'lat' => isset($info['latitude']) ? $info['latitude'] : null,
             'lng' => isset($info['longitude']) ? $info['longitude'] : null
         ];
-            $info['marketInfo'] = LoftyIDXListingDetailHelper::createTime($original_info, $mls_list);
+            $info['marketInfo'] = is_array($original_info) ? LoftyIDXListingDetailHelper::createTime($original_info, $mls_list) : null;
         $info['mlsInfo'] = LoftyIDXHouseHelper::get_provider_html(isset($original_info['mlsOrg']['template']) ? $original_info['mlsOrg']['template'] : null, $original_info);
         $info['bedInfo'] = LoftyIDXHouseHelper::get_bed_bath_sqft_text($original_info);
         $info['firstGroup'] = $first_groups;
