@@ -56,7 +56,10 @@
             margin-left: 10px;
         }
     }
-    .lofty-mls-info {
+    .lofty-mls-copyright{
+        margin: 10px 0;
+    }
+    .lofty-mls-info ,.lofty-mls-copyright {
         font-size: 14px;
         font-weight: 400;
         line-height: 14px;
@@ -182,7 +185,8 @@
             font-size: 12px;
             line-height: 14px;
         }
-        .lofty-mls-info {
+      
+        .lofty-mls-info ,.lofty-mls-copyright {
             margin-top: 10px;
             line-height: 1.5;
         }

@@ -87,6 +87,8 @@ function createStore(module) {
 
             const brokerageInfoElement =
                 document.querySelector('.lofty-mls-info');
+            const copyrightElement =
+                document.querySelector('.lofty-mls-copyright');
             if (mls) {
                 showMlsPop(mls);
             }
@@ -123,6 +125,15 @@ function createStore(module) {
             }
             if (brokerageInfoElement) {
                 brokerageInfoElement.style.display = 'block';
+            }
+            if (copyrightElement) {
+                let copyright = data.info?.mlsOrg?.copyright || ''
+                copyright = copyright.replace(
+                    "${.now?string('yyyy')}",
+                    new Date().getFullYear()
+                );
+                // copyrightElement.innerHTML = copyright;
+                copyrightElement.style.display = 'block';
             }
 
             const obj = getQueryParams();

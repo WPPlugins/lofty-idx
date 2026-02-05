@@ -43,10 +43,13 @@
         </div>
     </div>
 
-    {% include 'module/md_listing_detail/detail_info.html' with {'info': data.info, 'collectStatus': data.collectStatus} %}
+    {% include 'module/md_listing_detail/detail_info.html' with {'info': data.info, 'collectStatus': data.collectStatus, 'copyRight': data.replaceAfterCopyRight} %}
 
     {% if data.info.mlsOrg.listingProviderDirection == 2 %}
         <div class="lofty-detail-info mt-40">
+            {% if data.info.mlsOrg.copyright is not empty %}
+                <p class="lofty-mls-copyright" style="display: none">{{ data.info.mlsOrg.copyright | raw }}</p>
+            {% endif %}
             <p class="lofty-mls-info" style="display: none">{{ data.info.mlsInfo | raw }}</p>
         </div>
     {% endif %}
