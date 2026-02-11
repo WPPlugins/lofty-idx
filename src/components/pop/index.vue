@@ -1,42 +1,44 @@
 <template>
-  <div>
-    <div
-        v-show="showMask && show"
-        class="pop-mask"
-        :class="popMaskClass"
-        @click="clickMask"
-    ></div>
-    <span
-        v-if="allowClose && outClose && show"
-        class="pop-out-close lofty_iconfont"
-        :class="[closeIcon.startsWith('lofty-') ? closeIcon : 'lofty-' + closeIcon]"
-        @click="close"
-    ></span>
-    <transition
-        :name="animation"
-        :css="enableAnimation"
-        v-on:after-enter="$emit('after-enter')"
-    >
+  <Teleport to="body">
       <div
-          class="pop hidden-scrollbar"
-          :class="[animation, customClass]"
-          v-show="show"
-          aria-modal="true"
-          role="dialog"
+          v-show="showMask && show"
+          class="pop-mask"
+          :class="popMaskClass"
+          @click="clickMask"
+      ></div>
+      <span
+          v-if="allowClose && outClose && show"
+          class="pop-out-close lofty_iconfont"
+          :class="[closeIcon.startsWith('lofty-') ? closeIcon : 'lofty-' + closeIcon]"
+          @click="close"
+      ></span>
+      <transition
+          :name="animation"
+          :css="enableAnimation"
+          v-on:after-enter="$emit('after-enter')"
       >
-        <slot></slot>
-        <span
-            v-show="allowClose && !outClose"
-            class="lofty_iconfont lofty-pop-close-icon"
-            :class="[closeIcon.startsWith('lofty-') ? closeIcon : 'lofty-' + closeIcon]"
-            @click="close"
-        ></span>
-      </div>
-    </transition>
-  </div>
+        <div
+            class="pop hidden-scrollbar"
+            :class="[animation, customClass]"
+            v-show="show"
+            aria-modal="true"
+            role="dialog"
+        >
+          <slot></slot>
+          <span
+              v-show="allowClose && !outClose"
+              class="lofty_iconfont lofty-pop-close-icon"
+              :class="[closeIcon.startsWith('lofty-') ? closeIcon : 'lofty-' + closeIcon]"
+              @click="close"
+          ></span>
+        </div>
+      </transition>
+  </Teleport>
 </template>
 
 <script>
+import util from '@/util';
+
 export default {
   emits: ['after-enter'],
   props: {
@@ -83,6 +85,11 @@ export default {
       show: false,
       popStyle: {}
     };
+  },
+  computed: {
+    isMobile() {
+      return util.isMobile;
+    }
   },
   created() {
     if (this.isMobile) {

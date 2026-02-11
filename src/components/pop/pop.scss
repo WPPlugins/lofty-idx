@@ -1,5 +1,5 @@
 @use '@/styles/media' as *;
-$level-sub-high: 300000;
+$level-sub-high: 1050;
 .pop-mask {
     position: fixed;
     left: 0;
@@ -35,19 +35,20 @@ $level-sub-high: 300000;
     position: fixed;
     top: 0;
     left: 0;
-    z-index: $level-sub-high;
+    z-index: $level-sub-high + 100;
     max-height: 100%;
     max-width: 100%;
+    pointer-events: auto;
     //overflow: auto;
     .lofty-pop-close-icon {
         position: absolute;
-       // z-index: 1;
+        // z-index: 1;
         right: 20px;
         top: 20px;
         width: 20px;
         height: 20px;
         cursor: pointer;
-        transform: translate3d(0, 0, 0);
+        transform: translate(0, 0);
         &::before {
             position: absolute;
             font-size: 14px;
@@ -57,13 +58,13 @@ $level-sub-high: 300000;
             transform: translate(-50%, -50%);
         }
     }
-    &.sign-log .lofty-icon-close{
+    &.sign-log .lofty-icon-close {
         top: 10px;
         right: 10px;
     }
     @include media-600 {
         width: 100%;
-        &.sign-log{
+        &.sign-log {
             width: calc(100% - 30px);
         }
     }
