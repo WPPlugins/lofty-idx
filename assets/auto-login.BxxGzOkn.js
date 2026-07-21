@@ -1,1 +1,0 @@
-import{g as o,h as i}from"./_plugin-vue_export-helper.Crwlp1YO.js";import{u as s}from"./user.SEBrfK3J.js";const g=async()=>{const a=o(),{isRevisitLead:e,isPopup:r}=a;if(e==="1"&&r!=="0"&&!s.loginStatus.value){const t=await i.get("/register/alert-user-login",{data:a});t.data.user&&(s.user.value=t.data.user)}};export{g as a};
