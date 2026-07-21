@@ -26,7 +26,11 @@ class LoftyIDXListingPage extends LoftyIDXPage
     $this->getMetaTags();
     $this->changePageTitle();
     add_action('wp_head', [$this, 'injectMetaTags']);
-    
+    // shortcode 嵌入到第三方页面不上报；独立 listing / sold-listing 页面才统计
+    if (!$this->isShortCode) {
+        $this->trackingPageKey = $this->sold ? 'sold_listing' : 'search';
+    }
+
   }
 
   public function getSiteConfig()

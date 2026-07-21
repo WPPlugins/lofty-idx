@@ -64,7 +64,8 @@
 .lofty-detail-info .lofty-mls-copyright {
   margin: 10px 0;
 }
-.lofty-detail-info .lofty-mls-info, .lofty-detail-info .lofty-mls-copyright {
+.lofty-detail-info .lofty-mls-info,
+.lofty-detail-info .lofty-mls-copyright {
   font-size: 14px;
   font-weight: 400;
   line-height: 14px;
@@ -134,10 +135,12 @@
   text-align: center;
   color: #555555;
   padding: 0 10px;
-  border-right: 1px solid rgba(85, 85, 85, 0.1);
 }
 .lofty-detail-info .lofty-baseinfo-detail span:first-child {
   padding-left: 0px;
+}
+.lofty-detail-info .lofty-baseinfo-detail span {
+  border-right: 1px solid rgba(85, 85, 85, 0.1);
 }
 .lofty-detail-info .lofty-baseinfo-detail span:last-child {
   border: none;
@@ -214,7 +217,8 @@
     font-size: 12px;
     line-height: 14px;
   }
-  .lofty-detail-info .lofty-mls-info, .lofty-detail-info .lofty-mls-copyright {
+  .lofty-detail-info .lofty-mls-info,
+  .lofty-detail-info .lofty-mls-copyright {
     margin-top: 10px;
     line-height: 1.5;
   }
@@ -426,7 +430,7 @@
   -webkit-column-gap: 10px;
      -moz-column-gap: 10px;
           column-gap: 10px;
-  z-index: 10000;
+  z-index: 100;
 }
 .lofty-detail-btns .lofty-btn-item {
   position: relative;

@@ -1,0 +1,1 @@
+import{D as d}from"./vendor.DSMCY3-_.js";const r=(c,p,o)=>{const e=document.createElement("div");document.body.appendChild(e);const t=d(c,{...p});o&&Object.assign(t._context,o);const n=t.mount(e);return n.app=t,n.unMountSelf=()=>{t.unmount(),document.body.removeChild(e)},n},a={create:r};export{a as P};

@@ -15,6 +15,16 @@ abstract class LoftyIDXPage
   protected $customizationHelper = null;
   protected $title = null;
   protected static $injectedMetaTags = [];
+  /**
+   * PV 像素 trackingpagekey，子类 parent::__construct 后设置（如 listing_detail、search、profile）。
+   * 留空则不注入像素（如 pwreset、quick-search widget 等不需要 PV 上报的页面）。
+   */
+  protected $trackingPageKey = '';
+  /**
+   * PV 像素附加参数（如 listingId/isSold），子类构造里按需设置。
+   */
+  protected $trackingExtras = [];
+  protected static $pvPixelInjected = false;
   protected $allowedTags = [
       'meta'=> ['name'=> [], 'content'=> [], 'itemprop'=>[], 'property'=>[]],
       'title' => [],
@@ -31,6 +41,35 @@ abstract class LoftyIDXPage
     $this->loadCss('lofty-common', 'templates/style/common.css');
     $this->loadCss('lofty-iconfont', 'templates/style/iconfont.css');
     $this->handleCustomization();
+    // PV 像素：所有页面通用，wp_head 阶段输出 <script>(new Image()).src=...</script>
+    // 触发 lofty_idx_pv → wp-plugin-server /wp-plugin/tracking/page-view → addLeadAccessTracking
+    // 写 lead_action_tracking 表，绕开业务接口的 PHP cache（AM-584538）。
+    add_action('wp_head', [$this, 'injectPvTrackingPixel'], 2);
+  }
+
+  /**
+   * 通用 PV 像素注入：所有继承 LoftyIDXPage 的页面（listing/sold-listing/detail/profile/market-report/
+   * home-valuation/featured-listing）共用一套上报链路。
+   * 子类只需在 parent::__construct 之后设置 $this->trackingPageKey 即可启用。
+   * listingId 等额外参数通过 $this->trackingExtras 提供（仅 listing-detail 子类需要）。
+   */
+  public function injectPvTrackingPixel()
+  {
+      if (empty($this->trackingPageKey) || self::$pvPixelInjected) {
+          return;
+      }
+      // 多 widget / shortcode 实例情况下避免重复注入像素（防止 N 倍上报）
+      self::$pvPixelInjected = true;
+      $params = array_merge([
+          'action' => 'lofty_idx_pv',
+          'path' => '/wp-plugin/tracking/page-view',
+          'trackingpagekey' => $this->trackingPageKey,
+      ], $this->trackingExtras);
+      $base_url_with_params = admin_url('admin-ajax.php') . '?' . http_build_query($params);
+      $base_url_json = wp_json_encode($base_url_with_params);
+      // pageUrl 走 JS 端 window.location.href，浏览器真实 URL（含 SPA 路由/query/hash）
+      echo '<script>(function(){try{(new Image()).src=' . $base_url_json
+          . '+"&pageUrl="+encodeURIComponent(window.location.href)+"&_="+Date.now();}catch(e){}})();</script>' . "\n";
   }
 
   public function getContextData()
@@ -106,6 +145,7 @@ abstract class LoftyIDXPage
           echo wp_kses($this->metaTags, $this->allowedTags);
       }
   }
+
   public function handleCustomization()
   {
     if(is_admin()){

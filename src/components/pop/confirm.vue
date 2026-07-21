@@ -1,5 +1,5 @@
 <template>
-  <pop class="lofty-under-mask-pop" ref="popRef" :allowClose="false">
+  <pop class="lofty-under-mask-pop" ref="popRef" :on-close="onClose" :allowClose="false">
     <div class="pop-confirm-container">
       <div class="title">
         {{ title }}
@@ -20,11 +20,12 @@
 
 <script setup>
 import Pop from './index.vue';
-const { title, content, onCancel, onConfirm, showCancelButton, confirmButtonText, type, showClose } = defineProps( {
+const { title, content, onCancel, onConfirm, onClose, showCancelButton, confirmButtonText, type, showClose } = defineProps( {
   title: String,
   content: String,
   onCancel: Function,
   onConfirm: Function,
+  onClose: Function,
   confirmButtonText: {
     type: String,
     default: 'Delete',
@@ -46,17 +47,15 @@ const { title, content, onCancel, onConfirm, showCancelButton, confirmButtonText
 const popRef = useTemplateRef('popRef')
 
 function close() {
-  popRef.value.$el.parentNode.remove()
-  document.body.classList.remove("lofty-overflow-hidden");
+  popRef.value?.close();
   onCancel && onCancel()
 }
 function confirm() {
-  popRef.value.$el.parentNode.remove()
-  document.body.classList.remove("lofty-overflow-hidden");
+  popRef.value?.close();
   onConfirm && onConfirm()
 }
 onMounted(()=>{
-  popRef.value.open();
+  popRef.value?.open();
 })
 </script>
 <style lang="scss">

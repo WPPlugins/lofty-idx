@@ -25,8 +25,9 @@
 import store from "./store.js";
 import { isMobile } from "@/util";
 import { register } from "swiper/element/bundle";
-import { onMounted, createApp } from "vue";
+import { onMounted, ref } from "vue";
 import PreviewImgPop from "./components/previewImgPop.vue";
+import PopMgr from "@/components/pop/popMgr.js";
 
 register();
 
@@ -66,17 +67,25 @@ function init() {
   swiperEl.initialize();
 }
 
+let previewIns = null;
+
+function destroyPreview() {
+  previewIns?.unMountSelf();
+  previewIns = null;
+}
+
 const showPrevNext = ref(true)
 function openPreviewPop(index) {
-  const div = document.createElement("div");
-  document.body.appendChild(div);
-  createApp(PreviewImgPop, {
-    imgList: previewPictures,
+  destroyPreview();
+  previewIns = PopMgr.create(PreviewImgPop, {
+    imgList: [...previewPictures],
     previewImgIndex: index || 0,
-    onClose:()=>{
-      showPrevNext.value = true
+    onClose: () => {
+      showPrevNext.value = true;
+      // 等 pop 离场动画结束再卸载，避免动画被打断
+      setTimeout(destroyPreview, 300);
     }
-  }).mount(div);
+  });
   showPrevNext.value = false;
 }
 </script>

@@ -43,11 +43,12 @@ import util, { isMobile } from "@/util/index.js";
 const { step2, address, unit} = defineProps({ step2: Object, address: String, unit:String})
 
 const disclaimer = userState.commonData.disclaimer
+const disclaimerRequired = userState.commonData.disclaimerRequired ?? true
 const emits = defineEmits(['next'])
 const agreePolicy = ref(false)
 const nextDisabled = computed(()=>{
   const nameInput = step2.nameRequired && (!form.firstName || !form.lastName);
-  return (disclaimer && !agreePolicy.value) || !form.account || !form.phoneNumber || nameInput
+  return (disclaimer && disclaimerRequired && !agreePolicy.value) || !form.account || !form.phoneNumber || nameInput
 })
 const form = reactive({
   firstName: '',
@@ -85,7 +86,8 @@ async function register() {
       lastName: form.lastName,
       account: form.account,
       phoneNumber: form.phoneNumber,
-      roles: '1'
+      roles: '1',
+      ...(disclaimer ? { agreementInfo: { consentGiven: agreePolicy.value } } : {})
     }
     const res = await http.post(`/register/leadRegister`, { data })
     if (res.data?.user) {

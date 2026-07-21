@@ -1,5 +1,5 @@
 <template>
-  <pop ref="popRef" customClass="listing-detail-preview-img" :on-close="close" :allowClose="true" :outClose="true">
+  <pop ref="popRef" customClass="listing-detail-preview-img" :on-close="onClose" :allowClose="true" :outClose="true">
     <div v-if="isMobile" class="mobile-previewImg-gallery-content">
       <img
         class="mobile-previewImg-gallery-img"
@@ -11,6 +11,7 @@
     </div>
     <template v-else>
       <swiper-container
+        ref="swiperElRef"
         class="swiper-previewImg-container"
         :init="false"
         :centeredSlides="true"
@@ -25,10 +26,10 @@
         </swiper-slide>
       </swiper-container>
       <template v-if="imgList.length > 1">
-        <div class="previewImg-prev-button">
+        <div ref="prevBtnRef" class="previewImg-prev-button">
           <i class="lofty_iconfont lofty-icon-arrow_08_left"></i>
         </div>
-        <div class="previewImg-next-button">
+        <div ref="nextBtnRef" class="previewImg-next-button">
           <i class="lofty_iconfont lofty-icon-arrow_08_right"></i>
         </div>
       </template>
@@ -40,7 +41,7 @@
 import pop from "@/components/pop/index.vue";
 import { isMobile } from "@/util/index.js";
 import { ref, nextTick, onMounted } from "vue";
-const { imgList, previewImgIndex, module } = defineProps({
+const { imgList, previewImgIndex, onClose } = defineProps({
   imgList: {
     type: Array,
     default: () => {
@@ -50,20 +51,19 @@ const { imgList, previewImgIndex, module } = defineProps({
   previewImgIndex: {
     type: Number,
     default: 0,
-  }
+  },
+  onClose: Function,
 });
 const popRef = ref(null);
-const emit = defineEmits(['close'])
-function close() {
-  emit("close");
-  popRef.value.$el.parentNode.remove();
-}
+const swiperElRef = ref(null);
+const prevBtnRef = ref(null);
+const nextBtnRef = ref(null);
 function init() {
-  const swiperEl = document.querySelector(".swiper-previewImg-container");
+  const swiperEl = swiperElRef.value;
   const params = {
     navigation: {
-      prevEl: ".previewImg-prev-button",
-      nextEl: ".previewImg-next-button",
+      prevEl: prevBtnRef.value,
+      nextEl: nextBtnRef.value,
     },
     injectStyles: [
       `:host svg {

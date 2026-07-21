@@ -1,5 +1,5 @@
 <template>
-  <pop ref="popRef" :allowClose="false">
+  <pop ref="popRef" :on-close="onClose" :allowClose="false">
     <div v-show="mobileScheduled && isMobile" class="lofty-schedule-pop is-scheduled">
       <div class="title">Your Request was Received!<i class="lofty_iconfont lofty-icon-close" @click="close"></i>
       <div class="scheduled-desc">We'll be in touch to confirm our meeting</div>
@@ -60,7 +60,7 @@ import Dropdown from '@/components/dropdown/index.vue';
 import dateFormat from '@/common/format/date-format.js';
 import { isMobile } from "@/util/index.js";
 const popRef = useTemplateRef('popRef');
-const { id, formatDate, isScheduled } = defineProps({ id: String, formatDate: Function, isScheduled: Boolean });
+const { id, formatDate, isScheduled, onClose } = defineProps({ id: String, formatDate: Function, isScheduled: Boolean, onClose: Function });
 const { tourType, dayIndex, dayList, listingId  } = store[id];
 const [startTime, endTime, startList, endList] = [ref(0), ref(0), ref([]), ref([])]
 const slidesPerView = isMobile ? 3 : 5
@@ -136,8 +136,7 @@ function submit() {
     }
 }
 function close() {
-  popRef.value.$el.parentNode.remove()
-  document.body.classList.remove("lofty-overflow-hidden");
+  popRef.value?.close()
 }
 const startOpen = ref(false)
 const endOpen = ref(false)

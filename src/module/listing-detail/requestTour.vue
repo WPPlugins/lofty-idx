@@ -60,6 +60,7 @@ import http from '@/api'
 import util, { isMobile } from "@/util/index.js";
 import checkLogin from "@/common/sign-log/index.js";
 import dateFormat from '@/common/format/date-format.js';
+import PopMgr from '@/components/pop/popMgr.js';
 const { id } = defineProps({ id: String });
 const { tourType, listingId, sold } = store[id]
 
@@ -80,13 +81,13 @@ function openSchedulePop(again = false) {
     isScheduled.value = false
   }
   checkLogin(() => {
-    const div = document.createElement('div')
-    document.body.appendChild(div)
-    createApp(SchedulePop, {
+    let ins;
+    ins = PopMgr.create(SchedulePop, {
       id,
       animation: isMobile ? 'bottomToUp': 'fadeIn',
       formatDate,
       isScheduled: isScheduled.value,
+      onClose: () => ins?.unMountSelf(),
       onSubmit: async (params) => {
         scheduleInfo.value = params
         const data = {
@@ -103,21 +104,21 @@ function openSchedulePop(again = false) {
           util.toast(res.status.message, 3000)
         }
       }
-    }).mount(div)
+    })
   })
 }
 function openMessagePop() {
   checkLogin(() => {
-    const div = document.createElement('div')
-    document.body.appendChild(div)
-    createApp(MessagePop, {
+    let ins;
+    ins = PopMgr.create(MessagePop, {
       animation: 'bottomToUp',
       message: question.value,
+      onClose: () => ins?.unMountSelf(),
       onSubmit: (msg) => {
         question.value = msg;
         leaveMessage()
       }
-    }).mount(div)
+    })
   })
 }
 function focus(e) {

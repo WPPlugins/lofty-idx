@@ -1,7 +1,7 @@
 {
   "name": "lofty-idx-web",
   "private": true,
-  "version": "1.7.6",
+  "version": "1.7.7",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "docker:up": "docker-compose -f ./docker-compose.yml up -d",
     "docker:down": "docker-compose -f ./docker-compose.yml down",
+    "docker:in":"docker exec -it lofty-idx bash",
     "clear":"docker-compose -f ./docker-compose.yml down -v"
   },
   "dependencies": {

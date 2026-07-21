@@ -1,5 +1,5 @@
 <template>
-  <pop ref="popRef" :allowClose="false">
+  <pop ref="popRef" :on-close="onClose" :allowClose="false">
     <div class="note-pop-container">
       <div class="note-title">
         MY NOTES
@@ -52,7 +52,7 @@ import pop from '@/components/pop/index.vue';
 import util from "@/util/index.js";
 import dateFormat from '@/common/format/date-format.js';
 const noImg = LoftyIdxUtils.static_url(EmptyImage)
-const { house, isView }  = defineProps({house: Object, isView: Boolean})
+const { house, isView, onClose }  = defineProps({house: Object, isView: Boolean, onClose: Function})
 const popRef = useTemplateRef('popRef')
 const isEdit = ref(!isView)
 const text = ref('')
@@ -107,12 +107,11 @@ async function changeSync(val) {
   await http.post('/lead/operate/rating/syncCrm', { data })
 }
 function close() {
-  popRef.value.$el.parentNode.remove()
-  document.body.classList.remove("lofty-overflow-hidden");
+  popRef.value?.close();
 }
 
 onMounted(()=>{
-  popRef.value.open();
+  popRef.value?.open();
 })
 </script>
 <style lang="scss">

@@ -27,6 +27,9 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
         $this->getMetaTags();
         $this->changePageTitle();
         add_action('wp_head', [$this, 'injectMetaTags']);
+        if (!$this->isShortCode) {
+            $this->trackingPageKey = 'featured_listing';
+        }
     }
 
     public function getSiteConfig()

@@ -15,7 +15,8 @@ class LoftyIDXProfilePage extends LoftyIDXPage
         $this->getMetaTags();
         $this->changePageTitle();
         add_action('wp_head', [$this, 'injectMetaTags']);
-        
+        $this->trackingPageKey = 'profile';
+
     }
     public function getContextData() {
         $mls_list = LoftyIDXListingHelper::get_mls_info();

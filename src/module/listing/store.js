@@ -271,6 +271,30 @@ function createStore(module) {
             const res = await http.post('/search/mapPath', options);
             state.mapPath.value = res.data.regionId;
         },
+        async restorePolygonFromMapPath() {
+            if (state.mapSyncType.value !== 'polygon') return;
+            if (state.mapPath.value && !state.polygonPath.value.length) {
+                // Hash case: regionId is set but coords are missing — fetch coords for map rendering
+                const regionId = state.mapPath.value;
+                try {
+                    const res = await http.get('/search/mapPath', { data: { regionId } });
+                    const pointList = res.data?.pointList;
+                    if (pointList?.length) {
+                        state.polygonPath.value = pointList;
+                    }
+                } catch (e) {
+                    console.warn('[polygon restore from hash] failed:', regionId, e);
+                }
+            } else if (!state.mapPath.value && state.polygonPath.value.length) {
+                // Array case: coords are already set but hash is missing — generate hash then search
+                try {
+                    await methods.getMapPath();
+                    methods.searchList();
+                } catch (e) {
+                    console.warn('[polygon restore from points] failed:', e);
+                }
+            }
+        },
         removeMapTag() {
             state.mapSyncList.value = false;
             state.mapSyncType.value = '';
@@ -437,9 +461,15 @@ function createStore(module) {
                 if (state.mapSyncType.value === 'mapArea') {
                     obj.rect = encodeURIComponent(helper.getRect());
                 } else if (state.mapSyncType.value === 'polygon') {
-                    obj.polygonPath = encodeURIComponent(
-                        JSON.stringify(state.polygonPath.value)
-                    );
+                    if (!state.mapPath.value) {
+                        // No hash yet — include raw coords so polygon can be restored on refresh
+                        // (backward compat for old links that lack condition.location.mapPath)
+                        obj.polygonPath = encodeURIComponent(
+                            JSON.stringify(state.polygonPath.value)
+                        );
+                    }
+                    // When hash is present in condition.location.mapPath, polygon can be
+                    // restored via GET /search/mapPath; polygonPath is already deleted above.
                 } else if (state.mapSyncType.value === 'radius') {
                     obj.mapRadius = encodeURIComponent(
                         JSON.stringify(state.mapRadius.value)
@@ -459,6 +489,23 @@ function createStore(module) {
                     ? JSON.parse(decodeURIComponent(url.uiConfig))
                     : {};
                 if (urlCondition.location?.mapPath) {
+                    const mapPath = urlCondition.location.mapPath;
+                    if (typeof mapPath === 'string') {
+                        // regionId hash from Property Alert email link (e.g. "1LWddc_8cgzC").
+                        // Preserve it so searchList() filters by region immediately, then
+                        // restorePolygonFromMapPath() async-fetches full coords for map rendering.
+                        state.mapPath.value = mapPath;
+                        state.mapSyncType.value = 'polygon';
+                        state.mapSyncList.value = true;
+                    } else if (Array.isArray(mapPath) && mapPath.length > 0) {
+                        // Already an array of coordinate points (e.g. mapArea-type saved condition).
+                        // Restore polygon directly without API call.
+                        state.polygonPath.value = mapPath.map(item =>
+                            typeof item === 'string' ? JSON.parse(item) : item
+                        );
+                        state.mapSyncType.value = 'polygon';
+                        state.mapSyncList.value = true;
+                    }
                     delete urlCondition.location.mapPath;
                 }
                 if(urlCondition.location?.mapRadius) {
@@ -580,6 +627,7 @@ function createStore(module) {
     if (!state.shortCodeConfig.value.layout) {
         // is-shortCode
         helper.initConditionFromUrl();
+        methods.restorePolygonFromMapPath(); // fire-and-forget: restores polygon coords for map rendering
     }
     methods.searchList();
     return {

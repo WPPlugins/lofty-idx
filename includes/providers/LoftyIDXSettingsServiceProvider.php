@@ -276,6 +276,7 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
       'IDX Pages' => 'lofty-idx-pages',
       'Lead Capture Settings'=> 'lofty-lead-capture-setting',
       'Shortcodes' => 'lofty-shortcodes',
+      'General Settings' => 'lofty-general-setting',
     ];
 
     if (!LOFTY_DISABLE_CUSTOMIZATION) {
@@ -379,6 +380,11 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
   public function render_global_customization_page()
   {
     LoftyIDXFacades::view('admin/customization/index');
+  }
+
+  public function render_general_setting_page()
+  {
+    LoftyIDXFacades::view('admin/idx-pages/generalSetting/index');
   }
 
   /**

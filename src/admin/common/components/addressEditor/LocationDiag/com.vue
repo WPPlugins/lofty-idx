@@ -74,10 +74,7 @@ const onClose = ()=>{
     console.log("======onSave=======",store.polygonPath.value)
 
     if(store.polygonPath.value && store.polygonPath.value.length > 0){
-        let mapPath = store.polygonPath.value.map(item=>{
-            return JSON.stringify(item);
-        });
-        emit("close", mapPath)
+        emit("close", store.polygonPath.value)
     }else{
         emit("close")
     }
@@ -87,8 +84,17 @@ defineExpose({
     open: (mapPath)=>{
         if(mapPath && mapPath.length > 0){
             store.polygonPath.value = mapPath.map(item=>{
-                return JSON.parse(item);
-            });
+                // backward-compat: old shortcodes store mapPath as JSON strings
+                if (typeof item === 'string') {
+                    try {
+                        return JSON.parse(item);
+                    } catch (e) {
+                        console.warn('[LocationDiag] Failed to parse legacy mapPath point, skipping:', item, e);
+                        return null;
+                    }
+                }
+                return item;
+            }).filter(item => item !== null);
         }
         popper.value.open();
     }

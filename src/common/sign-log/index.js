@@ -1,6 +1,6 @@
 import { userState } from './user.js';
 import SignLog from "./index.vue";
-import { createApp } from 'vue'
+import PopMgr from '@/components/pop/popMgr.js';
 
 export default function checkLogin(callback) {
     if (userState.loginStatus.value && typeof callback === 'function') {
@@ -11,7 +11,9 @@ export default function checkLogin(callback) {
 }
 
 export function showSignIn(callback, account = '', formType = 'register') {
-    const div = document.createElement('div')
-    document.body.appendChild(div)
-    createApp(SignLog, { callback, account, formType }).mount(div)
+    let ins;
+    function onClose() {
+      ins?.unMountSelf();
+    }
+    ins = PopMgr.create(SignLog, { callback, account, formType, onClose });
 }

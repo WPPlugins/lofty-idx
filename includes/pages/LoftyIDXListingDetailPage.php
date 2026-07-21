@@ -22,15 +22,25 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
         parent::__construct($template, $options);
         $this->loadCss('lofty-listing-detail-page', 'templates/style/listing-detail.css');
         $this->options = $options;
+        $this->sold = $this->options['is_sold_page'] ?? false;
+        $this->trackingPageKey = $this->sold ? 'sold_listing_detail' : 'listing_detail';
+        $lofty_listing_id = get_query_var('lofty_listing_id');
+        if (!empty($lofty_listing_id)) {
+            // 仅 listing-detail / sold-listing-detail 携带 listingId，
+            // wp-plugin-server addLeadAccessTracking 走 enrich preview 路径拼 timeline 卡片详情。
+            $this->trackingExtras = [
+                'listingId' => $lofty_listing_id,
+                'isSold' => $this->sold ? 'true' : 'false',
+            ];
+        }
         $this->getListingDetail();
         $this->changePageTitle();
         $this->setupSeoFilters();
-        
+
   }
 
   public function getListingDetail()
   {
-      $this->sold = $this->options['is_sold_page'] ?? false;
       $request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_url(wp_unslash($_SERVER['REQUEST_URI'])) : '';
       $lofty_listing_id = get_query_var('lofty_listing_id');
       $forwarder = LoftyIDX::get_instance()->services['proxy'];
@@ -294,7 +304,8 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
       'isActiveMls'=>$isActiveMls,
       'json_data'=> $json,
       'moduleId'=> $this->moduleId,
-      'sold'=> $this->sold
+      'sold'=> $this->sold,
+      'mls_list'=> $mls_list
     ];
   }
 }

@@ -1,5 +1,5 @@
 <template>
-  <pop ref="popRef" :allowClose="false">
+  <pop ref="popRef" :on-close="onClose" :allowClose="false">
     <div class="lofty-message-pop get-touch">
       <div class="title">GET IN TOUCH<i class="lofty_iconfont lofty-icon-close" @click="close"></i></div>
       <div v-if="isLeaved" class="is-leaved">
@@ -20,7 +20,7 @@ const emits = defineEmits(['submit'])
 const popRef = useTemplateRef('popRef');
 const textarea = useTemplateRef('textarea');
 
-const { message } = defineProps({ message: String })
+const { message, onClose } = defineProps({ message: String, onClose: Function })
 const question = ref(message);
 const isLeaved = ref(false);
 function submit() {
@@ -28,15 +28,14 @@ function submit() {
   emits('submit', question.value)
 }
 onMounted(()=>{
-  popRef.value.open();
+  popRef.value?.open();
   nextTick(()=>{
-    textarea.value.focus();
+    textarea.value?.focus();
   })
 })
 
 function close() {
-  popRef.value.$el.parentNode.remove()
-  document.body.classList.remove("lofty-overflow-hidden");
+  popRef.value?.close();
 }
 </script>
 <style lang="scss">

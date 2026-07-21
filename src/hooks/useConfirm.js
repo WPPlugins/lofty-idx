@@ -1,10 +1,13 @@
 import Confirm from '@/components/pop/confirm.vue';
+import PopMgr from '@/components/pop/popMgr.js';
 
 export function useConfirm() {
     function confirm(options) {
-        const div = document.createElement('div')
-        document.body.appendChild(div)
-        createApp(Confirm, { ...options }).mount(div)
+        let ins;
+        ins = PopMgr.create(Confirm, {
+            ...options,
+            onClose: () => ins?.unMountSelf(),
+        });
     }
 
     return {

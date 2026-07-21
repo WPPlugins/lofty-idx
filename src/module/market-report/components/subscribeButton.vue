@@ -10,6 +10,7 @@
 import checkLogin from "@/common/sign-log/index.js";
 import SubscribePop from "./subscribePop.vue";
 import util from "@/util/index.js";
+import PopMgr from "@/components/pop/popMgr.js";
 
 const { reportId, leadSubscribeStatus, submitJs, name } = defineProps({
   submitJs: String,
@@ -20,17 +21,17 @@ const { reportId, leadSubscribeStatus, submitJs, name } = defineProps({
 const isSubscribed = ref(leadSubscribeStatus)
 function beginSubscribe() {
   checkLogin(async ()=>{
-    const div = document.createElement('div')
-    document.body.appendChild(div)
-    createApp(SubscribePop, {
+    let ins;
+    ins = PopMgr.create(SubscribePop, {
       reportId,
       name,
+      onClose: () => ins?.unMountSelf(),
       onSubmit: () => {
         isSubscribed.value = true
         util.toast('Subscribe Successful!')
         util.executeSubmitJS(submitJs)
       }
-    }).mount(div)
+    })
   })
 }
 

@@ -1,5 +1,5 @@
 <template>
-  <pop ref="popRef" :allowClose="false">
+  <pop ref="popRef" :on-close="onClose" :allowClose="false">
     <div class="lofty-subscribe-pop">
       <div class="title">SAVE MARKET REPORT<i class="lofty_iconfont lofty-icon-close" @click="close"></i></div>
       <div class="desc">
@@ -27,7 +27,7 @@ import http from "@/api/index.js";
 import util from "@/util/index.js";
 const popRef = useTemplateRef('popRef');
 const emits = defineEmits(['submit']);
-const { reportId, name } = defineProps({ reportId: [String, Number], name: String})
+const { reportId, name, onClose } = defineProps({ reportId: [String, Number], name: String, onClose: Function })
 const snapshotName = ref(name);
 const mailFrequency = ref(7)
 const mailList = [
@@ -63,8 +63,7 @@ async function submit() {
   }
 }
 function close() {
-  popRef.value.$el.parentNode.remove()
-  document.body.classList.remove("lofty-overflow-hidden");
+  popRef.value?.close();
 }
 </script>
 <style lang="scss">

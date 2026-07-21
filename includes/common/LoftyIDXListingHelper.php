@@ -148,6 +148,17 @@ class LoftyIDXListingHelper
                         return '';
                     }, $date_array);
                     $data[str_replace('date_', '', $key)] = implode(",", $timestamp_array);
+                } else if ($key === 'mapPath' && is_array($value)) {
+                    // backward-compat: old shortcodes store mapPath elements as JSON strings;
+                    // new shortcodes store them as arrays (decoded objects). Normalize to arrays.
+                    $normalized = array_map(function($point) {
+                        if (is_string($point)) {
+                            $decoded = json_decode($point, true);
+                            return (json_last_error() === JSON_ERROR_NONE) ? $decoded : null;
+                        }
+                        return $point;
+                    }, $value);
+                    $data[$key] = array_values(array_filter($normalized, function($p) { return $p !== null; }));
                 } else {
                     $data[$key] = $value;
                 }

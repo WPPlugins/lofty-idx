@@ -1,5 +1,5 @@
 <template>
-  <pop class="lofty-under-mask-pop" ref="popRef" popMaskClass="lofty-filter-blur-mask" :allowClose="false">
+  <pop class="lofty-under-mask-pop" ref="popRef" :on-close="onClose" popMaskClass="lofty-filter-blur-mask" :allowClose="false">
     <div v-if="!loginStatus" class="pop-protect-container">
       <div class="title">
         Free Account Required
@@ -42,11 +42,12 @@ import { userState } from "@/common/sign-log/user.js";
 import verifyEmail from "@/common/verify-email.js";
 const { loginStatus, vowStatus, user } = userState
 const popRef = useTemplateRef('popRef')
-const { isDetailPage } = defineProps({
+const { isDetailPage, onClose } = defineProps({
   isDetailPage: {
     type: Boolean,
     default: false
-  }
+  },
+  onClose: Function,
 })
 
 function registerLogin(type) {

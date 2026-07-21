@@ -19,7 +19,8 @@ class LoftyIDXHomeValuationPage extends LoftyIDXPage
         $this->getMetaTags();
         $this->changePageTitle();
         add_action('wp_head', [$this, 'injectMetaTags']);
-        
+        $this->trackingPageKey = 'home_valuation';
+
     }
 
     public function getContextData()

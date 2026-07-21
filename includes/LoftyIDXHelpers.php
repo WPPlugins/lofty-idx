@@ -25,7 +25,7 @@ class LoftyIDXHelpers
         if (strlen($HTTP_REFERER) > 0) {
             $referer_host = wp_parse_url($HTTP_REFERER, PHP_URL_HOST);
             $current_host = wp_parse_url(home_url(), PHP_URL_HOST);
-            
+
             // 只有当 referer 来自同一域名时才使用，避免第三方域名跳转的问题
             if ($referer_host === $current_host) {
                 return $HTTP_REFERER;

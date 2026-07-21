@@ -32,13 +32,17 @@ import http from '@/api'
 import RateStar from '@/components/rate-star/index.vue';
 import Dropdown from '@/components/dropdown/index.vue';
 import NotePop from './notePop.vue'
+import PopMgr from '@/components/pop/popMgr.js'
 const { house } = defineProps({house: Object})
 
 const isNoted = computed(()=> !!house.leadListingNote)
 function openPop() {
-  const div = document.createElement('div')
-  document.body.appendChild(div)
-  createApp(NotePop, { house, isView: isNoted.value }).mount(div)
+  let ins;
+  ins = PopMgr.create(NotePop, {
+    house,
+    isView: isNoted.value,
+    onClose: () => ins?.unMountSelf(),
+  })
 }
 watch(()=>house.leadListingRating, update)
 async function update() {

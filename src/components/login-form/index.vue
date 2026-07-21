@@ -71,8 +71,9 @@ const type = ref(formType || 'register')
 const passwordType = ref('password')
 const title = computed(()=> type.value === 'login' ? 'SIGN IN': loginSetting.title);
 const disclaimer = userState.commonData.disclaimerHtml || ''
+const disclaimerRequired = userState.commonData.disclaimerRequired ?? true
 const agreePolicy = ref(false)
-const disabledSubmit = computed(()=> !!disclaimer && !agreePolicy.value && type.value === 'register')
+const disabledSubmit = computed(()=> !!disclaimer && disclaimerRequired && !agreePolicy.value && type.value === 'register')
 
 function submit() {
   if(type.value === 'login') {
@@ -103,12 +104,22 @@ async function register() {
     const passed = await verifyPhone()
     if (passed) {
       const [firstName, lastName] = (form.fullName || '').split(' ', 2)
+      const currentListing = window.__loftyCurrentListing__
       const data = {
         firstName,
         lastName: lastName || '',
         account: form.account,
         phoneNumber: form.phoneNumber,
-        roles: getRole()
+        roles: getRole(),
+        // listing detail 页面注册时附带 listingId + sold，homethy 端 SiteRegisterService
+        // .listingInfoHandler 反查 listing 详情自动填 CRM lead 的 Property Address，跟
+        // site-cms 主链路一致（AM-584538）。pageUrl 用作 landing page 关联。
+        pageUrl: window.location.href,
+        ...(currentListing?.listingId ? {
+          listingId: String(currentListing.listingId),
+          isSold: Boolean(currentListing.sold),
+        } : {}),
+        ...(disclaimer ? { agreementInfo: { consentGiven: agreePolicy.value } } : {})
       }
       const res = await http.post(`/register/leadRegister`, { data })
       if (res.data?.user) {
@@ -190,7 +201,7 @@ function verifyPassword() {
 }
 function getRole() {
   let role = '2'
-  if(window.location.href.includes('sold-listing')) {
+  if(window.__loftyCurrentListing__?.sold) {
     role = '1'
   }
   if(isRenter()) {

@@ -42,13 +42,80 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
 
         add_action('wp_ajax_lofty_idx_customization', [$this, 'handle_customization_data']);
 
+        // 独立 PV 统计 action：不走 handle_request 的 cache 逻辑，每次都打 wp-plugin-server，
+        // 用于触发 addLeadAccessTracking 写 lead_action_tracking 表（AM-584538）。
+        add_action('wp_ajax_lofty_idx_pv', [$this, 'handle_pv_tracking']);
+        add_action('wp_ajax_nopriv_lofty_idx_pv', [$this, 'handle_pv_tracking']);
+
         add_action('lofty_idx_add_internal_routes_to_menu', [$this, 'add_internal_routes_to_menu'], 200);
+    }
+
+    /**
+     * 独立 PV 上报 handler，所有 lofty-idx 页面 head 里 <script>new Image().src=...</script>
+     * 触发，HTML 解析时即上报。不走 cache，fire-and-forget 转发到 wp-plugin-server tracking endpoint。
+     * 入参由 query param 传入（img 像素请求带不了 header）：
+     *   - action=lofty_idx_pv（注册的 wp_ajax action）
+     *   - path=/wp-plugin/tracking/page-view（wp-plugin-server 接口）
+     *   - listingId / isSold / pageUrl / trackingpagekey
+     * 返回 1x1 透明 GIF。
+     */
+    public function handle_pv_tracking()
+    {
+        try {
+            $params = LoftyIDXHelpers::get_request_param();
+            $path = isset($params['path']) ? $params['path'] : '';
+            if (empty($path)) {
+                $this->outputPixelGif();
+                return;
+            }
+            $default_headers = $this->set_default_headers();
+            if (!is_array($default_headers)) {
+                $this->outputPixelGif();
+                return;
+            }
+            // img 像素请求带不了 header，trackingpagekey 由 query param 传入，转成 header 让
+            // wp-plugin-server SiteTrackingServiceImpl.addLeadAccessTracking 走原有 header 读取路径。
+            if (isset($params['trackingpagekey'])) {
+                $default_headers['trackingpagekey'] = sanitize_text_field($params['trackingpagekey']);
+            }
+            $args = array_replace_recursive([], $params);
+            unset($args['path']);
+            unset($args['action']);
+            unset($args['trackingpagekey']);
+            if (str_ends_with($this->api_url, 'wp-plugin/') && str_starts_with($path, '/wp-plugin')) {
+                $path = ltrim(str_replace('/wp-plugin', '', $path), '/');
+            }
+            $path = ltrim($path, '/');
+            $url = add_query_arg($args, $this->api_url . $path);
+            // fire-and-forget：不等响应（blocking=false）但 timeout 留 1s，给 TCP socket
+            // connect + 发送 HTTP request bytes 完成的时间，否则 0.01s 会让 WP_HTTP_Streams
+            // 直接 abort，请求根本发不到 wp-plugin-server（AM-584538 stage 验证失败的根因）。
+            wp_remote_get($url, [
+                'headers' => $default_headers,
+                'timeout' => 1,
+                'blocking' => false,
+            ]);
+        } catch (\Exception $e) {
+            // 静默失败：像素上报失败不影响业务，但保证返回 GIF 让 <img> 不报错
+        }
+        $this->outputPixelGif();
+    }
+
+    private function outputPixelGif()
+    {
+        header('Content-Type: image/gif');
+        header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+        echo base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
+        wp_die('', '', ['response' => 200]);
     }
 
     public function api_request_proxy()
     {
         LoftyIDXListingApi::index();
     }
+
 
     public function handle_customization_data()
     {
@@ -384,7 +451,10 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
             $default_headers['Including-Inactive-Mls'] = true;
         }
         
-        $headers = $this->get_all_headers();
+        // getallheaders() 返回的 header 名 case 不固定（Trackingpagekey / TRACKINGPAGEKEY 等），
+        // HTTP 头本身 case 不敏感。统一转小写再匹配，否则 trackingpagekey/including-inactive-mls
+        // 永远拿不到 —— 之前 wp-plugin-server addLeadAccessTracking 完全不工作的根因（AM-584538）。
+        $headers = array_change_key_case($this->get_all_headers(), CASE_LOWER);
         if (!isset($default_headers['Including-Inactive-Mls'])) {
             if (isset($headers['including-inactive-mls'])) {
                 $default_headers['Including-Inactive-Mls'] = $headers['including-inactive-mls'];
@@ -396,6 +466,10 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         if(!isset($_COOKIE['lofty_idx_virtual_user_id'])) {
             $uniqueId = uniqid('wp_');
             $this->lofty_set_cookie('lofty_idx_virtual_user_id', $uniqueId);
+            // setcookie 只发 Set-Cookie 响应头，不更新 $_COOKIE 数组。本次请求要 forward 给
+            // wp-plugin-server 的 loftyVirtualUserId header 必须用刚生成的 ID，否则首次访问的
+            // 用户 wp-plugin-server addLeadAccessTracking 拿到空 header → early return 不写表。
+            $_COOKIE['lofty_idx_virtual_user_id'] = $uniqueId;
         }
         $default_headers['loftyVirtualUserId'] = $_COOKIE['lofty_idx_virtual_user_id'] ?? '';
         $lead_id = "";

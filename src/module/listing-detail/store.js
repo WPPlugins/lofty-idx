@@ -3,6 +3,7 @@ import showMlsPop from '@/common/popup-mls.js';
 import { userState } from '@/common/sign-log/user.js';
 import { getHouseProtected } from '@/common/format/house-format.js';
 import ProtectPop from './components/protectPop.vue';
+import PopMgr from '@/components/pop/popMgr.js';
 import { getQueryParams, safeReload } from '@/util/index.js';
 import {
     SPECIFIC_MLS_ID,
@@ -78,6 +79,13 @@ function createStore(module) {
             state.location.key = `house-${data.info.longitude}-${data.info.latitude}`;
             state.location.lng = data.info.longitude;
             state.location.lat = data.info.latitude;
+            // 当前 listing detail 信息写到 window 全局，login-form 注册时读 listingId + sold
+            // 作为 RegisterParam，homethy SiteRegisterService.listingInfoHandler 反查 listing
+            // 详情自动填 CRM lead 的 Property Address，跟 site-cms 主链路一致（AM-584538）。
+            window.__loftyCurrentListing__ = {
+                listingId: data.info.id,
+                sold: state.sold,
+            };
 
             if (data.info?.mlsOrg?.id) getMlsStatus(data.info.mlsOrg.id);
 
@@ -139,9 +147,11 @@ function createStore(module) {
             const obj = getQueryParams();
             const { isPopup } = obj;
             if (getHouseProtected(data.info) && isPopup !== '0') {
-                const div = document.createElement('div');
-                document.body.appendChild(div);
-                createApp(ProtectPop, { isDetailPage: true }).mount(div);
+                let ins;
+                ins = PopMgr.create(ProtectPop, {
+                    isDetailPage: true,
+                    onClose: () => ins?.unMountSelf(),
+                });
             }
         },
         async getNearBySchool() {
