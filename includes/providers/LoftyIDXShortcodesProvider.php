@@ -55,6 +55,7 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         'shortcode_config'=> [
             'layout'=> $data['layout'] ?? null,
             'meta'=> $data['meta'] ?? null,
+            'sort'=> $data['sort'] ?? null,
             'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
                 'condition' => $data['conditions'] ?? null,
                 'timezone' => $data['timezone'] ?? null,
@@ -93,6 +94,7 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
             'shortcode_config'=> [
                'layout'=>$data['layout'] ?? null,
                'meta'=> $data['meta'] ?? null,
+               'sort'=> $data['sort'] ?? null,
                'featureListingName'=> LoftyIDXListingHelper::getFeaturedListingName([
                     'condition' => $data['conditions'] ?? null,
                     'timezone' => $data['timezone'] ?? null,

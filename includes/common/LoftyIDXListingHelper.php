@@ -111,6 +111,33 @@ class LoftyIDXListingHelper
         return self::render_listing_empty();
     }
 
+    /**
+     * shortcode 保存形态的 sort(如 SOLD_PRICE_DESC)转成前端排序下拉框 / listingSort
+     * 请求参数的 UI 形态(如 PRICE_DESC)。不在下拉框选项里的值返回 null,
+     * 此时前端保持 Default,排序仍由后端按 featureListingName 保存的 sorts 生效。
+     */
+    public static function toUiListingSort($sort, $is_sold)
+    {
+        if (empty($sort) || $sort === 'RELEVANCE') {
+            return null;
+        }
+        if ($is_sold) {
+            $map = [
+                'SOLD_DATE_DESC' => 'MLS_LIST_DATE_L_DESC',
+                'SOLD_PRICE_DESC' => 'PRICE_DESC',
+                'SOLD_PRICE_ASC' => 'PRICE_ASC',
+            ];
+            $allowed = ['MLS_LIST_DATE_L_DESC', 'PRICE_DESC', 'PRICE_ASC',
+                'BEDROOMS_DESC', 'BATHS_DESC', 'BUILT_YEAR_DESC'];
+        } else {
+            $map = [];
+            $allowed = ['MLS_LIST_DATE_L_DESC', 'PRICE_DESC', 'PRICE_ASC',
+                'BEDROOMS_DESC', 'BATHS_DESC', 'BUILT_YEAR_DESC', 'SQFT_DESC'];
+        }
+        $ui_sort = $map[$sort] ?? $sort;
+        return in_array($ui_sort, $allowed, true) ? $ui_sort : null;
+    }
+
     public static function getFeaturedListingName($info)
     {
         $forwarder = LoftyIDX::get_instance()->services['proxy'];

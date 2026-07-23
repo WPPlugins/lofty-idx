@@ -74,9 +74,19 @@ class LoftyIDXListingPage extends LoftyIDXPage
     $shortcode_class = '';
     $mls_list = LoftyIDXListingHelper::get_mls_info();
     $extra = [];
+    $listingSort = '';
     if ($this->isShortCode) {
         $shortcode_class = 'lofty-is-shortcode';
         $extra['featureListingName'] = $this->options['shortcode_config']['featureListingName'] ?? '';
+        // shortcode 配置的 sort 显式下发:SSR 首屏请求与前端翻页请求保持同一排序,
+        // 且排序下拉框能反映配置值(AM-605169)
+        $listingSort = LoftyIDXListingHelper::toUiListingSort(
+            $this->options['shortcode_config']['sort'] ?? '',
+            $this->sold
+        ) ?? '';
+        if ($listingSort !== '') {
+            $extra['listingSort'] = $listingSort;
+        }
     } elseif (isset($_GET['featureListingName'])) {
         $extra['featureListingName'] = sanitize_text_field(wp_unslash($_GET['featureListingName']));
     }
@@ -110,6 +120,7 @@ class LoftyIDXListingPage extends LoftyIDXPage
       'hasMap'=> $layout === 'map-grid' || $layout === '',
       'shortcode_config'=> $this->options['shortcode_config'] ?? [],
       'featureListingName'=> $extra['featureListingName'] ?? "",
+      'listingSort'=> $listingSort,
       'mapCenter' => $mapCenter,
     ]);
 

@@ -624,6 +624,11 @@ function createStore(module) {
     state.hasMap.value = data.hasMap;
     state.shortCodeConfig.value = data.shortcode_config || {};
     state.featureListingName.value = data.featureListingName || '';
+    if (data.listingSort) {
+        // shortcode 配置的 sort 作为页面初始排序;独立页面 data.listingSort 恒为空,
+        // 仍由下方 initConditionFromUrl 按 URL 初始化(AM-605169)
+        state.listingSort.value = data.listingSort;
+    }
     if (!state.shortCodeConfig.value.layout) {
         // is-shortCode
         helper.initConditionFromUrl();
