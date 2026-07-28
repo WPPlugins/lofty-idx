@@ -67,9 +67,17 @@ abstract class LoftyIDXPage
       ], $this->trackingExtras);
       $base_url_with_params = admin_url('admin-ajax.php') . '?' . http_build_query($params);
       $base_url_json = wp_json_encode($base_url_with_params);
-      // pageUrl 走 JS 端 window.location.href，浏览器真实 URL（含 SPA 路由/query/hash）
-      echo '<script>(function(){try{(new Image()).src=' . $base_url_json
-          . '+"&pageUrl="+encodeURIComponent(window.location.href)+"&_="+Date.now();}catch(e){}})();</script>' . "\n";
+      // pageUrl 走 JS 端 window.location.href，浏览器真实 URL（含 SPA 路由/query/hash）。
+      // referrer=document.referrer（AI/搜索/社交平台跳转来源，供 traffic-report 分类；像素自身
+      // 的 Referer 头是本站页面，拿不到外部来源）；utm_source 从当前 URL query 提取透传，
+      // 让邮件/AI 等 utm 渠道在 referrer 丢失时仍可归类。
+      echo '<script>(function(){try{'
+          . 'var us=(new URLSearchParams(window.location.search)).get("utm_source")||"";'
+          . '(new Image()).src=' . $base_url_json
+          . '+"&pageUrl="+encodeURIComponent(window.location.href)'
+          . '+"&referrer="+encodeURIComponent(document.referrer||"")'
+          . '+"&utm_source="+encodeURIComponent(us)'
+          . '+"&_="+Date.now();}catch(e){}})();</script>' . "\n";
   }
 
   public function getContextData()
