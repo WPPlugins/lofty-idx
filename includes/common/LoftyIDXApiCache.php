@@ -17,12 +17,33 @@ class LoftyIDXApiCache
         'search/centerPoint',
         'listing-crm/here-api/systemSettings',
         'admin/listing-search/searchCondition/init-info',
+        'search/realTimeListings',
+    ];
+
+    /**
+     * 带动态尾段的可缓存路径前缀，例如 search/listing/detailNearBy/{listingId}，
+     * 这类路径无法用 $cacheApi 的精确匹配命中。
+     *
+     * @var string[]
+     */
+    private static $cacheApiPrefix = [
+        'search/listing/detailNearBy',
+    ];
+
+    /**
+     * 按白名单条目覆盖成功响应的缓存时长（秒）。房源搜索结果对时效敏感，
+     * 上下架 / 改价必须尽快反映，不能沿用默认的 1 小时。
+     *
+     * @var array<string,int>
+     */
+    private static $cacheTtl = [
+        'search/realTimeListings' => 300,
     ];
 
     public static function clearAllCache()
     {
        try{
-        foreach (self::$cacheApi as $path) {
+        foreach (array_merge(self::$cacheApi, self::$cacheApiPrefix) as $path) {
             self::deleteApiCacheData($path);
         }
 
@@ -40,24 +61,47 @@ class LoftyIDXApiCache
        }
     }
 
+    /**
+     * 返回该路径命中的白名单条目（精确条目或前缀条目），未命中返回 null。
+     * 命中的条目同时作为缓存 key 的分组前缀，见 getCacheKey()。
+     */
+    private static function matchCacheApi($path)
+    {
+        if (in_array($path, self::$cacheApi)) {
+            return $path;
+        }
+        foreach (self::$cacheApiPrefix as $prefix) {
+            if ($path === $prefix || strpos($path, $prefix . '/') === 0) {
+                return $prefix;
+            }
+        }
+        return null;
+    }
+
     public static function setApiCacheData($path, $data, $method = 'GET', $params = [], $expiration = 3600)
     {
         if(LOFTY_IS_DEV){
             return false;
         }
-        if (in_array($path, self::$cacheApi)) {
-            $cache_key = self::getCacheKey($path, $method, $params);
+        $bucket = self::matchCacheApi($path);
+        if ($bucket !== null) {
+            // 取较小值：错误响应本身就用更短的 TTL（60s / 300s），不能被这里放大
+            if (isset(self::$cacheTtl[$bucket])) {
+                $expiration = min($expiration, self::$cacheTtl[$bucket]);
+            }
+            $cache_key = self::getCacheKey($path, $method, $params, $bucket);
             set_transient($cache_key, $data, $expiration);
         }
     }
 
     public static function getApiCacheData($path, $method = 'GET', $params = [])
-    {   
+    {
         if(LOFTY_IS_DEV){
             return false;
         }
-        if (in_array($path, self::$cacheApi)) {
-            $cache_key = self::getCacheKey($path, $method, $params);
+        $bucket = self::matchCacheApi($path);
+        if ($bucket !== null) {
+            $cache_key = self::getCacheKey($path, $method, $params, $bucket);
             return get_transient($cache_key);
         }
         return false;
@@ -98,12 +142,19 @@ class LoftyIDXApiCache
         return 'lofty_api_' . md5($path) . '_';
     }
 
-    private static function getCacheKey($path, $method = 'GET', $params = [])
+    /**
+     * $bucket 为命中的白名单条目：精确条目时等于 $path；前缀条目时是前缀本身，
+     * 使同一前缀下所有动态尾段（如各个 listingId）共享 option_name 前缀，
+     * deleteApiCacheByPath() 才能一次清干净。完整 $path 参与 md5，
+     * 因此不同尾段仍是彼此独立的 key，不会互相污染。
+     */
+    private static function getCacheKey($path, $method = 'GET', $params = [], $bucket = null)
     {
         $key_data = [
+            'path' => $path,
             'method' => strtoupper($method),
             'params' => $params
         ];
-        return self::getPathPrefix($path) . md5(json_encode($key_data));
+        return self::getPathPrefix($bucket ?? $path) . md5(json_encode($key_data));
     }
 }
