@@ -173,6 +173,10 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
         add_action('init', [$this, 'add_rewrite_rules']);
         add_filter('query_vars', [$this, 'register_query_vars']);
         add_filter('template_include', array($this, 'template_load'));
+        // 优先级 0：必须早于 LoftyIDXPage::injectPvTrackingPixel（wp_head 优先级 2），
+        // 否则首访的 PV 像素请求带不上 virtual user id，wp-plugin-server
+        // addLeadAccessTracking 会 early return 不写 tracking（AM-584538）。
+        add_action('wp_head', [$this, 'inject_vuid_bootstrap'], 0);
         add_action('wp_head', array($this, 'set_header'));
         
         // Check for pending flush on each page load
@@ -191,6 +195,73 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
     public function set_header()
     {
         echo '<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0 " />';
+    }
+
+    /**
+     * 身份 cookie bootstrap（CHIME-70047 / AM-611324）。
+     *
+     * 由浏览器生成并写入 lofty_idx_virtual_user_id，服务端只读不写
+     * （见 LoftyIDXProxyServiceProvider::set_default_headers）。原实现在页面渲染期用 PHP
+     * setcookie 下发，Set-Cookie 会随可缓存的 HTML 一起被 CDN 缓存并重放给所有访客，
+     * 导致整站访客共享同一个 virtual user id。浏览器写 cookie 不受任何页面/CDN 缓存影响。
+     *
+     * 输出为 wp_head 优先级 0 的同步内联脚本，因此执行时机早于优先级 2 的 PV 像素
+     * （LoftyIDXPage::injectPvTrackingPixel），像素请求能带上 cookie，
+     * wp-plugin-server addLeadAccessTracking 不会因空 id 而 early return（AM-584538）。
+     *
+     * ID 形态对齐 homethy VirtualUserIdUtil：8 字符、字符集 0-9 a-z A-Z。
+     * 生成方式为 8 位密码学随机，不含时间戳 —— 定长 8 字符下时间戳会把访客锁进
+     * 「同一时刻的小格子」，反而显著提高撞号率（62^8 全空间 ≈ 2.18e14）。
+     * 不照搬 base62(millis*10 + AtomicInteger)：该计数器的熵来自多次抽取共享同一计数器，
+     * 而浏览器内每页只抽取一次，计数器恒为 1，10 个槽位会塌缩成 1 个 → 同毫秒首访必撞。
+     *
+     * 有效期 90 天滑动窗口，与 homethy CookieConstant::VIRTUAL_USER_ID_MAX_AGE 一致：
+     * 每次页面加载都重写一次 cookie 续期（老访客只续期、不换号）。
+     */
+    public function inject_vuid_bootstrap()
+    {
+        if (is_admin()) {
+            return;
+        }
+
+        // domain 必须与原服务端 lofty_set_cookie() 的第 5 参保持一致，否则会与存量 cookie
+        // 形成 host-only + domain 两条同名 cookie，$_COOKIE 取哪条不确定 → 身份漂移。
+        // 注：RFC 6265 不允许 Domain 属性为 IP 字面量（浏览器会整条丢弃 cookie），
+        // 本地 / IP 访问场景下省略该属性，退化为 host-only。
+        $host = parse_url(site_url(), PHP_URL_HOST);
+        $domain_attr = '';
+        if (!empty($host) && !filter_var($host, FILTER_VALIDATE_IP)) {
+            $domain_attr = ';domain=' . $host;
+        }
+
+        $max_age = 90 * 24 * 3600; // 7776000，对齐 homethy VIRTUAL_USER_ID_MAX_AGE
+        $secure  = is_ssl() ? ';secure' : '';
+
+        $script = '(function(){try{'
+            . 'var N="lofty_idx_virtual_user_id";'
+            . 'var D="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";'
+            . 'var m=document.cookie.match(/(?:^|;\s*)lofty_idx_virtual_user_id=([^;]*)/);'
+            . 'var id=m?decodeURIComponent(m[1]):"";'
+            . 'if(!id){'
+            . 'var o="";'
+            . 'if(window.crypto&&window.crypto.getRandomValues){'
+            . 'var b=new Uint8Array(16);'
+            . 'while(o.length<8){'
+            . 'window.crypto.getRandomValues(b);'
+            // 248 = 62*4：丢弃 248~255 消除模偏，否则 256%62=8 会让前 8 个字符概率高约 25%
+            . 'for(var i=0;i<b.length&&o.length<8;i++){if(b[i]<248){o+=D.charAt(b[i]%62);}}'
+            . '}'
+            . '}else{'
+            . 'for(var j=0;j<8;j++){o+=D.charAt(Math.floor(Math.random()*62));}'
+            . '}'
+            . 'id=o;'
+            . '}'
+            // 无条件重写：新访客写入、老访客续期（滑动窗口），值不变
+            . 'document.cookie=N+"="+id+";path=/' . $domain_attr . ';max-age=' . $max_age
+            . ';samesite=lax' . $secure . '";'
+            . '}catch(e){}})();';
+
+        echo '<script>' . $script . '</script>' . "\n";
     }
 
     public function template_load($template)

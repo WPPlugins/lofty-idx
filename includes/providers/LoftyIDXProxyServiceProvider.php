@@ -463,15 +463,17 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         if (isset($headers['trackingpagekey'])) {
             $default_headers['trackingpagekey'] = $headers['trackingpagekey'];
         }
-        if(!isset($_COOKIE['lofty_idx_virtual_user_id'])) {
-            $uniqueId = uniqid('wp_');
-            $this->lofty_set_cookie('lofty_idx_virtual_user_id', $uniqueId);
-            // setcookie 只发 Set-Cookie 响应头，不更新 $_COOKIE 数组。本次请求要 forward 给
-            // wp-plugin-server 的 loftyVirtualUserId header 必须用刚生成的 ID，否则首次访问的
-            // 用户 wp-plugin-server addLeadAccessTracking 拿到空 header → early return 不写表。
-            $_COOKIE['lofty_idx_virtual_user_id'] = $uniqueId;
-        }
-        $default_headers['loftyVirtualUserId'] = $_COOKIE['lofty_idx_virtual_user_id'] ?? '';
+        // 只读，绝不在这里写 cookie（CHIME-70047 / AM-611324）。
+        // 本方法被 handle_pv_tracking(L71) / handle_request(L170) / get_data(L350) / post_data(L396)
+        // 共用，而 get_data 会在页面渲染期被调用（init 钩子 → add_rewrite_rules →
+        // LoftyIDXRouter::getRoutes → get_data('/admin/common/page/router')），此时 setcookie 会把
+        // Set-Cookie 打在可缓存的主 HTML 响应头上。CDN 缓存该响应后重放，所有访客共享同一个
+        // virtual user id，lead 归因全部塌成一个 ID。
+        // 身份 cookie 现由前端 bootstrap 生成（LoftyIDXTemplateServiceProvider::inject_vuid_bootstrap），
+        // 浏览器写 cookie 不受任何页面/CDN 缓存影响。
+        $default_headers['loftyVirtualUserId'] = isset($_COOKIE['lofty_idx_virtual_user_id'])
+            ? sanitize_text_field(wp_unslash($_COOKIE['lofty_idx_virtual_user_id']))
+            : '';
         $lead_id = "";
         if (isset($params['wpLead'])) {
             $lead_id = $params['wpLead'];
