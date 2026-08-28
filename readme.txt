@@ -5,7 +5,7 @@ Author URL: https://lofty.com
 Tags: Listing Search, Property Search, Lofty Platform, IDX, MLS
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 1.8.6
+Stable tag: 1.8.7
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -251,3 +251,5 @@ Yes, the plugin integrates seamlessly with Lofty CRM. Leads are automatically im
 = 1.8.6  =
 *  Fix visitor ID being shared between visitors on sites behind a CDN or page cache
 *  Optimize visitor cookie: generated in the browser, 90-day sliding expiry
+= 1.8.7  =
+*  Twig Cache Error Fallback

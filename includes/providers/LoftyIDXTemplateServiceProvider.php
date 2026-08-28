@@ -5,6 +5,8 @@ namespace LoftyIDX\includes\providers;
 use LoftyIDX\includes\LoftyIDXRouter;
 use Twig\Loader\FilesystemLoader;
 use Twig\Environment;
+use Twig\Cache\FilesystemCache;
+use LoftyIDX\includes\twig\LoftyIDXResilientCache;
 use LoftyIDX\includes\extensions\LoftyIDXTwigScriptExtension;
 use LoftyIDX\includes\extensions\LoftyIDXTwigFunctionExtension;
 
@@ -28,9 +30,22 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
         // Get cache path from configuration, with fallback to plugin directory
         $cache_path = $this->getCachePath();
 
+        // Wrap the filesystem cache so a directory that turns read-only after
+        // the writability probe degrades to no-cache instead of fataling.
+        if (false === $cache_path) {
+            $cache = false;
+        } else {
+            $cache = new LoftyIDXResilientCache(
+                new FilesystemCache(
+                    $cache_path,
+                    $is_dev_mode ? FilesystemCache::FORCE_BYTECODE_INVALIDATION : 0
+                )
+            );
+        }
+
         $loader = new FilesystemLoader(LOFTY_IDX_PATH . 'templates');
         $this->viewer = new Environment($loader, [
-            'cache' => $cache_path,
+            'cache' => $cache,
             'auto_reload' => $is_dev_mode,
             'debug' => $is_dev_mode
         ]);
