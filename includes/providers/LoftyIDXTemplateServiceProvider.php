@@ -3,6 +3,7 @@
 namespace LoftyIDX\includes\providers;
 
 use LoftyIDX\includes\LoftyIDXRouter;
+use LoftyIDX\includes\pages\LoftyIDXListingDetailPage;
 use Twig\Loader\FilesystemLoader;
 use Twig\Environment;
 use Twig\Cache\FilesystemCache;
@@ -326,12 +327,52 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
                 $template_file = LOFTY_IDX_PATH . 'templates/' .   $target_route["template"];
                 if (file_exists($template_file)) {
                     $wp_query->is_404 = false;
-                    status_header(200);
+                    status_header($this->resolve_status_code($target_route));
                     return $template_file;
                 }
             }
         } 
         return $template;
+    }
+
+    /**
+     * 命中路由后的 HTTP 状态码（AM-611808 item 3）。
+     *
+     * 详情页路由只要 URL 形状匹配 pattern 就会命中，房源是否真的存在要等后端
+     * listing/detail 才知道，因此原先无条件 200：/listing-detail/<不存在的id>/<任意地址>
+     * 也返回 200，搜索引擎会把这些页面当正常内容收录。
+     *
+     * 这里只改状态码，页面照常渲染（返回的 $template_file 不变），响应体与改动前一致。
+     *
+     * 详情结果经 LoftyIDXListingDetailPage::fetchDetail() 的请求级缓存，稍后模板里
+     * 构造 Page 时复用同一份，不会多打一次后端。
+     *
+     * @param array $target_route 命中的路由定义，见 LoftyIDXRouter::getRoutes()
+     * @return int 200 或 404
+     */
+    private function resolve_status_code($target_route)
+    {
+        $template = $target_route['template'] ?? '';
+        $detail_templates = [
+            'listing-detail.php' => false,
+            'sold-listing-detail.php' => true,
+        ];
+        if (!array_key_exists($template, $detail_templates)) {
+            return 200;
+        }
+
+        if (empty(get_query_var('lofty_listing_id'))) {
+            return 404;
+        }
+
+        $data = LoftyIDXListingDetailPage::fetchDetail($detail_templates[$template]);
+        // get_data 请求失败时返回 false。此时房源是否存在无从判断，
+        // 保持 200 而不是把后端抖动放大成整站 404。
+        if ($data === false) {
+            return 200;
+        }
+
+        return empty($data['data']) ? 404 : 200;
     }
 
     public function get_current_url_path()
