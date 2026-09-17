@@ -174,6 +174,11 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
             }
 
             if ($request_method === 'get' && trim($path, '/') === 'update-routes'){
+                // flush rewrite + 清路由缓存属于改站点状态的特权操作，
+                // 必须限管理员，避免匿名访客反复触发。CHIME-70506。
+                if (!current_user_can('manage_options')) {
+                    return $this->fail('permission denied');
+                }
                 do_action('lofty_idx_uninstall_rewrite_rules');
                 do_action('lofty_idx_flush_rewrite_rules');
                 LoftyIDXApiCache::deleteApiCacheData('admin/common/page/router');
@@ -211,7 +216,7 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
 
             if ($request_method === 'get') {
                 $url = add_query_arg($args, $url);
-                
+
                 // Check cache first
                 $cacheData = LoftyIDXApiCache::getApiCacheData($path, 'GET', $args);
                 if($cacheData !== false) {
@@ -222,11 +227,13 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
                     // It's a valid cached response, use it
                     return $this->handle_response($cacheData);
                 }
-                
+
                 // No cache, make the API call
+                // 读路径超时 10s→3s：init-info 等在页面渲染期同步拉取，10s 会长时间占住
+                // PHP worker，后端一抖动就拖垮整个托管平台（Blok 报告 §3.4）。CHIME-70506。
                 $response = wp_remote_get($url, [
                     'headers' => $default_headers,
-                    'timeout' => 10,
+                    'timeout' => 3,
                 ]);
                 
                 if (isset($response['response']['code']) && $response['response']['code'] == 200) {
@@ -368,8 +375,9 @@ class LoftyIDXProxyServiceProvider implements LoftyIDXBaseProvider
         }
         
         // No cache, make the API call
-        $response = wp_remote_get($url, ['headers' => $default_headers, 'timeout'=> 10]);
-        
+        // 渲染期读路径超时 10s→3s，避免后端抖动时长时间占住 PHP worker。CHIME-70506。
+        $response = wp_remote_get($url, ['headers' => $default_headers, 'timeout'=> 3]);
+
         if (is_wp_error($response) || $response['response']['code'] != 200) {
             // Cache the error for a short time (5 minutes) to prevent repeated API calls
             $errorCache = ['is_error' => true, 'timestamp' => time()];

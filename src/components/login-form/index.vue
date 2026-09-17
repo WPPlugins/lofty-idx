@@ -10,7 +10,7 @@
       <input v-model="form.account" type="text" inputmode="email" class="input-item" :class="{'lofty-error-field': error.account}" placeholder="Email*" name="account" maxlength="300">
       <p v-show="error.account" class="lofty-error-msg">{{error.account}}</p>
       <div class="form-label mt20">Phone <span v-if="loginSetting.phoneNumberRequired"  class="red">*</span></div>
-      <input v-model="form.phoneNumber" type="tel" inputmode="tel" class="input-item" :class="{'lofty-error-field': error.phoneNumber}" placeholder="Phone (Used as your password)" name="phoneNumber">
+      <input v-model="form.phoneNumber" type="tel" inputmode="tel" maxlength="12" class="input-item" :class="{'lofty-error-field': error.phoneNumber}" placeholder="Phone (Used as your password)" name="phoneNumber" @input="onPhoneInput">
       <p v-show="error.phoneNumber" class="lofty-error-msg">{{error.phoneNumber}}</p>
     </div>
     <div v-show="type==='login'">
@@ -64,7 +64,7 @@ import FacebookSvg from "@/static/facebook.svg";
 import GoogleSvg from "@/static/google.svg";
 import { useGoogle } from "@/hooks/useGoogle.js";
 import { useFacebook } from "@/hooks/useFacebook.js";
-import { isEmailValid, isPhoneValid } from '@/common/reg-verify.js';
+import { isEmailValid, isPhoneValid, formatPhoneInput } from '@/common/reg-verify.js';
 const { callback, account, formType } = defineProps({ callback : Function, account: String, formType: String })
 const loginSetting = userState.commonData.loginSetting || getDefault()
 const type = ref(formType || 'register')
@@ -173,6 +173,11 @@ function verifyEmail() {
   error.account = !account ? errorMsg : (!isEmailValid(account)? 'Email invalid' : '')
   resetError()
   return isEmailValid(account)
+}
+function onPhoneInput(e) {
+  form.phoneNumber = formatPhoneInput(e.target.value)
+  // 同步回 DOM：过滤结果与原输入相同时 Vue 不会重新渲染，需手动覆盖
+  e.target.value = form.phoneNumber
 }
 async function verifyPhone() {
   const { phoneNumber } = form
