@@ -17,3 +17,7 @@ export const formatPhoneInput = (raw)=>{
     if (digits.length <= 6) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
     return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
 }
+// 提交前还原为纯数字：formatPhoneInput 只用于展示，后端手机号校验只认纯数字
+export const toPhoneDigits = (phone)=>{
+    return (phone || '').replace(/\D/g, '');
+}

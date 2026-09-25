@@ -64,7 +64,7 @@ import FacebookSvg from "@/static/facebook.svg";
 import GoogleSvg from "@/static/google.svg";
 import { useGoogle } from "@/hooks/useGoogle.js";
 import { useFacebook } from "@/hooks/useFacebook.js";
-import { isEmailValid, isPhoneValid, formatPhoneInput } from '@/common/reg-verify.js';
+import { isEmailValid, isPhoneValid, formatPhoneInput, toPhoneDigits } from '@/common/reg-verify.js';
 const { callback, account, formType } = defineProps({ callback : Function, account: String, formType: String })
 const loginSetting = userState.commonData.loginSetting || getDefault()
 const type = ref(formType || 'register')
@@ -109,7 +109,8 @@ async function register() {
         firstName,
         lastName: lastName || '',
         account: form.account,
-        phoneNumber: form.phoneNumber,
+        // 输入框展示 xxx-xxx-xxxx，后端只收纯数字（AM-625042）
+        phoneNumber: toPhoneDigits(form.phoneNumber),
         roles: getRole(),
         // listing detail 页面注册时附带 listingId + sold，homethy 端 SiteRegisterService
         // .listingInfoHandler 反查 listing 详情自动填 CRM lead 的 Property Address，跟
@@ -132,9 +133,11 @@ async function register() {
         util.toast(msg, time)
         util.executeSubmitJS(loginSetting.submitJs)
         callback && callback()
-      } else if (res.status.code === 210003) {
+      } else if (res.status?.code === 210003) {
         util.toast(res.status.msg, 3000)
         type.value = 'login'
+      } else {
+        util.toast(res.status?.msg || 'Registration failed, please try again.', 3000)
       }
     }
   }
@@ -187,7 +190,7 @@ async function verifyPhone() {
       resetError()
       return false
     }
-    const res = await http.get(`/register/phoneValidate?phoneNumber=${phoneNumber}`)
+    const res = await http.get(`/register/phoneValidate?phoneNumber=${toPhoneDigits(phoneNumber)}`)
     if(res.status.code === 0) {
       return true
     } else {
