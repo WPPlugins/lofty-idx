@@ -4,6 +4,7 @@ namespace LoftyIDX\includes\providers;
 
 use LoftyIDX\includes\LoftyIDXRouter;
 use LoftyIDX\includes\pages\LoftyIDXListingDetailPage;
+use LoftyIDX\includes\common\LoftyIDXListingSeo;
 use Twig\Loader\FilesystemLoader;
 use Twig\Environment;
 use Twig\Cache\FilesystemCache;
@@ -194,7 +195,10 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
         // addLeadAccessTracking 会 early return 不写 tracking（AM-584538）。
         add_action('wp_head', [$this, 'inject_vuid_bootstrap'], 0);
         add_action('wp_head', array($this, 'set_header'));
-        
+        // 优先级 0：SEO 插件可能在 template_include 之前取值并缓存（如 Rank Math 在 wp 优先级 25
+        // 缓存 canonical），SEO filter 必须在此之前注册（AM-628094）。
+        add_action('wp', [$this, 'register_listing_seo'], 0);
+
         // Check for pending flush on each page load
         add_action('wp_loaded', [$this, 'check_and_flush_rewrite_rules']);
         
@@ -292,35 +296,13 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
             // if pageKey in query string, replace path and redirect url
             $pageKey=isset($_GET['pageKey']) ? sanitize_key($_GET['pageKey']) : '';
 
-            $target_route=null;
-            if($pageKey && in_array($pageKey, LoftyIDXRouter::listingPageKeys)){
-                // when have page key, find target route rule
-                $targets=array_filter($routes, function($route, $key) use ($pageKey) {
-                    return isset($route['pageKey']) && ($route['pageKey'] === $pageKey);
-                }, ARRAY_FILTER_USE_BOTH);
-                if(count($targets) > 0){
-                    // $target is like: [key=> $route]
-                    $target_route=array_values($targets)[0];
-                    // check if url stale and should redirect
-                    $pattern=$target_route['pattern'];
-                    if (!preg_match("#$pattern#", $this->get_current_url_path())) {
-                        $this->replace_url($target_route['url']);
-                        return;
-                    }
-                 
-                }
-            } else {
-                if(array_key_exists($page, $routes)){
-                    $target_route=$routes[$page];
-                } else {
-                    $targets = array_filter($routes, function ($route, $key) use ($page) {
-                        // dynamic page url
-                        $pattern = $route['pattern'];
-                        return !!preg_match("#$pattern#", $page);
-                    }, ARRAY_FILTER_USE_BOTH);
-                    if(count($targets) > 0){
-                        $target_route=array_values($targets)[0];
-                    }
+            $target_route = $this->match_target_route($routes, $page, $pageKey);
+            if (is_array($target_route) && $pageKey && in_array($pageKey, LoftyIDXRouter::listingPageKeys)) {
+                // check if url stale and should redirect
+                $pattern=$target_route['pattern'];
+                if (!preg_match("#$pattern#", $this->get_current_url_path())) {
+                    $this->replace_url($target_route['url']);
+                    return;
                 }
             }
             if(is_array($target_route)){
@@ -333,6 +315,35 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
             }
         } 
         return $template;
+    }
+
+    /**
+     * 按 pageKey 或 lofty_page / name 匹配路由定义，无副作用（不重定向）。
+     *
+     * @param array $routes LoftyIDXRouter::getRoutes()
+     * @param string $page lofty_page 或 name query var
+     * @param string $pageKey query string 里的 pageKey
+     * @return array|null
+     */
+    private function match_target_route($routes, $page, $pageKey)
+    {
+        if ($pageKey && in_array($pageKey, LoftyIDXRouter::listingPageKeys)) {
+            // when have page key, find target route rule
+            $targets = array_filter($routes, function ($route, $key) use ($pageKey) {
+                return isset($route['pageKey']) && ($route['pageKey'] === $pageKey);
+            }, ARRAY_FILTER_USE_BOTH);
+            // $target is like: [key=> $route]
+            return count($targets) > 0 ? array_values($targets)[0] : null;
+        }
+        if (array_key_exists($page, $routes)) {
+            return $routes[$page];
+        }
+        $targets = array_filter($routes, function ($route, $key) use ($page) {
+            // dynamic page url
+            $pattern = $route['pattern'];
+            return !!preg_match("#$pattern#", $page);
+        }, ARRAY_FILTER_USE_BOTH);
+        return count($targets) > 0 ? array_values($targets)[0] : null;
     }
 
     /**
@@ -482,6 +493,38 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
             $vars[] = $v;
         }
         return $vars;
+    }
+
+    /**
+     * 房源详情页（含 sold）在 wp 动作提前注册全部 SEO filter，见 LoftyIDXListingSeo。
+     *
+     * 详情经 fetchDetail() 请求级缓存，template_load 与模板里构造 Page 时复用，不多打后端。
+     * 房源不存在或接口失败时不注册，保持 SEO 插件默认行为。
+     */
+    public function register_listing_seo()
+    {
+        global $wp_query;
+        if (empty(get_query_var('lofty_listing_id'))) {
+            return;
+        }
+        $page = $wp_query->query_vars['lofty_page'] ?? $wp_query->query_vars['name'] ?? '';
+        $pageKey = isset($_GET['pageKey']) ? sanitize_key($_GET['pageKey']) : '';
+        $route = $this->match_target_route(LoftyIDXRouter::getRoutes(), $page, $pageKey);
+        $detail_templates = [
+            'listing-detail.php' => false,
+            'sold-listing-detail.php' => true,
+        ];
+        $template = $route['template'] ?? '';
+        if (!array_key_exists($template, $detail_templates)) {
+            return;
+        }
+
+        $sold = $detail_templates[$template];
+        $data = LoftyIDXListingDetailPage::fetchDetail($sold);
+        if (empty($data['data'])) {
+            return;
+        }
+        LoftyIDXListingSeo::register(LoftyIDXListingSeo::buildSeoData($data['data'], $sold));
     }
 
     /**

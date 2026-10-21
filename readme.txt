@@ -5,7 +5,7 @@ Author URL: https://lofty.com
 Tags: Listing Search, Property Search, Lofty Platform, IDX, MLS
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 1.8.10
+Stable tag: 1.9.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -265,3 +265,7 @@ Yes, the plugin integrates seamlessly with Lofty CRM. Leads are automatically im
 = 1.8.10  =
 *  Fix registration failing when phone number is auto-formatted
 *  Show the error message when registration fails
+= 1.9.0  =
+*  Fix missing or incorrect canonical URL on listing detail pages when Rank Math is active
+*  Add listing photo as og:image and twitter:image on listing detail pages when Rank Math is active
+*  Register SEO plugin integrations (Yoast, Rank Math, AIOSEO) earlier so they receive listing data

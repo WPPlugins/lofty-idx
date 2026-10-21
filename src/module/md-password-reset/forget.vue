@@ -72,7 +72,7 @@ const onSendEmail = async () => {
     if(state.loading) return;
     state.loading = true;
     try{
-        const res = await http.get(`/lead/password/reset/sendmail?account=${email}`);
+        const res = await http.get(`/lead/password/reset/sendmail?account=${encodeURIComponent(email)}`);
         if(res.status.code === 0){
             hasSendEmail.value = true;
             state.loading = false;

@@ -40,6 +40,21 @@ import http from '@/api';
 import util from '@/util';
 
 const params = util.getQueryParams();
+// AM-629501: `account` is an email and may contain URL-special characters
+// ("+" etc.). URLSearchParams decodes "+" to a space, so read `account`
+// from the raw search string and decode it ourselves.
+const getRawAccount = () => {
+  const match = (window.location.search || '').match(/[?&]account=([^&]*)/);
+  if (!match) {
+    return '';
+  }
+  try {
+    return decodeURIComponent(match[1]);
+  } catch (e) {
+    return match[1];
+  }
+};
+const account = getRawAccount();
 const state = reactive({
   errorMsg: `` ,// Email invalid
   newPasswordMsg: ``
@@ -93,7 +108,7 @@ const onReset = async () => {
     data: {
       newPwd: window.md5(form.newPassword),
       encodeSiteId: params.siteId,
-      account: params.account,
+      account,
       time: params.time
     }
   });

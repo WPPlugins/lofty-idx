@@ -12,8 +12,45 @@ class LoftyIDXListingDetailHelper
       'listingId' => array(128, 383, 588, 439, 441),
       'soldDate' => array(588),
       'soldPrice' => array(588),
-      'hiddenUpdateTime' => array(588, 383)
+      'hiddenUpdateTime' => array(588, 383),
+      // WT-610 NWMLS(585)：Days Active = CumulativeDaysOnMarket 口径，禁止 "Days on Market" 文案。
+      // 目前只有 NWMLS 一家这么要求，先写死；再有第二家 MLS 提同样要求时，
+      // 不要往这里加 id，改成 CMS 超管 MLS Compliance 页的配置项（MlsOrgInfo 加字段透传到 info），这里改读 $info。
+      'cumulativeDaysActive' => array(585)
     );
+
+    const DAYS_ACTIVE_ACCRUING_STATUS = array('Active', 'Contingent');
+
+    /**
+     * WT-610 NWMLS Days Active 口径：
+     * - Active / Active Contingent：CumulativeDaysOnMarket + (今天 − ModificationTimestamp) 日历天数
+     * - First Look：不展示
+     * - 其他状态：直接用 CumulativeDaysOnMarket
+     * $info['chimeDaysOnMarket'] 即 CumulativeDaysOnMarket；$info['mlsUpdateTime'] 为 ModificationTimestamp 的 UTC 毫秒。
+     * 不能用 updateTimeLong：它源自 mlsUpdateTimeL，etl 多转了一次 MLS 时区，偏 8 小时。
+     */
+    public static function cumulativeDaysActiveText($info)
+    {
+        if (!isset($info['chimeDaysOnMarket']) || !is_numeric($info['chimeDaysOnMarket'])) {
+            return '';
+        }
+        $status = isset($info['listingStatus']) ? $info['listingStatus'] : '';
+        if ($status === 'First Look') {
+            return '';
+        }
+        $day = (int)$info['chimeDaysOnMarket'];
+        if ($day < 0) {
+            return '';
+        }
+        if (in_array($status, self::DAYS_ACTIVE_ACCRUING_STATUS, true)
+            && isset($info['mlsUpdateTime']) && is_numeric($info['mlsUpdateTime'])) {
+            $modified = (new \DateTime('@' . (int)floor($info['mlsUpdateTime'] / 1000)))->setTime(0, 0, 0);
+            $today = (new \DateTime('now', new \DateTimeZone('UTC')))->setTime(0, 0, 0);
+            $elapsed = (int)$modified->diff($today)->format('%r%a');
+            $day += max(0, $elapsed);
+        }
+        return 'DAYS ACTIVE: ' . $day;
+    }
 
     public static function createTime($info, $mls_list)
     {
@@ -31,6 +68,10 @@ class LoftyIDXListingDetailHelper
         // daysOnMarket is 1 means hide
         if ($is_sold || $days_on_market) {
             return '';
+        }
+        $mls_id = isset($info['mlsOrg']['id']) ? (int)$info['mlsOrg']['id'] : 0;
+        if (in_array($mls_id, self::INTERCEPT_MLS['cumulativeDaysActive'], true)) {
+            return self::cumulativeDaysActiveText($info);
         }
         if (isset($info['createTimeLong']) || isset($info['chimeFirstInserted'])) {
             if (isset($info['createTimeLong'])) {

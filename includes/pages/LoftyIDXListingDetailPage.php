@@ -6,6 +6,7 @@ use LoftyIDX\includes\LoftyIDX;
 use LoftyIDX\includes\common\LoftyIDXHouseHelper;
 use LoftyIDX\includes\common\LoftyIDXListingDetailHelper;
 use LoftyIDX\includes\common\LoftyIDXListingHelper;
+use LoftyIDX\includes\common\LoftyIDXListingSeo;
 
 defined('ABSPATH') || exit;
 
@@ -77,171 +78,24 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
       return $data;
   }
 
-  /**
-   * 当前请求的自指向 canonical URL。
-   *
-   * 只取 path 并丢弃 query / fragment：翻页、埋点参数等不应产生多个 canonical。
-   *
-   * 尾斜杠原样保留，不做增删。WordPress 会按 permalink 设置把非规范形式 301 到
-   * 规范形式（实测 /listing-detail/x/y 301 到 /listing-detail/x/y/），所以能渲染出
-   * 页面的请求，其 path 本身就已经是规范 URL；反过来若在这里 rtrim 掉尾斜杠，
-   * canonical 会指向一个仍会 301 的地址，属 SEO 反模式。
-   *
-   * scheme + host 取自 home_url()，path 直接用请求原样的 path，不能写成
-   * home_url($path)：WordPress 装在子目录时 home_url() 自带该子目录，而 REQUEST_URI
-   * 的 path 里也已包含它，拼起来会变成 /sub/sub/listing-detail/...。
-   *
-   * @return string 绝对 URL；无法解析时返回空串（调用方会保持插件原有行为）
-   */
-  public static function buildSelfCanonical()
-  {
-      $request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_url(wp_unslash($_SERVER['REQUEST_URI'])) : '';
-      if (empty($request_uri)) {
-          return '';
-      }
-
-      $path = wp_parse_url($request_uri, PHP_URL_PATH);
-      if (empty($path)) {
-          return '';
-      }
-
-      $home = wp_parse_url(home_url());
-      if (empty($home['scheme']) || empty($home['host'])) {
-          return '';
-      }
-
-      $origin = $home['scheme'] . '://' . $home['host'];
-      if (!empty($home['port'])) {
-          $origin .= ':' . $home['port'];
-      }
-
-      return $origin . $path;
-  }
-
   public function getListingDetail()
   {
       $data = self::fetchDetail($this->sold);
       $this->data = $data['data'] ?? [];
-      
-      // Extract SEO data for filters from API response
-      $page_info = isset($this->data['pluginPage']) ? $this->data['pluginPage'] : [];
-      $seo_params = isset($this->data['seoParamMap']) ? $this->data['seoParamMap'] : [];
-      
-      $defaultTitle = ($this->data['info']['streetAddress'] ?? '').' '.($this->data['info']['cityAddress'] ?? '');
-      if(!$this->sold) {
-          $defaultTitle = 'Homes for sale - '.$defaultTitle;
-      }
-      
-      // Store comprehensive SEO data for use in filters
-      $this->seoData = [
-          'title' => $seo_params['og:title'] ?? $seo_params['title'] ?? $defaultTitle,
-          'description' => $seo_params['og:description'] ?? $seo_params['description'] ?? '',
-          'image' => $seo_params['og:image'] ?? '',
-          'favicon' => $seo_params['favicon'] ?? '',
-          // 后端 seoParamMap 目前不下发 canonical（word-press-plugin 全仓无该字段），
-          // 因此在取值源头一次性兜底为自指向 URL；后端将来补下发时自动优先采用其值。
-          'canonical' => !empty($seo_params['canonical'])
-              ? $seo_params['canonical']
-              : self::buildSelfCanonical(),
-          'keywords' => $seo_params['keywords'] ?? '',
-          'page_info' => $page_info, // Store full page info for additional meta extraction
-          'seo_params' => $seo_params // Store all seo params
-      ];
-      
+      $this->seoData = LoftyIDXListingSeo::buildSeoData($this->data, $this->sold);
       $this->title = $this->seoData['title'];
   }
 
   /**
-   * Setup SEO filters - simplified version
+   * SEO 插件对接统一在 LoftyIDXListingSeo；正常情况下已在 wp 动作提前注册，
+   * 这里只是兜底（register 幂等）。
    */
   public function setupSeoFilters()
   {
-    // WordPress core title filters
-      add_filter('document_title_parts', [$this, 'filterDocumentTitle'], 10, 1);
-      add_filter('wp_title', [$this, 'filterWpTitle'], 10, 2);
-      
-      // Common SEO plugin filters (Yoast SEO)
-      add_filter('wpseo_title', [$this, 'filterSeoTitle'], 10, 1);
-      add_filter('wpseo_metadesc', [$this, 'filterSeoDescription'], 10, 1);
-      add_filter('wpseo_opengraph_title', [$this, 'filterSeoTitle'], 10, 1);
-      add_filter('wpseo_opengraph_desc', [$this, 'filterSeoDescription'], 10, 1);
-      add_filter('wpseo_opengraph_image', [$this, 'filterSeoImage'], 10, 1);
-      add_filter('wpseo_canonical', [$this, 'filterSeoCanonical'], 10, 1);
-      add_filter('wpseo_opengraph_url', [$this, 'filterSeoCanonical'], 10, 1);
-      
-      // RankMath SEO plugin filters
-      add_filter('rank_math/frontend/title', [$this, 'filterSeoTitle'], 10, 1);
-      add_filter('rank_math/frontend/description', [$this, 'filterSeoDescription'], 10, 1);
-      add_filter('rank_math/opengraph/facebook/og_title', [$this, 'filterSeoTitle'], 10, 1);
-      add_filter('rank_math/opengraph/facebook/og_description', [$this, 'filterSeoDescription'], 10, 1);
-      add_filter('rank_math/opengraph/facebook/og_image', [$this, 'filterSeoImage'], 10, 1);
-      add_filter('rank_math/frontend/canonical', [$this, 'filterSeoCanonical'], 10, 1);
-      add_filter('rank_math/opengraph/facebook/og_url', [$this, 'filterSeoCanonical'], 10, 1);
-      
-      // All in One SEO plugin filters
-      add_filter('aioseo_title', [$this, 'filterSeoTitle'], 10, 1);
-      add_filter('aioseo_description', [$this, 'filterSeoDescription'], 10, 1);
-      add_filter('aioseo_facebook_title', [$this, 'filterSeoTitle'], 10, 1);
-      add_filter('aioseo_facebook_description', [$this, 'filterSeoDescription'], 10, 1);
-      add_filter('aioseo_canonical_url', [$this, 'filterSeoCanonical'], 10, 1);
-      
+      LoftyIDXListingSeo::register($this->seoData);
+
       // Always add our custom meta tags
       add_action('wp_head', [$this, 'addCustomMetaTags'], 1);
-  }
-
-  public function filterDocumentTitle($title_parts)
-  {
-      if (!empty($this->seoData['title'])) {
-          $title_parts['title'] = $this->seoData['title'];
-      }
-      return $title_parts;
-  }
-
-  public function filterWpTitle($title, $sep = '')
-  {
-      if (!empty($this->seoData['title'])) {
-          return $this->seoData['title'];
-      }
-      return $title;
-  }
-
-  public function filterSeoTitle($title)
-  {
-      if (!empty($this->seoData['title'])) {
-          return $this->seoData['title'];
-      }
-      return $title;
-  }
-
-  public function filterSeoDescription($description)
-  {
-      if (!empty($this->seoData['description'])) {
-          return $this->seoData['description'];
-      }
-      return $description;
-  }
-
-  public function filterSeoImage($image)
-  {
-      if (!empty($this->seoData['image'])) {
-          return $this->seoData['image'];
-      }
-      return $image;
-  }
-
-  /**
-   * 覆盖 SEO 插件为虚拟路由算出的 canonical / og:url。
-   *
-   * 插件的 listing / sold-listing 详情是虚拟路由，没有对应的 WP 文章，Yoast 等
-   * 会退回 posts page（典型为 /blog/），使所有房源指向同一个 URL。seoData['canonical']
-   * 已在 getListingDetail() 里兜底为自指向 URL，此处仅在其为空时保持插件默认值不变。
-   */
-  public function filterSeoCanonical($canonical)
-  {
-      if (!empty($this->seoData['canonical'])) {
-          return $this->seoData['canonical'];
-      }
-      return $canonical;
   }
 
   /**
@@ -325,7 +179,7 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
               // canonical / og:url 不随 fallback 一起跳过：后端下发的 metaTag 模板实测只含
               // title / description / og:title / og:description，没有 canonical。若跟着上面
               // 的 $has_api_meta 分支一起 skip，页面就完全没有规范链接（AM-611808 item 1
-              // 在未装 SEO 插件的站上的表现）。装了 SEO 插件时走 filterSeoCanonical，
+              // 在未装 SEO 插件的站上的表现）。装了 SEO 插件时走 LoftyIDXListingSeo 的 filter，
               // 不会进到这里。
               $this->echoCanonicalTags($api_meta_tag);
           } else {
@@ -340,7 +194,7 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
   /**
    * 输出 canonical 与 og:url，跳过后端 metaTag 里已经给过的那一个。
    *
-   * 只在没有 SEO 插件时调用：有插件时由 filterSeoCanonical 接管，重复输出会让
+   * 只在没有 SEO 插件时调用：有插件时由 LoftyIDXListingSeo 的 filter 接管，重复输出会让
    * 页面出现两个 canonical。
    *
    * @param string $api_meta_tag 后端下发的 metaTag 原文，用于判重
