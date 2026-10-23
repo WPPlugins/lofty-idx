@@ -209,24 +209,24 @@ class LoftyIDXHouseHelper
 
         $hasInfoValue = false;
         $preHasValue = true;
+        $isFirstMatch = true;
         $ret = preg_replace_callback(
             '/([^#]*)#([^{}]*){(.*?)}([^#]*)#/',
-            function ($matches) use ($info, &$hasInfoValue, &$preHasValue) {
+            function ($matches) use ($info, &$hasInfoValue, &$preHasValue, &$isFirstMatch) {
                 $preDelimiter = $matches[1];
                 $leftStr = $matches[2];
                 $variableName = $matches[3];
                 $rightStr = $matches[4];
-                $startIdx = $matches[5] ?? '';
 
                 $infoText = $info[$variableName] ?? null;
-                $curHasValue = !!$infoText;
+                $curHasValue = is_string($infoText) ? $infoText !== '' : !!$infoText;
                 $fullText = $curHasValue ? $leftStr . $infoText . $rightStr : "";
                 try {
-                    if ($startIdx === 0) {
+                    if ($isFirstMatch) {
                         return $preDelimiter . $fullText;
                     }
                     if (!$curHasValue) {
-                        return $preDelimiter;
+                        return "";
                     }
                     if (!$preHasValue) {
                         $preDelimiter = "";
@@ -236,6 +236,7 @@ class LoftyIDXHouseHelper
                     }
                     return $preDelimiter . $fullText;
                 } finally {
+                    $isFirstMatch = false;
                     $preHasValue = $curHasValue;
                     $hasInfoValue = $hasInfoValue || $curHasValue;
                 }
@@ -389,10 +390,7 @@ class LoftyIDXHouseHelper
         $data['isProtected'] = self::get_house_protected($data);
         $data['loginStatus'] = isset($_COOKIE['lofty_idx_lead_id']);
         $data['vowStatus'] = self::$vowStatus;
-        $data['mlsOrg']['cardTemplate'] = preg_replace_callback('/#\{(.*?)}#/', function ($matches) use ($data) {
-            $key = $matches[1];
-            return $data[$key] ?? $matches[0];
-        }, $data['mlsOrg']['cardTemplate']);
+        $data['mlsOrg']['cardTemplate'] = self::handle_template_str($data['mlsOrg']['cardTemplate'] ?? '', $data, '<br>');
 
         $data['priceChange'] = $data['soldPrice'] !== $data['price'];
         $data['priceTrend'] = (($data['soldPrice'] ?? 0) - ($data['price'] ?? 0)) > 0 ? 'up' : 'down';

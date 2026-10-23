@@ -159,7 +159,11 @@ function createStore(module) {
                                     ),
                                 },
                             };
-                            if (listHouseTags[index])
+                            // only specific MLS need the rewritten text, others keep the server-rendered one
+                            if (
+                                listHouseTags[index] &&
+                                listingIds.includes(house.id)
+                            )
                                 listHouseTags[index].innerHTML =
                                     state.listings.value[
                                         index

@@ -433,6 +433,9 @@
 .lofty-house-item .lofty-mls-info .lofty-text .lofty-house-tag {
   margin: 0;
 }
+.lofty-house-item .lofty-mls-info .lofty-text:has(> .lofty-house-tag:empty) {
+  display: none;
+}
 .lofty-house-item .lofty-mls-info .lofty-mls-logo {
   height: 18px;
   line-height: 1;

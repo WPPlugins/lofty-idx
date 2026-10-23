@@ -401,6 +401,10 @@
             .lofty-house-tag {
                 margin: 0;
             }
+            // no provider text, let the logo take its place
+            &:has(> .lofty-house-tag:empty) {
+                display: none;
+            }
         }
         .lofty-mls-logo {
             height: 18px;
