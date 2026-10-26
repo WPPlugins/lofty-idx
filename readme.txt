@@ -5,7 +5,7 @@ Author URL: https://lofty.com
 Tags: Listing Search, Property Search, Lofty Platform, IDX, MLS
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 1.9.1
+Stable tag: 1.9.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -269,7 +269,11 @@ Yes, the plugin integrates seamlessly with Lofty CRM. Leads are automatically im
 *  Fix missing or incorrect canonical URL on listing detail pages when Rank Math is active
 *  Add listing photo as og:image and twitter:image on listing detail pages when Rank Math is active
 *  Register SEO plugin integrations (Yoast, Rank Math, AIOSEO) earlier so they receive listing data
-= 1.9.0  =
-* update domain
 = 1.9.1  =
-* TODO: fill changelog
+*  Fix special characters in the email address being dropped on password reset
+*  Show listing age as "DAYS ACTIVE" on NWMLS listing detail pages
+*  Update the plugin API proxy domain
+
+= 1.9.2  =
+*  Fix stray separators in the listing card template when a field is empty
+*  Hide the MLS provider line when there is no provider text, so the logo takes its place
