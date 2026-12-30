@@ -12,7 +12,7 @@ export const userState = {
     return userState.user.value
   },
   async getCommonInfo() {
-    const res = await http.get('/save-data/common-info');
+    const res = await http.get('/common-info');
     userState.user.value = res.data.leadUser || {};
     userState.agent = res.data.agentUser;
     userState.commonData = res.data.commonData || {};
@@ -20,8 +20,12 @@ export const userState = {
       userState.commonData.triggerRule = getDefaultRule()
     }
   },
+  // Set by pages that log the visitor in from the URL (see auto-login.js).
+  // common-info must be sent after it settles: the login response sets the lead
+  // cookie, and common-info overwrites user with whatever that cookie resolves to.
+  loginReady: null,
   async initState(cb) {
-    await userState.getMlsInfo();
+    await Promise.all([userState.getMlsInfo(), userState.loginReady]);
     await userState.getCommonInfo();
     typeof cb === 'function' && cb(!!this.loginStatus.value)
   },

@@ -13,7 +13,7 @@ import { listDetailTrigger } from "@/common/popup-trigger.js";
 import { autoLogin } from '@/common/auto-login.js';
 import { autoVow } from "@/common/verify-vow.js";
 
-autoLogin();
+userState.loginReady = autoLogin().catch(() => {});
 autoVow();
 userState.initState(()=>{
   listDetailTrigger();

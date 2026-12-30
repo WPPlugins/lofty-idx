@@ -16,7 +16,9 @@ export async function useGoogle(clientId , callback = ()=>{}) {
             account: responsePayload.email,
             firstName: responsePayload.given_name,
             lastName: responsePayload.family_name,
-            from: 'GOOGLE'
+            from: 'GOOGLE',
+            // 后端用它校验身份（签名 + aud=本站 client），只发邮箱不再能登录（ACS-3263）
+            token: response.credential
         }
         callback && callback(user);
     }

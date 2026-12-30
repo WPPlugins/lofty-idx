@@ -76,13 +76,19 @@ function register_lofty_widget() {
 }
 function lofty_save_widget_callback() {
     $params = LoftyIDXHelpers::get_request_param();
-    $path = ltrim($params['path'], '/');
+    $path = ltrim($params['path'] ?? '', '/');
     $method = strtolower(sanitize_key($_SERVER['REQUEST_METHOD'] ?? 'GET'));
     if ($method === 'post' && $path === 'widget/save/quickSearch') {
         if (!current_user_can('manage_options') ) {
             LoftyIDXHelpers::respond(401, 'permission denied', false);
         }
-        $widget_id = $params['widget_id'];
+        // Another site must not be able to make an administrator's browser save this (CSRF,
+        // ACS-3215). The admin http client already sends the nonce as _ajax_nonce
+        // (src/api/index.js), the same one the proxy checks on admin writes (VRP-1381).
+        if (check_ajax_referer('lofty-idx-ajax-nonce', '_ajax_nonce', false) === false) {
+            LoftyIDXHelpers::respond(403, 'Your session has expired. Please refresh the page and try again.', false);
+        }
+        $widget_id = sanitize_key($params['widget_id'] ?? '');
         $config = $params['config'];
         $all_instances = get_option('widget_lofty_widget_quick_search', array());
         if (!isset($all_instances[$widget_id])) {

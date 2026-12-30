@@ -1,0 +1,1 @@
+import{g as o,i as t,h as u}from"./_plugin-vue_export-helper.BDQMa6ia.js";import{u as e}from"./user.CvPucM-4.js";const l=async()=>{const a=o(),{isRevisitLead:r,isPopup:i}=a;if(t(r,1)&&!t(i,0)&&!e.loginStatus.value){const s=await u.get("/register/alert-user-login",{data:a});s.data.user&&(e.user.value=s.data.user)}};export{l as a};

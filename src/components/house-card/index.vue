@@ -1,8 +1,8 @@
 <template>
   <div class="lofty-house-item">
     <div class="lofty-house-img">
-      <a target="_blank" :href="house.detailUrl">
-        <img v-if="house.previewPicture" :src="house.previewPicture" loading="lazy" :alt="house.address">
+      <a target="_blank" rel="noopener" :href="house.detailUrl">
+        <img v-if="house.previewPicture" loading="lazy" :sizes="CARD_IMG_SIZES" :srcset="imgSrcset(house.previewPicture)" :src="resizeImg(house.previewPicture)" :alt="house.address">
         <img v-else :src="noImg" loading="lazy" :alt="house.address">
       </a>
       <house-mask v-if="house.isProtected"></house-mask>
@@ -32,7 +32,7 @@
         <span v-for="item in house.basic" :key="item.key">{{item.text}}</span>
       </p>
       <p class="lofty-feature-address">
-        <a target="_blank" :href="house.detailUrl">{{house.address}}</a>
+        <a target="_blank" rel="noopener" :href="house.detailUrl">{{house.address}}</a>
       </p>
     </div>
     <div v-if="house.showMls" class="lofty-house-mls-id">
@@ -50,6 +50,7 @@
 <script setup>
 import HouseMask from './houseMask.vue';
 import collectHouse from "@/common/collect-house.js";
+import { resizeImg, imgSrcset, CARD_IMG_SIZES } from "@/common/format/img-format.js";
 import EmptyImage from "@/static/feature-listing-slider.jpg";
 const noImg = LoftyIdxUtils.static_url(EmptyImage)
 const { house }  = defineProps({house: Object})

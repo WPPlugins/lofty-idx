@@ -86,8 +86,13 @@ class LoftyIDXListingSeo
             $defaultTitle = 'Homes for sale - ' . $defaultTitle;
         }
 
+        // The title is built from listing fields and ends up in <title> and in the SEO plugins'
+        // title filters; it is text, never markup. See VRP-1746.
+        $title = $seo_params['og:title'] ?? $seo_params['title'] ?? $defaultTitle;
+        $title = is_scalar($title) ? wp_strip_all_tags((string) $title) : $defaultTitle;
+
         return [
-            'title' => $seo_params['og:title'] ?? $seo_params['title'] ?? $defaultTitle,
+            'title' => $title,
             'description' => $seo_params['og:description'] ?? $seo_params['description'] ?? '',
             'image' => $seo_params['og:image'] ?? '',
             'favicon' => $seo_params['favicon'] ?? '',
@@ -100,6 +105,72 @@ class LoftyIDXListingSeo
             'page_info' => $page_info, // Store full page info for additional meta extraction
             'seo_params' => $seo_params // Store all seo params
         ];
+    }
+
+    /**
+     * Makes a listing value readable inside the META TAGS template (AM-647388).
+     *
+     * The backend sends seoParamMap values raw: the description still carries its HTML and the
+     * price is a bare number. Only those variables change here, every other one is returned as is.
+     *
+     * @param string $name variable name, without the braces
+     * @param string $value raw value from seoParamMap
+     * @param string $before template text before the variable
+     * @param string $after template text after the variable
+     * @return string plain text, NOT escaped
+     */
+    public static function formatMetaValue($name, $value, $before = '', $after = '')
+    {
+        if ($name === 'detailsDescribe') {
+            return self::htmlToText($value);
+        }
+        if ($name === 'price' || $name === 'soldPrice') {
+            return self::formatMetaPrice($value, $before, $after);
+        }
+        return $value;
+    }
+
+    /**
+     * Not wp_strip_all_tags(): strip_tags() also drops everything after a bare "<", as in
+     * "HOA <$300/mo", so only real tags are matched here.
+     */
+    private static function htmlToText($html)
+    {
+        $text = preg_replace(
+            [
+                '#<(script|style)\b[^>]*>.*?</\1\s*>|<!--.*?-->#is',
+                '#</?(?:br|p|div|li|ul|ol|h[1-6]|hr|table|tr|td|th)\b[^>]*>#i',
+                '#</?[a-z][^>]*>#i',
+                '#\s+#u',
+            ],
+            ['', ' ', '', ' '],
+            $html
+        );
+        // preg_replace() returns null on invalid UTF-8.
+        return $text === null ? wp_strip_all_tags($html, true) : trim($text);
+    }
+
+    private static function formatMetaPrice($value, $before, $after)
+    {
+        if (!is_numeric($value) || (float) $value <= 0) {
+            return $value;
+        }
+
+        // Machine-readable spots need the bare number: an attribute that holds only the price
+        // (product:price:amount) and URLs in <link>.
+        $is_whole_attribute = preg_match('/=\s*(["\'])\s*$/', $before, $quote) === 1
+            && strpos(ltrim($after), $quote[1]) === 0;
+        if ($is_whole_attribute || preg_match('/<link\b[^>]*$/i', $before) === 1) {
+            return $value;
+        }
+
+        // The template may already have the currency symbol typed in front of the variable.
+        // A letter symbol (ZA: "R") only counts as one when it is not the end of a word.
+        $symbol = LOFTY_CURRENCY_SYMBOL;
+        $boundary = ctype_alpha($symbol) ? '(?<![a-z])' : '';
+        $has_symbol = preg_match('/' . $boundary . preg_quote($symbol, '/') . '\s*$/iu', $before) === 1;
+
+        return ($has_symbol ? '' : $symbol) . number_format((float) $value, 0, '.', ',');
     }
 
     /**
@@ -158,10 +229,10 @@ class LoftyIDXListingSeo
      *
      * 只取 path 并丢弃 query / fragment：翻页、埋点参数等不应产生多个 canonical。
      *
-     * 尾斜杠原样保留，不做增删。WordPress 会按 permalink 设置把非规范形式 301 到
-     * 规范形式（实测 /listing-detail/x/y 301 到 /listing-detail/x/y/），所以能渲染出
-     * 页面的请求，其 path 本身就已经是规范 URL；反过来若在这里 rtrim 掉尾斜杠，
-     * canonical 会指向一个仍会 301 的地址，属 SEO 反模式。
+     * 尾斜杠按站点固定链接设置规范化（user_trailingslashit），与房源内链用的是同一个
+     * 口径（LoftyIDXHelpers::normalize_permalink）。WordPress 的 redirect_canonical()
+     * 通常已经把非规范形式 301 到规范形式，但它可能被主题 / 插件关掉，届时请求 path
+     * 会原样进来；显式规范化一次，保证 canonical 永远不会指向一个仍会 301 的地址。
      *
      * scheme + host 取自 home_url()，path 直接用请求原样的 path，不能写成
      * home_url($path)：WordPress 装在子目录时 home_url() 自带该子目录，而 REQUEST_URI
@@ -191,6 +262,6 @@ class LoftyIDXListingSeo
             $origin .= ':' . $home['port'];
         }
 
-        return $origin . $path;
+        return $origin . user_trailingslashit($path);
     }
 }

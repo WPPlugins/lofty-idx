@@ -294,7 +294,7 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
             $routes = LoftyIDXRouter::getRoutes();
             
             // if pageKey in query string, replace path and redirect url
-            $pageKey=isset($_GET['pageKey']) ? sanitize_key($_GET['pageKey']) : '';
+            $pageKey=isset($_GET['pageKey']) && is_string($_GET['pageKey']) ? sanitize_key($_GET['pageKey']) : '';
 
             $target_route = $this->match_target_route($routes, $page, $pageKey);
             if (is_array($target_route) && $pageKey && in_array($pageKey, LoftyIDXRouter::listingPageKeys)) {
@@ -327,6 +327,11 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
      */
     private function match_target_route($routes, $page, $pageKey)
     {
+        // lofty_page[]=x / name[]=x arrive as arrays; array_key_exists() and preg_match() below
+        // would throw a TypeError and anonymous visitors could turn any page into a 500 (VRP-1748).
+        if (!is_string($page)) {
+            return null;
+        }
         if ($pageKey && in_array($pageKey, LoftyIDXRouter::listingPageKeys)) {
             // when have page key, find target route rule
             $targets = array_filter($routes, function ($route, $key) use ($pageKey) {
@@ -457,7 +462,16 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
             [
                 'plugin_root_url' => LOFTY_IDX_URL,
                 'ajax_url' => admin_url('admin-ajax.php'),
-                'ajax_nonce'=> wp_create_nonce('lofty-idx-ajax-nonce')
+                'ajax_nonce'=> wp_create_nonce('lofty-idx-ajax-nonce'),
+                // 插件版本号。前端拼成请求头 Lofty-Version（见 src/const/index.js），
+                // 不在前端构建时写入，避免每次发版连带改掉一批 chunk 的文件名。
+                'version' => LOFTY_IDX_VERSION,
+                // 站点固定链接是否以 / 结尾。前端拿到的房源链接要按它规范化，
+                // 否则每次点击都会被 WordPress 301 一次（见 house-format.js）。
+                // plain 固定链接下 WordPress 不做尾斜杠规范化，下发 null，前端一并不处理
+                'use_trailing_slashes' => (is_object($GLOBALS['wp_rewrite'] ?? null) && $GLOBALS['wp_rewrite']->using_permalinks())
+                    ? (bool) $GLOBALS['wp_rewrite']->use_trailing_slashes
+                    : null,
             ]
         );
     }
@@ -508,7 +522,7 @@ class LoftyIDXTemplateServiceProvider implements LoftyIDXBaseProvider
             return;
         }
         $page = $wp_query->query_vars['lofty_page'] ?? $wp_query->query_vars['name'] ?? '';
-        $pageKey = isset($_GET['pageKey']) ? sanitize_key($_GET['pageKey']) : '';
+        $pageKey = isset($_GET['pageKey']) && is_string($_GET['pageKey']) ? sanitize_key($_GET['pageKey']) : '';
         $route = $this->match_target_route(LoftyIDXRouter::getRoutes(), $page, $pageKey);
         $detail_templates = [
             'listing-detail.php' => false,

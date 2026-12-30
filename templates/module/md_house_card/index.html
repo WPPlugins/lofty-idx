@@ -1,9 +1,10 @@
 {% set isProtected = house.isProtected  %}
 <div class="lofty-house-item lofty-reset-style" house-id="{{ house.id }}">
     <div class="lofty-house-img">
-        <a target="_blank" href="{{ house.detailUrl }}">
+        <a target="_blank" rel="noopener" href="{{ house.detailUrl }}">
             {% if house.previewPicture %}
-                <img src="{{ house.previewPicture }}" loading="lazy" alt="{{ house.address }}">
+                {% set srcset = lofty_img_srcset(house.previewPicture) %}
+                <img src="{{ lofty_img(house.previewPicture) }}"{% if srcset %} srcset="{{ srcset }}" sizes="{{ lofty_img_sizes() }}"{% endif %} loading="lazy" alt="{{ house.address }}">
             {% else %}
                 <img src="{{ static('public/img/empty-listing.png') }}" loading="lazy" alt="{{ house.address }}">
             {% endif %}
@@ -85,7 +86,7 @@
         {% endif %}
     </p>
     <p class="lofty-item-address">
-        <a target="_blank" href="{{ house.detailUrl }}">
+        <a target="_blank" rel="noopener" href="{{ house.detailUrl }}">
             {{ isProtected ? 'Address Not Disclosed' : house.address }}
         </a>
     </p>

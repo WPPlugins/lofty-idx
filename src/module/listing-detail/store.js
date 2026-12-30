@@ -4,12 +4,13 @@ import { userState } from '@/common/sign-log/user.js';
 import { getHouseProtected } from '@/common/format/house-format.js';
 import ProtectPop from './components/protectPop.vue';
 import PopMgr from '@/components/pop/popMgr.js';
-import { getQueryParams, safeReload } from '@/util/index.js';
+import { getQueryParams, isQueryFlag, safeReload } from '@/util/index.js';
 import {
     SPECIFIC_MLS_ID,
     getOfficeStatus,
     getTemplate,
     getMlsStatus,
+    isAttributionNextToCta,
 } from '@/common/mls-compliance.js';
 
 const store = {};
@@ -22,6 +23,10 @@ function createStore(module) {
         collectStatus: ref(false),
         previewPictures: reactive(moduleData.previewPictures),
         info: ref({}),
+        // WT-757: listing broker attribution html rendered next to CTA buttons (NWMLS Rule 22).
+        // Reuses the server-rendered .lofty-mls-info html so phone formatting / template
+        // resolution stay identical to the copy under the hero; empty for non-whitelisted MLS.
+        ctaAttribution: ref(''),
         // detail-map
         location: reactive({
             lat: 0,
@@ -65,6 +70,9 @@ function createStore(module) {
                 data: {
                     listingId: state.listingId,
                     isSold: state.sold,
+                    // WT-1084: same as the server-rendered request (LoftyIDXListingDetailPage::fetchDetail),
+                    // so the backend links the lead's view to this page without relying on the Referer.
+                    uri: window.location.pathname + window.location.search,
                 },
                 headers: {
                     trackingpagekey: state.sold
@@ -134,6 +142,10 @@ function createStore(module) {
             if (brokerageInfoElement) {
                 brokerageInfoElement.style.display = 'block';
             }
+            state.ctaAttribution.value =
+                isAttributionNextToCta(state.info.value) && brokerageInfoElement
+                    ? brokerageInfoElement.innerHTML.trim()
+                    : '';
             if (copyrightElement) {
                 let copyright = data.info?.mlsOrg?.copyright || ''
                 copyright = copyright.replace(
@@ -146,7 +158,7 @@ function createStore(module) {
 
             const obj = getQueryParams();
             const { isPopup } = obj;
-            if (getHouseProtected(data.info) && isPopup !== '0') {
+            if (getHouseProtected(data.info) && !isQueryFlag(isPopup, 0)) {
                 let ins;
                 ins = PopMgr.create(ProtectPop, {
                     isDetailPage: true,
@@ -161,15 +173,14 @@ function createStore(module) {
                 status: state.sold ? 'sold' : 'active',
                 miles: 5,
             };
+            // detailNearBy 会连带返回最多 200 条附近房源，这里一条都用不到；
+            // detailNearBySchool 直接返回学校分组（groups）。
             const { data } = await http.get(
-                `/search/listing/detailNearBy/${state.listingId}`,
+                `/search/listing/detailNearBySchool/${state.listingId}`,
                 { data: params }
             );
-            if (data && data.length > 0) {
-                const school = data.find((item) => item.type === 'school');
-                if (school?.groups) {
-                    state.schoolGroups.value = school.groups;
-                }
+            if (Array.isArray(data) && data.length > 0) {
+                state.schoolGroups.value = data;
             }
         },
         getDayList() {

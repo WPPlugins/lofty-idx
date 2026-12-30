@@ -29,7 +29,7 @@ import Step1 from './Step1.vue';
 import Step2 from './Step2.vue';
 import Step3 from './Step3.vue';
 import { userState } from "@/common/sign-log/user.js";
-import util, { getQueryParams } from "@/util/index.js";
+import util, { getQueryParams, isQueryFlag } from "@/util/index.js";
 const { imgUrl, config, submitJs } = defineProps({ imgUrl: String, config: Object, submitJs: String });
 const { step1, step2, step3 } = config;
 util.getHereMapPs();
@@ -38,7 +38,7 @@ const obj = getQueryParams();
 const location = ref(decodeURIComponent(obj.address || ''))
 const unit = ref(decodeURIComponent(obj.unit || ''))
 if(obj.evaluationId) {
-  if(obj.isPopup === '0' || userState.loginStatus.value) {
+  if(isQueryFlag(obj.isPopup, 0) || userState.loginStatus.value) {
     currentStep.value = 3
   } else {
     currentStep.value = 2

@@ -9,6 +9,7 @@
       <div v-else>
         <textarea ref="textarea" v-model="question" class="message-textarea" placeholder="type something"></textarea>
         <div class="get-touch-submit-btn" @click="submit">Submit</div>
+        <cta-attribution :id="id" />
       </div>
     </div>
   </pop>
@@ -16,11 +17,12 @@
 
 <script setup>
 import pop from '@/components/pop/index.vue';
+import CtaAttribution from './ctaAttribution.vue';
 const emits = defineEmits(['submit'])
 const popRef = useTemplateRef('popRef');
 const textarea = useTemplateRef('textarea');
 
-const { message, onClose } = defineProps({ message: String, onClose: Function })
+const { id, message, onClose } = defineProps({ id: String, message: String, onClose: Function })
 const question = ref(message);
 const isLeaved = ref(false);
 function submit() {

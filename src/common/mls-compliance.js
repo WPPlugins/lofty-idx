@@ -39,6 +39,22 @@ const MLS_ORGS = {
         name: 'BahamasMLS',
         defaultText: 'Courtesy of: The Bahamas MLS',
     },
+    NWMLS: {
+        id: 585,
+        name: 'Northwest MLS (NWMLS)',
+    },
+};
+
+// Render an extra copy of the listing broker attribution next to every CTA button
+// MLS Grid IDX Rule 22: attribution must be adjacent to any contact broker button,
+// same prominence as the button. Mirrors site-cms common/mls.js isAttributionNextToCta.
+// https://loftyinc.atlassian.net/browse/WT-757
+const MLS_ATTRIBUTION_NEXT_TO_CTA_IDS = [MLS_ORGS.NWMLS.id];
+
+export const isAttributionNextToCta = (house) => {
+    const mlsId = Number(house?.mlsOrg?.id);
+    if (!mlsId || isNaN(mlsId)) return false;
+    return MLS_ATTRIBUTION_NEXT_TO_CTA_IDS.includes(mlsId);
 };
 
 export const SPECIFIC_MLS_ID = [MLS_ORGS.BahamasMLS.id];

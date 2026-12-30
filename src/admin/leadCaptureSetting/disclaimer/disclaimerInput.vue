@@ -41,6 +41,8 @@
 <script setup>
 import { throttle } from '@/util/index.js';
 import Pop from '@/components/pop/index.vue';
+import { showToast } from '@/admin/ui/constant.js';
+import { isSafeUrl, sanitizeDisclaimer, sanitizeDisclaimerEditor } from '@/util/sanitize.js';
 const editorRich = useTemplateRef('editorRich');
 const popRef = useTemplateRef('popRef');
 const rootRef = useTemplateRef('root');
@@ -54,6 +56,11 @@ function close() {
 }
 function confirm() {
   if(form.name && form) {
+    // Only http(s), mailto, tel and relative links; javascript: and the like are refused (VRP-1751).
+    if (!isSafeUrl(form.url)) {
+      showToast('Please enter a valid URL.', { duration: 3000, err: true });
+      return;
+    }
     insertVariable()
     popRef.value.close()
   }
@@ -77,7 +84,7 @@ function insertVariable() {
     tagEl.setAttribute('href', form.url);
     tagEl.setAttribute('target', '_blank');
     tagEl.setAttribute('rel', 'noopener noreferrer');
-    tagEl.innerHTML = `${form.name}`;
+    tagEl.textContent = form.name;
     if (!lastRange) {
       return;
     }
@@ -159,10 +166,10 @@ function changeInputValue() {
 function getValueString() {
   const textarea = document.createElement('textarea');
   textarea.innerHTML = editorRich.value.innerHTML;
-  let result = textarea.value
-  result = result.replace(/<(?!a\b|\/a\b|br\b)[^>]*>/gi, '');
-  result = result.replace(/<br\s*\/?>/gi, '');
-  return result
+  // textarea.value is the editor markup with entities decoded, so a link typed as text becomes
+  // a real <a> (AM-642527). Visitors get this string through v-html: keep the links and their
+  // text, drop every other tag and every attribute a link does not need (VRP-1751).
+  return sanitizeDisclaimer(textarea.value.replace(/<br\s*\/?>/gi, ''))
 }
 
 onMounted(()=>{
@@ -173,7 +180,7 @@ defineExpose({
 })
 
 watch(() => model.value, (html) => {
-  editorRich.value.innerHTML = html;
+  editorRich.value.innerHTML = sanitizeDisclaimerEditor(html);
 }, {
   once: true
 })

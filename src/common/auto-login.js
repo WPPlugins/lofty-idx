@@ -1,4 +1,4 @@
-import { getQueryParams } from "@/util/index.js";
+import { getQueryParams, isQueryFlag } from "@/util/index.js";
 import http from '@/api/index.js';
 import { userState } from "@/common/sign-log/user.js";
 
@@ -8,7 +8,7 @@ import { userState } from "@/common/sign-log/user.js";
 export const autoLogin = async () => {
     const obj = getQueryParams();
     const { isRevisitLead, isPopup } = obj
-    if(isRevisitLead === '1' && isPopup !=='0' && !userState.loginStatus.value) {
+    if(isQueryFlag(isRevisitLead, 1) && !isQueryFlag(isPopup, 0) && !userState.loginStatus.value) {
         const res = await http.get(`/register/alert-user-login`, { data: obj } )
         if (res.data.user) {
             userState.user.value = res.data.user

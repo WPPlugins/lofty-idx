@@ -18,8 +18,6 @@ export default defineConfig(({mode,command})=>{
   const env = dotenv.config({path: envPath}).parsed;
 
   console.log('env==== ',region,mode, env,command);
-  const version = `${require('./package.json').version}_${region}`;
-  
   return {
     server: {
       host: true, // This will bind to all network interfaces
@@ -32,7 +30,10 @@ export default defineConfig(({mode,command})=>{
     },
     define: {
       '_LOFTY_CURRENCY_SYMBOL_': JSON.stringify(env.LOFTY_CURRENCY_SYMBOL || '$'),
-      '_LOFTY_VERSION_': JSON.stringify(version),
+      // 只写入地区，不写入版本号：版本号每次发版都变，写进公共 chunk 会让所有
+      // 引用它的 chunk 连带换哈希（1.9.0 ~ 1.9.7 每版固定 33 个），旧文件随升级
+      // 被删后就是 404（AM-634319）。版本号改由 PHP 下发，见 src/const/index.js。
+      '_LOFTY_REGION_': JSON.stringify(region),
       '_LOFTY_IS_DEV_': JSON.stringify(LOFTY_IS_DEV),
     },
     plugins: [

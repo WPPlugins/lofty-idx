@@ -54,7 +54,7 @@ async function submit() {
     snapshotName: snapshotName.value,
     mailFrequency: mailFrequency.value,
   }
-  const res = await http.post('/admin/report/subscribe', { data })
+  const res = await http.post('/report/subscribe', { data })
   if(res.status.code === 0) {
     emits('submit');
     close();

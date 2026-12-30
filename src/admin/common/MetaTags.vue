@@ -30,6 +30,7 @@
 import Dropdown from "@/components/dropdown/index.vue";
 import http from '@/api/index.js';
 import { throttle } from '@/util/index.js'
+import { sanitizeMetaTagEditor } from '@/util/sanitize.js'
 const { type, isShortCode } = defineProps({type: String, isShortCode: Boolean})
 
 const list = ref([])
@@ -58,7 +59,11 @@ function insertVariable(variable) {
     let tagEl = document.createElement('span');
     tagEl.className = 'lofty-variable-tag';
     tagEl.setAttribute('contenteditable', 'false');
-    tagEl.innerHTML = `${value}<span class="lofty_iconfont lofty-icon-close"></span>&nbsp;`;
+    // Built with DOM nodes: the variable name is text, not markup (VRP-1751). The serialized
+    // result is the same as before, getValueString() still matches it.
+    const closeEl = document.createElement('span');
+    closeEl.className = 'lofty_iconfont lofty-icon-close';
+    tagEl.append(document.createTextNode(value), closeEl, document.createTextNode('\u00a0'));
     if (!lastRange) {
       return;
     }
@@ -150,7 +155,7 @@ function cleanRange() {
   lastRange = null;
 }
 watch(() => model.value, (html) => {
-  editorRich.value.innerHTML = html;
+  editorRich.value.innerHTML = sanitizeMetaTagEditor(html);
 }, {
   once: true
 })

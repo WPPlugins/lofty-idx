@@ -89,7 +89,7 @@ async function onSave() {
         }
     );
     if (res.status.code === 0) {
-      await http.get('/update-routes')
+      await http.get('/update-routes', { data: { _ajax_nonce: LoftyIdxUtils.ajax_nonce } })
       await saveSubmitJs()
       showToast("Saved Successfully");
     }

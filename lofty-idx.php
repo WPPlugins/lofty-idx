@@ -4,7 +4,7 @@
  * Plugin Name: Lofty IDX
  * Description: A powerful WordPress plugin that integrates IDX/MLS property listings.
  * Author: loftylisting
- * Version: 1.9.2
+ * Version: 2.1.2
  * License: GPLv2 or later
  * License URI: http://www.gnu.org/licenses/gpl-2.0.html
  */
@@ -19,7 +19,24 @@ use Dotenv\Dotenv;
 
 // error_reporting(E_ERROR);
 
-// load env file 
+// Build config of a packaged plugin (written by get-zip.cjs). It is a PHP file so the web
+// server never serves its content; see VRP-1752. Values already in $_ENV win, and the .env
+// loader below does not overwrite what is set here.
+$lofty_idx_env_file = __DIR__ . '/lofty-idx-env.php';
+if (is_readable($lofty_idx_env_file)) {
+    $lofty_idx_env = include $lofty_idx_env_file;
+    if (is_array($lofty_idx_env)) {
+        foreach ($lofty_idx_env as $lofty_idx_env_key => $lofty_idx_env_value) {
+            if (is_string($lofty_idx_env_key) && is_scalar($lofty_idx_env_value) && !isset($_ENV[$lofty_idx_env_key])) {
+                $_ENV[$lofty_idx_env_key] = (string) $lofty_idx_env_value;
+            }
+        }
+    }
+    unset($lofty_idx_env, $lofty_idx_env_key, $lofty_idx_env_value);
+}
+unset($lofty_idx_env_file);
+
+// load env file (local development; packaged builds use lofty-idx-env.php above)
 $dotenv=Dotenv::createImmutable(__DIR__);
 try {
     if (file_exists(__DIR__ . '/.env')) {
@@ -41,7 +58,7 @@ define('LOFTY_BUILD_ID', isset($_ENV['LOFTY_BUILD_ID']) ? sanitize_text_field($_
 define('LOFTY_CURRENCY_SYMBOL', isset($_ENV['LOFTY_CURRENCY_SYMBOL']) ? sanitize_text_field($_ENV['LOFTY_CURRENCY_SYMBOL']) : '$');
 define('LOFTY_LANGUAGE', isset($_ENV['LOFTY_LANGUAGE']) ? sanitize_text_field($_ENV['LOFTY_LANGUAGE']) : 'en');
 
-define('LOFTY_IDX_VERSION', '1.9.2');
+define('LOFTY_IDX_VERSION', '2.1.2');
 
 define('LOFTY_IDX_PATH', plugin_dir_path(__FILE__));
 define('LOFTY_IDX_URL', plugin_dir_url(__FILE__));
@@ -77,6 +94,15 @@ define('LOFTY_TEMPLATE_CACHE_PATH',
     isset($_ENV['LOFTY_TEMPLATE_CACHE_PATH']) 
         ? sanitize_text_field($_ENV['LOFTY_TEMPLATE_CACHE_PATH']) 
         : ''
+);
+
+// How many days a previous version's script files are kept after they are replaced by an
+// update. Only used when "Keep previous version's script files" is enabled in settings
+// (see LoftyIDXAssetBackup). Defaults to 30.
+define('LOFTY_OLD_ASSETS_RETENTION_DAYS',
+    isset($_ENV['LOFTY_OLD_ASSETS_RETENTION_DAYS']) && (int) $_ENV['LOFTY_OLD_ASSETS_RETENTION_DAYS'] > 0
+        ? (int) $_ENV['LOFTY_OLD_ASSETS_RETENTION_DAYS']
+        : 30
 );
 
 // Customization env

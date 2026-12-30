@@ -72,6 +72,8 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
         ];
 
         $listingResult = LoftyIDXListingHelper::getActiveListing($params);
+        // 同 LoftyIDXListingPage：上游失败返回 false，源头归一化。
+        $listingResult = is_array($listingResult) ? $listingResult : [];
         if (isset($listingResult['listings']) && !empty($listingResult['listings'])) {
             foreach ($listingResult['listings'] as &$item) {
                 LoftyIDXHouseHelper::format_house_card($item, $mls_list);
@@ -89,7 +91,7 @@ class LoftyIDXFeatureListingPage extends LoftyIDXPage
 
         return [
             'moduleId' => $this->moduleId,
-            'list' => $listingResult['listings'],
+            'list' => $listingResult['listings'] ?? [],
             'layout' => $shortcode_config['layout'] ?? $this->configInfo['featuredListingStyle'],
             'shortcode_class' => $shortcode_class,
             'data' => $data

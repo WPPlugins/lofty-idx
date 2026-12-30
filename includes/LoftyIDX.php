@@ -2,6 +2,7 @@
 
 namespace LoftyIDX\includes;
 
+use LoftyIDX\includes\common\LoftyIDXAssetBackup;
 use LoftyIDX\includes\providers\LoftyIDXNoticeServiceProvider;
 use LoftyIDX\includes\providers\LoftyIDXProxyServiceProvider;
 use LoftyIDX\includes\providers\LoftyIDXSettingsServiceProvider;
@@ -56,5 +57,11 @@ class LoftyIDX
   {
     register_activation_hook(LOFTY_IDX_FILE, array(LoftyIDXInstall::class, 'install'));
     register_deactivation_hook(LOFTY_IDX_FILE, array(LoftyIDXInstall::class, 'uninstall'));
+    // Priority 5: runs before LoftyIDXTemplateServiceProvider::check_and_flush_rewrite_rules (10),
+    // so the rewrite flush flag set on upgrade is consumed in the same request.
+    add_action('wp_loaded', array(LoftyIDXInstall::class, 'check_upgrade'), 5);
+    // Runs right before WordPress deletes the old plugin folder during an update: copies the
+    // current script files out so check_upgrade() can put the replaced ones back (opt-in).
+    add_filter('upgrader_pre_install', array(LoftyIDXAssetBackup::class, 'onPreInstall'), 10, 2);
   }
 }

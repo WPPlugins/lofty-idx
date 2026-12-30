@@ -8,18 +8,26 @@ import { userState } from "@/common/sign-log/user.js";
  **/
 export const autoVow = async () => {
     const obj = getQueryParams();
-    if(obj.leadUserId && obj.vowVerify) {
-        const res = await http.get(`/register/user-login/${obj.leadUserId}`, { data: {
+    if (!obj.vowVerify) {
+        return;
+    }
+    let res = null;
+    if (obj.vowToken) {
+        // VRP-1382: links sent since homethy VRP-1382 carry a server-side vowToken (30 days).
+        res = await http.get('/register/vow-token-login', { data: { vowToken: obj.vowToken } });
+    } else if (obj.leadUserId) {
+        // Older links: AES lead id, accepted while the backend legacy switch is on.
+        res = await http.get(`/register/user-login/${obj.leadUserId}`, { data: {
                 vowVerify: true
             }
         })
-        if (res.data.user) {
-            userState.user.value = res.data.user
-            if (res.data.user.vowListingStatus) {
-               setTimeout(()=>{
-                   window.location.href = `${location.origin}/${location.pathname}`
-               }, 1000)
-            }
+    }
+    if (res && res.data && res.data.user) {
+        userState.user.value = res.data.user
+        if (res.data.user.vowListingStatus) {
+            setTimeout(()=>{
+                window.location.href = `${location.origin}/${location.pathname}`
+            }, 1000)
         }
     }
 }

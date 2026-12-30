@@ -55,6 +55,7 @@ function moreClick() {
   const a = document.createElement('a')
   a.href = `/listing/?pageKey=search&featureListingName=${featureListingName.value}&condition=${encodeURIComponent(condition)}`
   a.target = isMobile ? '_self' : '_blank';
+  a.rel = 'noopener';
   document.body.appendChild(a)
   a.click()
   document.body.removeChild(a)

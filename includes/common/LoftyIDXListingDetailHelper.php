@@ -62,9 +62,12 @@ class LoftyIDXListingDetailHelper
         $targetMls = array_filter($mls_list, function($item) use($info) {
             return isset($info['mlsOrg']['id']) && $item['id'] === $info['mlsOrg']['id'];
         });
+        // array_filter 没匹配到任何 MLS 时 reset() 返回 false，此处在取值源头归一化，
+        // 不要留给下游各自加 guard。
         $targetMls = reset($targetMls);
+        $targetMls = is_array($targetMls) ? $targetMls : [];
         $is_sold = isset($info["listingStatus"]) && $info["listingStatus"] === 'Sold';
-        $days_on_market = $targetMls["daysOnMarket"];
+        $days_on_market = $targetMls["daysOnMarket"] ?? null;
         // daysOnMarket is 1 means hide
         if ($is_sold || $days_on_market) {
             return '';
@@ -132,7 +135,9 @@ class LoftyIDXListingDetailHelper
 
                 $name = strtolower($field["name"]);
                 if ($name == 'sold date' || $name == 'leased date') {
-                    if (!isset($field["value"])) {
+                    // date_create('@') on a missing value returns false and date_format(false)
+                    // throws a TypeError on PHP 8, which broke the whole detail page.
+                    if (isset($field["value"]) && is_numeric($field["value"])) {
                         $field["value"] = date_format(
                             date_create('@' . $field["value"]),
                             'm/d/Y'

@@ -1,8 +1,9 @@
 <div class="lofty-feature-listing-house" style="visibility: hidden">
     <div class="lofty-house-img">
-        <a target="_blank" href="{{ house.detailUrl }}">
+        <a target="_blank" rel="noopener" href="{{ house.detailUrl }}">
             {% if house.previewPicture %}
-                <img src="{{ house.previewPicture }}" loading="lazy" alt="{{ house.address }}">
+                {% set srcset = lofty_img_srcset(house.previewPicture) %}
+                <img src="{{ lofty_img(house.previewPicture) }}"{% if srcset %} srcset="{{ srcset }}" sizes="{{ lofty_img_sizes('feature') }}"{% endif %} loading="lazy" alt="{{ house.address }}">
             {% else %}
                 <img src="{{ static('public/img/empty-listing.png') }}" loading="lazy" alt="{{ house.address }}">
             {% endif %}
@@ -10,7 +11,7 @@
     </div>
     <div class="lofty-house-info">
         <p class="lofty-feature-address">
-            <a target="_blank" href="{{ house.detailUrl }}">{{house.address}}</a>
+            <a target="_blank" rel="noopener" href="{{ house.detailUrl }}">{{house.address}}</a>
         </p>
         <p class="lofty-house-price">${{ house.price | number_format(0, '.', ',')}}</p>
         <p class="lofty-house-base">

@@ -13,7 +13,6 @@ import util from '@/util';
 const params = util.getQueryParams();
 
 const pageType =  params.siteId  && params.account && params.time ? 1 : 2;
-// ?siteId=ksKSd6&account=kaidi.cai@lofty.com&time=tqHJwYXG4zXF0m
 
 
 

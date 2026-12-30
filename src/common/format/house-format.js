@@ -93,6 +93,17 @@ export function getProviderText(template, info) {
         .filter((v) => v)
         .join('\n');
 }
+// Every caller puts the result into HTML (v-html / innerHTML). The template is Lofty-maintained
+// compliance markup, but the field values come from MLS feeds, so they are escaped here.
+// Existing entities such as &amp; are kept as they are.
+function escapeTemplateValue(value) {
+    return String(value)
+        .replace(/&(?!(?:[a-zA-Z][a-zA-Z0-9]*|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
 function calcStringFromTemplate(templateSentence, info) {
     if (
         !templateSentence || //empty
@@ -107,7 +118,9 @@ function calcStringFromTemplate(templateSentence, info) {
         function (_, preDelimiter, leftStr, variableName, rightStr, startIdx) {
             let infoText = info[variableName];
             const curHasValue = !!infoText;
-            const fullText = curHasValue ? leftStr + infoText + rightStr : '';
+            const fullText = curHasValue
+                ? leftStr + escapeTemplateValue(infoText) + rightStr
+                : '';
             try {
                 if (startIdx == 0) {
                     return preDelimiter + fullText;
@@ -141,7 +154,67 @@ export function getHouseProtected(house) {
     }
     return false;
 }
+/**
+ * 按站点固定链接设置规范房源链接的尾斜杠。
+ *
+ * 后端下发的 detailUrl / detailLink 一律不带尾斜杠，而 WordPress 的
+ * redirect_canonical() 会把非规范形式 301 到规范形式 —— 尾斜杠站点上每次房源点击
+ * 都先吃一个 301（Blok 实测约 227,000 次/天）。
+ *
+ * use_trailing_slashes 由 PHP 通过 wp_localize_script 下发
+ * （LoftyIDXTemplateServiceProvider::add_custom_scripts）。取不到时不做任何处理：
+ * 猜错方向会制造反向的 301，比不改更糟。
+ *
+ * 与 PHP 侧 LoftyIDXHelpers::normalize_permalink() 同一口径，改动要两边一起改。
+ */
+export const normalizePermalink = function (url) {
+    if (typeof url !== 'string' || url === '') {
+        return url;
+    }
+    // The link is bound to href: only http(s) and relative links (VRP-1750). Same rule as
+    // LoftyIDXHelpers::normalize_permalink on the PHP side.
+    // eslint-disable-next-line no-control-regex
+    const compact = url.replace(/[\u0000-\u0020\u007f]+/g, '');
+    if (/^[a-z][a-z0-9+.\-]*:/i.test(compact) && !/^https?:/i.test(compact)) {
+        return '';
+    }
+    // wp_localize_script() 会把顶层标量转成字符串：true → "1"，false → ""，
+    // 只有 null（plain 固定链接）保持 null。只认 boolean 的话这里永远走不到（AM-633411）。
+    const flag = window.LoftyIdxUtils?.use_trailing_slashes;
+    let useTrailingSlashes;
+    if (flag === true || flag === '1') {
+        useTrailingSlashes = true;
+    } else if (flag === false || flag === '') {
+        useTrailingSlashes = false;
+    } else {
+        return url;
+    }
+
+    const [, path = '', suffix = ''] = url.match(/^([^?#]*)([?#].*)?$/) || [];
+    if (!path || path === '/') {
+        return url;
+    }
+    // 指向具体文件的地址（最后一段是 .jpg / .css 这类扩展名）不参与尾斜杠规范化。
+    // 只认字母扩展名：房源地址 slug 里的 "1.5-acre"、"st.-louis" 不能被误判成文件。
+    if (/\.[a-zA-Z]{2,4}$/.test(path)) {
+        return url;
+    }
+
+    const normalized = useTrailingSlashes
+        ? (path.endsWith('/') ? path : path + '/')
+        : path.replace(/\/+$/, '');
+    return normalized + suffix;
+};
+
 export default function (house) {
+    // 链接归一化放在这个统一入口：列表、地图 marker、相似房源、profile 收藏
+    // 走的都是它（PHP 侧对应 LoftyIDXHouseHelper::format_house_card）。
+    if (house.detailUrl) {
+        house.detailUrl = normalizePermalink(house.detailUrl);
+    }
+    if (house.detailLink) {
+        house.detailLink = normalizePermalink(house.detailLink);
+    }
     house.mlsLogo = util.isMobile
         ? house.mlsOrg?.smallLogo || house.mlsOrg?.logo
         : house.mlsOrg?.logo;

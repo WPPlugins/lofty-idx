@@ -35,14 +35,21 @@
 
 <script setup>
 import http from '@/api';
+import { recaptchaHeaders } from '@/common/recaptcha.js';
 import StepMap from './StepMap.vue';
 import Checkbox from '@/components/checkbox/index.vue';
 import { showSignIn } from "@/common/sign-log/index.js";
 import { userState } from "@/common/sign-log/user.js";
 import util, { isMobile } from "@/util/index.js";
+import { leadTypes } from "@/const";
+import { sanitizeDisclaimer } from "@/util/sanitize.js";
 const { step2, address, unit} = defineProps({ step2: Object, address: String, unit:String})
 
-const disclaimer = userState.commonData.disclaimer
+// disclaimerHtml is the cleaned copy (entities decoded, only <a> kept), the same one the
+// register popup renders. `disclaimer` is the raw editor markup: an <a> typed as text is
+// stored escaped there and would show as source (AM-642527). Kept only as a fallback.
+// Rendered with v-html: keep links only (VRP-1750).
+const disclaimer = sanitizeDisclaimer(userState.commonData.disclaimerHtml || userState.commonData.disclaimer || '')
 const disclaimerRequired = userState.commonData.disclaimerRequired ?? true
 const emits = defineEmits(['next'])
 const agreePolicy = ref(false)
@@ -65,7 +72,9 @@ const phoneReg = /^\d{3}-?\d{3}-?\d{4}$/;
 
 async function submit() {
   const data = { account: form.account }
-  const res = await http.get('/register/hasUser', {data})
+  // POST so a "+" in the email reaches the backend intact (the PHP proxy forwards
+  // query values unencoded, and the backend decodes "+" as a space).
+  const res = await http.post('/register/hasUser', {data})
   if(res.status.code === 210003) {
     showSignIn(()=>{
       next()
@@ -86,10 +95,10 @@ async function register() {
       lastName: form.lastName,
       account: form.account,
       phoneNumber: form.phoneNumber,
-      roles: '1',
+      roles: leadTypes.Seller,
       ...(disclaimer ? { agreementInfo: { consentGiven: agreePolicy.value } } : {})
     }
-    const res = await http.post(`/register/leadRegister`, { data })
+    const res = await http.post(`/register/leadRegister`, { data, headers: await recaptchaHeaders() })
     if (res.data?.user) {
       util.toast('Registered Successfully', 2000)
       await userState.getCommonInfo()

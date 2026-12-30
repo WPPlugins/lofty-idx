@@ -14,7 +14,7 @@ import showMlsPop from '@/common/popup-mls.js';
 import { checkMlsCompliance } from '@/common/mls-compliance.js';
 
 (async () => {
-    autoLogin();
+    userState.loginReady = autoLogin().catch(() => {});
     autoVow();
 
     await userState.initState(() => {

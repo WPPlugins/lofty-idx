@@ -169,7 +169,7 @@ async function saveListingFilters(){
   }
 }
 async function flushUrlRewrite(){
-  await http.get('/update-routes')
+  await http.get('/update-routes', { data: { _ajax_nonce: LoftyIdxUtils.ajax_nonce } })
 }
 async function onSave(){
   if(disableSave.value) return

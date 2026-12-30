@@ -1,8 +1,8 @@
 <template>
   <div class="lofty-house-card-grid">
     <div class="lofty-house-img-grid">
-      <a target="_blank" :href="house.detailUrl">
-        <img :src="house.previewPicture" loading="lazy" :alt="house.address">
+      <a target="_blank" rel="noopener" :href="house.detailUrl">
+        <img loading="lazy" :sizes="FEATURE_IMG_SIZES" :srcset="imgSrcset(house.previewPicture)" :src="resizeImg(house.previewPicture)" :alt="house.address">
         <div class="img-mask"></div>
       </a>
     </div>
@@ -13,7 +13,7 @@
         <span v-for="item in house.basic" :key="item.key">{{item.text}}</span>
       </p>
       <p class="lofty-feature-address">
-        <a target="_blank" :href="house.detailUrl">{{house.address}}</a>
+        <a target="_blank" rel="noopener" :href="house.detailUrl">{{house.address}}</a>
       </p>
       <p v-if="house.showMls" class="lofty-house-id">
         MLS# {{ house.mlsListingId }}
@@ -31,6 +31,7 @@
 
 <script setup>
 import collectHouse from "@/common/collect-house.js";
+import { resizeImg, imgSrcset, FEATURE_IMG_SIZES } from "@/common/format/img-format.js";
 import HouseMask from "@/components/house-card/houseMask.vue";
 const { house } = defineProps({ house: Object });
 

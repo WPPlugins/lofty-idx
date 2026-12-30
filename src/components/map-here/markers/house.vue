@@ -34,7 +34,7 @@
                             rel="noopener noreferrer"
                         >
                             <div class="house-top">
-                                <img class="img-container" :src="item.previewPicture" alt=""/>
+                                <img class="img-container" :src="thumb(item.previewPicture)" alt=""/>
                                 <div class="house-info">
                                     <p
                                         class="price"
@@ -74,6 +74,7 @@
 </template>
 <script>
 import Marker from './marker';
+import { resizeImg, THUMB_IMG_WIDTH } from '@/common/format/img-format.js';
 
 export default {
     mixins: [Marker],
@@ -89,6 +90,11 @@ export default {
         housesStatus() {
             let status = this.houses[0].listingStatus || '';
             return 'house-status-' + status.toLowerCase();
+        }
+    },
+    methods: {
+        thumb(src) {
+            return resizeImg(src, THUMB_IMG_WIDTH);
         }
     }
 };

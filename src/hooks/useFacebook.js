@@ -1,5 +1,7 @@
 export async function useFacebook(appId, callback = ()=>{}) {
     let user = null;
+    // 后端用它校验身份（token 属于本站 app + /me 邮箱），只发邮箱不再能登录（ACS-3263）
+    let accessToken = null;
     const promise = new Promise((resolve) => {
         if (window.FB) {
             resolve(window.FB);
@@ -23,8 +25,9 @@ export async function useFacebook(appId, callback = ()=>{}) {
         }(document, 'script', 'facebook-jssdk'));
     })
     promise.then(FB => {
-        FB.getLoginStatus(({ status }) => {
+        FB.getLoginStatus(({ status, authResponse }) => {
             if (status === 'connected') {
+                accessToken = authResponse && authResponse.accessToken;
                 FB.api('/me', 'GET', {
                         fields: 'picture,email,id,first_name,name,last_name'
                     },
@@ -38,10 +41,14 @@ export async function useFacebook(appId, callback = ()=>{}) {
         }, true);
         document.getElementById('fb-div').addEventListener('click',()=>{
             if (user) {
+                // 页面停留期间 token 可能已刷新，取 SDK 当前的那份
+                const auth = FB.getAuthResponse();
+                user.token = (auth && auth.accessToken) || accessToken;
                 callback(user)
             } else {
                 FB.login(function(response) {
                         if (response.status === 'connected') {
+                            accessToken = response.authResponse && response.authResponse.accessToken;
                             (function _getFaceBookAccount(max) {
                                 if (max === 0) {
                                     user && callback(user)
@@ -72,7 +79,8 @@ export async function useFacebook(appId, callback = ()=>{}) {
             account: res.email,
             firstName: res.first_name || '',
             lastName: res.last_name,
-            from: 'FACEBOOK'
+            from: 'FACEBOOK',
+            token: accessToken
         }
     }
 }

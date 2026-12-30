@@ -6,6 +6,7 @@
       <div class="scheduled-date">{{formatDate(params.startTime)}}</div>
       <div class="scheduled-time">{{ dateFormat('hh:mmp', params.startTime) }} - {{ dateFormat('hh:mmp', params.endTime) }}</div>
       <div class="lofty-btn lofty-schedule-tour" @click="mobileScheduled = false">Schedule Again</div>
+      <cta-attribution :id="id" />
       </div>
     </div>
     <div v-show="!isScheduled && !mobileScheduled" class="lofty-schedule-pop">
@@ -48,6 +49,7 @@
         </template>
       </Dropdown>
       <div class="lofty-btn lofty-schedule-tour" @click="submit">Schedule a Tour</div>
+      <cta-attribution :id="id" />
     </div>
   </pop>
 </template>
@@ -56,6 +58,7 @@
 import store from "../store.js";
 import pop from '@/components/pop/index.vue';
 import SwiperCalendar from './swiperCalendar.vue';
+import CtaAttribution from './ctaAttribution.vue';
 import Dropdown from '@/components/dropdown/index.vue';
 import dateFormat from '@/common/format/date-format.js';
 import { isMobile } from "@/util/index.js";

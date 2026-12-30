@@ -1,11 +1,14 @@
 <template>
-  <div v-if="isMobile" class="lofty-mobile-fix-bottom lofty-request-tour-mobile">
-    <div class="get-touch-submit-btn" @click="openMessagePop">GET IN TOUCH</div>
-    <div class="lofty-btn schedule-tour-lofty" @click="openSchedulePop" v-if="!sold">Schedule a Tour</div>
+  <div v-if="isMobile" class="lofty-mobile-fix-bottom lofty-request-tour-mobile" :class="{ 'has-cta-attribution': ctaAttribution }">
+    <cta-attribution :id="id" />
+    <div class="lofty-request-tour-mobile-btns">
+      <div class="get-touch-submit-btn" @click="openMessagePop">GET IN TOUCH</div>
+      <div class="lofty-btn schedule-tour-lofty" @click="openSchedulePop" v-if="!sold">Schedule a Tour</div>
+    </div>
   </div>
   <div v-else :style="{position: position}" class="lofty-right-panel">
     <template v-if="!sold">
-      <div v-if="!isScheduled" class="lofty-request-tour lofty-right-container">
+      <div v-if="!isScheduled" class="lofty-request-tour lofty-right-container" :class="{ 'has-cta-attribution': ctaAttribution }">
         <div class="title">
           REQUEST A TOUR
           <Tooltip>
@@ -25,6 +28,7 @@
         </div>
         <swiper-calendar class="lofty-swiper-calendar" :id="id"></swiper-calendar>
         <div class="lofty-btn schedule-tour-lofty" @click="openSchedulePop">Schedule a Tour</div>
+        <cta-attribution :id="id" />
       </div>
 
       <div v-else class="is-scheduled lofty-right-container">
@@ -33,6 +37,7 @@
         <div class="scheduled-date">{{formatDate(scheduleInfo.startTime)}}</div>
         <div class="scheduled-time">{{ dateFormat('hh:mmp', scheduleInfo.startTime) }} - {{ dateFormat('hh:mmp', scheduleInfo.endTime) }}</div>
         <div class="lofty-btn schedule-tour-lofty" @click="openSchedulePop(true)">Schedule Again</div>
+        <cta-attribution :id="id" />
       </div>
     </template>
 
@@ -45,6 +50,7 @@
       <div v-else>
         <textarea v-model="question" class="message-textarea" :style="{height: sold ? '70px': '40px'}" @focus="focus"></textarea>
         <div class="get-touch-submit-btn" :class="{disabled: !question}" @click="leaveMessage">Submit</div>
+        <cta-attribution :id="id" />
       </div>
     </div>
   </div>
@@ -55,6 +61,7 @@ import Tooltip from "@/admin/ui/tooltip.vue";
 import SwiperCalendar from "./components/swiperCalendar.vue";
 import SchedulePop from "./components/schedulePop.vue";
 import MessagePop from './components/messagePop.vue'
+import CtaAttribution from './components/ctaAttribution.vue';
 import store from "./store.js";
 import http from '@/api'
 import util, { isMobile } from "@/util/index.js";
@@ -62,7 +69,7 @@ import checkLogin from "@/common/sign-log/index.js";
 import dateFormat from '@/common/format/date-format.js';
 import PopMgr from '@/components/pop/popMgr.js';
 const { id } = defineProps({ id: String });
-const { tourType, listingId, sold } = store[id]
+const { tourType, listingId, sold, ctaAttribution } = store[id]
 
 const isScheduled = ref(false);
 const scheduleInfo = ref({});
@@ -111,6 +118,7 @@ function openMessagePop() {
   checkLogin(() => {
     let ins;
     ins = PopMgr.create(MessagePop, {
+      id,
       animation: 'bottomToUp',
       message: question.value,
       onClose: () => ins?.unMountSelf(),
@@ -179,18 +187,38 @@ onBeforeUnmount(()=>{
 .lofty-request-tour {
   margin-top: 40px;
   height: 330px;
+  // WT-757: let the box grow when the CTA attribution is rendered below the button
+  &.has-cta-attribution {
+    height: auto;
+    min-height: 330px;
+  }
 }
 
 .lofty-request-tour-mobile {
   display: flex;
   align-items: center;
   padding: 0 10px;
-  gap: 10px;
-  > div {
-    width: 160px;
-    flex-grow: 1;
-    margin-top: unset;
-    font-size: 16px;
+  .lofty-request-tour-mobile-btns {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+    > div {
+      width: 160px;
+      flex-grow: 1;
+      margin-top: unset;
+      font-size: 16px;
+    }
+  }
+  // WT-757: attribution stacked above the buttons; global .lofty-mobile-fix-bottom fixes height 60px
+  &.has-cta-attribution {
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 10px 10px;
+    .lofty-cta-attribution {
+      margin: 0 0 8px;
+    }
   }
 }
 .lofty-icon-help {

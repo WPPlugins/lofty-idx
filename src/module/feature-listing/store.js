@@ -74,6 +74,7 @@ function createStore(module) {
         moreClick() {
             const a = document.createElement('a');
             a.target = isMobile ? '_self' : '_blank';
+            a.rel = 'noopener';
             a.href = `/listing/?featureListingName=${data.featureListingName}&pageKey=search`;
             document.body.appendChild(a);
             a.click();

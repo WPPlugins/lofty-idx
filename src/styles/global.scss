@@ -142,3 +142,8 @@
         z-index: 1050;
     }
 }
+
+// reCAPTCHA v3 浮动角标（注册时加载，src/common/recaptcha.js），与 site 一致隐藏（site-cms theme/common.scss）
+.grecaptcha-badge {
+    display: none !important;
+}

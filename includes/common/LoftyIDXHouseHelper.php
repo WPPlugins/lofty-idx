@@ -106,11 +106,13 @@ class LoftyIDXHouseHelper
         return $text;
     }
     
+    // The count is escaped, not required to be numeric: some MLS send values such as "3+1".
+    // The result is printed with |raw in the detail template. See VRP-1746.
     public static function get_bed_text($bedrooms)
     {
         $bedroomsText = '';
-        if (isset($bedrooms) && $bedrooms > 0) {
-            $bedroomsText = '<span>' . $bedrooms . " " .  (self::getLng("bed", ["count" => $bedrooms])) . '</span>';
+        if (isset($bedrooms) && is_scalar($bedrooms) && $bedrooms > 0) {
+            $bedroomsText = '<span>' . esc_html((string) $bedrooms) . " " .  (self::getLng("bed", ["count" => $bedrooms])) . '</span>';
         }
         return $bedroomsText;
     }
@@ -118,8 +120,8 @@ class LoftyIDXHouseHelper
     public static function get_bath_text($bathrooms)
     {
         $bathroomsText = '';
-        if (isset($bathrooms) && $bathrooms > 0) {
-            $bathroomsText = '<span>' . $bathrooms . " " .  (self::getLng("bath", ["count" => $bathrooms])) . '</span>';
+        if (isset($bathrooms) && is_scalar($bathrooms) && $bathrooms > 0) {
+            $bathroomsText = '<span>' . esc_html((string) $bathrooms) . " " .  (self::getLng("bath", ["count" => $bathrooms])) . '</span>';
         }
         return $bathroomsText;
     }
@@ -133,6 +135,15 @@ class LoftyIDXHouseHelper
     public static function get_trend($soldPrice, $price)
     {
         $trendUp = true;
+        // $price 为 0 / null 时做除法是 DivisionByZeroError（PHP 8 起是 Error 不是 Warning），
+        // 整个房源卡片会连带渲染失败。取不到挂牌价就当作没有趋势，与下方
+        // $trend === "" 的分支保持同一语义。
+        if (empty($price)) {
+            return [
+                'trend' => '',
+                'trendUp' => $trendUp,
+            ];
+        }
         $trend = (100 * ($soldPrice - $price)) / $price;
 
         if ($trend < 0) {
@@ -198,10 +209,17 @@ class LoftyIDXHouseHelper
         );
         $info["agentCellPhone"] = $agentCellPhone;
         $info["agentOfficePhone"] = $agentOfficePhone;
-        return self::handle_template_str($template, $info, '<br>');
+        return self::handle_template_str($template, $info, '<br>', true);
     }
 
-    public static function calc_string_from_template($templateSentence, $info)
+    /**
+     * Fills the #prefix{field}suffix# placeholders of an MLS template with listing fields.
+     *
+     * $escape_values: the result goes into HTML (|raw / innerHTML). The template itself is
+     * Lofty-maintained compliance markup, but the field values come from MLS feeds, so they are
+     * HTML-escaped. Existing entities are kept as they are (double_encode = false).
+     */
+    public static function calc_string_from_template($templateSentence, $info, $escape_values = false)
     {
         if (!$templateSentence || !preg_match('/#([^{}]*){(.*?)}([^#]*)#/', $templateSentence)) {
             return $templateSentence;
@@ -212,7 +230,7 @@ class LoftyIDXHouseHelper
         $isFirstMatch = true;
         $ret = preg_replace_callback(
             '/([^#]*)#([^{}]*){(.*?)}([^#]*)#/',
-            function ($matches) use ($info, &$hasInfoValue, &$preHasValue, &$isFirstMatch) {
+            function ($matches) use ($info, $escape_values, &$hasInfoValue, &$preHasValue, &$isFirstMatch) {
                 $preDelimiter = $matches[1];
                 $leftStr = $matches[2];
                 $variableName = $matches[3];
@@ -220,6 +238,9 @@ class LoftyIDXHouseHelper
 
                 $infoText = $info[$variableName] ?? null;
                 $curHasValue = is_string($infoText) ? $infoText !== '' : !!$infoText;
+                if ($curHasValue && $escape_values && is_scalar($infoText)) {
+                    $infoText = htmlspecialchars((string) $infoText, ENT_QUOTES, 'UTF-8', false);
+                }
                 $fullText = $curHasValue ? $leftStr . $infoText . $rightStr : "";
                 try {
                     if ($isFirstMatch) {
@@ -248,15 +269,15 @@ class LoftyIDXHouseHelper
     }
 
 
-    public static function handle_template_str($template, $info, $delimiter)
+    public static function handle_template_str($template, $info, $delimiter, $escape_values = false)
     {
         if (!$template) {
             return "";
         }
 
         $templateSentences = explode("<br>", $template);
-        $result = array_map(function ($templateSentence) use ($info) {
-            return self::calc_string_from_template($templateSentence, $info);
+        $result = array_map(function ($templateSentence) use ($info, $escape_values) {
+            return self::calc_string_from_template($templateSentence, $info, $escape_values);
         }, $templateSentences);
 
         $filteredResult = array_filter($result, function ($v) {
@@ -320,8 +341,8 @@ class LoftyIDXHouseHelper
         $formatted = [
             'id' => isset($data['id']) ? $data['id'] : null,
             'detailUrlTarget' => $isMobile ? '_self' : '_blank',
-            'link' => isset($data['detailLink']) ? $data['detailLink'] : null,
-            'detailUrl' => isset($data['detailUrl']) ? $data['detailUrl'] : null,
+            'link' => LoftyIDXHelpers::normalize_permalink($data['detailLink'] ?? null),
+            'detailUrl' => LoftyIDXHelpers::normalize_permalink($data['detailUrl'] ?? null),
             'preview' => $listingPictures[0] ?? '',
             'status' => isset($data['listingStatus']) ? $data['listingStatus'] : null,
             'tour3D' => preg_match('/matterport\.(com|cn)\/show/', sprintf('%s %s', $data['link'] ?? '', $data['chimeVideoLink'] ?? '')),
@@ -382,17 +403,26 @@ class LoftyIDXHouseHelper
      * listing card data format
      */
     public static function format_house_card(&$data, $mlsList) {
+        // 后端下发的链接一律不带尾斜杠，在这里按站点固定链接设置规范化一次，
+        // 避免每次点击先吃一个 WordPress 的 301（见 normalize_permalink 的说明）。
+        // 前端走 AJAX 拿到的数据不经过这里，对应的归一化在 src/common/format/house-format.js。
+        if (isset($data['detailUrl'])) {
+            $data['detailUrl'] = LoftyIDXHelpers::normalize_permalink($data['detailUrl']);
+        }
+        if (isset($data['detailLink'])) {
+            $data['detailLink'] = LoftyIDXHelpers::normalize_permalink($data['detailLink']);
+        }
         $targetMls = array_filter($mlsList, function($item) use($data) {
             return $item['id'] === $data['mlsOrg']['id'];
         });
         $targetMls = reset($targetMls);
         $data['showSoldPrice'] = $targetMls ? $targetMls['showSoldPrice'] : false;
         $data['isProtected'] = self::get_house_protected($data);
-        $data['loginStatus'] = isset($_COOKIE['lofty_idx_lead_id']);
+        $data['loginStatus'] = LoftyIDXHelpers::is_lead_logged_in();
         $data['vowStatus'] = self::$vowStatus;
-        $data['mlsOrg']['cardTemplate'] = self::handle_template_str($data['mlsOrg']['cardTemplate'] ?? '', $data, '<br>');
+        $data['mlsOrg']['cardTemplate'] = self::handle_template_str($data['mlsOrg']['cardTemplate'] ?? '', $data, '<br>', true);
 
-        $data['priceChange'] = $data['soldPrice'] !== $data['price'];
+        $data['priceChange'] = ($data['soldPrice'] ?? null) !== ($data['price'] ?? null);
         $data['priceTrend'] = (($data['soldPrice'] ?? 0) - ($data['price'] ?? 0)) > 0 ? 'up' : 'down';
         $price = $data['price'] ?? 0;
         $data['priceChangePercent'] = $price > 0 ? (($data['soldPrice'] ?? 0) - $price) / $price : 0;
@@ -420,10 +450,67 @@ class LoftyIDXHouseHelper
         $data['showMls'] =  $data['mlsOrg']['mlsOrgHas74'] && $data['mlsListingId'];
     }
 
+    /** Listing cards (grid / slider / gallery / search results). */
+    const CARD_IMG_WIDTH = 800;
+    const CARD_IMG_WIDTHS = [400, 800, 1200, 1600];
+    // No sizes="auto": see the note in src/common/format/img-format.js.
+    const CARD_IMG_SIZES = '(max-width: 600px) 100vw, 400px';
+    /** Featured-listing layouts (grid / slider / gallery) render larger cards. */
+    const FEATURE_IMG_SIZES = '(max-width: 600px) 100vw, 50vw';
+
+    /**
+     * Whether the image is hosted on the CDN that serves resized renditions.
+     * Photos served from elsewhere (e.g. directly by the MLS) are left alone.
+     */
+    private static function canResizeImage($src)
+    {
+        return is_string($src)
+            && $src !== ''
+            && strpos($src, '/doc/fs/') === false
+            && !preg_match('/\.(gif|svg)$/', $src)
+            && preg_match('#/(cdn|image|img)\.(chime\.me|lofty\.com)/#', $src);
+    }
+
+    /**
+     * Listing photos come back from the API as full-size originals
+     * (.../original_<name>.jpeg). The image CDN serves a resized rendition when
+     * the file name is prefixed with w<width>_ (.../w800_original_<name>.jpeg).
+     *
+     * Keep in sync with src/common/format/img-format.js: the cards are rendered
+     * by Twig first and then re-rendered by Vue, so both sides must produce the
+     * same URLs or the browser downloads each photo twice.
+     *
+     * @return string the resized URL, or $src unchanged when it cannot be resized
+     */
+    public static function resizeImage($src, $width = self::CARD_IMG_WIDTH)
+    {
+        if (!self::canResizeImage($src)) {
+            return $src;
+        }
+        $pos = strrpos($src, '/');
+        $name = preg_replace('/^(?:w|h)\d+_/', '', substr($src, $pos + 1));
+        return substr($src, 0, $pos + 1) . 'w' . (int) $width . '_' . $name;
+    }
+
+    /**
+     * @return string srcset value, or '' when the image cannot be resized
+     */
+    public static function imageSrcset($src, $widths = self::CARD_IMG_WIDTHS)
+    {
+        if (!self::canResizeImage($src)) {
+            return '';
+        }
+        $set = [];
+        foreach ($widths as $width) {
+            $set[] = self::resizeImage($src, $width) . ' ' . (int) $width . 'w';
+        }
+        return implode(', ', $set);
+    }
+
     public static function get_house_protected($house)
     {
         $soldProtected = $house['mlsOrg']['soldProtected'] ?? "";
-        $isLogin = isset($_COOKIE['lofty_idx_lead_id']);
+        $isLogin = LoftyIDXHelpers::is_lead_logged_in();
         if (is_null(self::$vowStatus) && $isLogin) {
             self::$vowStatus = LoftyIDXListingHelper::getUserVowStatus();
         }

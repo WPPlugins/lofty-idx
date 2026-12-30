@@ -81,7 +81,11 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
   public function getListingDetail()
   {
       $data = self::fetchDetail($this->sold);
-      $this->data = $data['data'] ?? [];
+      // 上游失败时 get_data() 返回 false，错误响应里 data 还可能是字符串错误文案，
+      // 两种情况 ?? [] 都兜不住（取到的是 null 以外的标量），直接喂给
+      // buildSeoData(array $data) 就是 TypeError → 详情页 500。
+      $detail = is_array($data) ? ($data['data'] ?? null) : null;
+      $this->data = is_array($detail) ? $detail : [];
       $this->seoData = LoftyIDXListingSeo::buildSeoData($this->data, $this->sold);
       $this->title = $this->seoData['title'];
   }
@@ -227,8 +231,25 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
           $seo_params = $this->seoData['seo_params'] ?? [];
           
           // Replace parameters in meta tags
-          $processed_tags = preg_replace_callback('/\{([^}]+)}/', function ($matches) use ($seo_params) {
-              return $seo_params[$matches[1]] ?? $matches[0];
+          // The values are listing data (address, remarks ...), not markup: escape them for the
+          // attribute they land in, and encode [ ] so filterMetaTags() does not run a shortcode
+          // that a listing field happens to contain. See VRP-1746.
+          // $end is tracked by hand: PREG_OFFSET_CAPTURE needs PHP 7.4 here, the plugin loads on 7.2.5.
+          $end = 0;
+          $processed_tags = preg_replace_callback('/\{([^}]+)}/', function ($matches) use ($seo_params, $meta_tag, &$end) {
+              $start = strpos($meta_tag, $matches[0], $end);
+              $end = $start + strlen($matches[0]);
+              $value = $seo_params[$matches[1]] ?? null;
+              if (!is_scalar($value)) {
+                  return $matches[0];
+              }
+              $value = LoftyIDXListingSeo::formatMetaValue(
+                  $matches[1],
+                  (string) $value,
+                  substr($meta_tag, 0, $start),
+                  (string) substr($meta_tag, $end)
+              );
+              return str_replace(['[', ']'], ['&#91;', '&#93;'], esc_attr($value));
           }, $meta_tag);
           
           // Filter and output meta tags safely
@@ -236,11 +257,41 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
               $filtered_tags = LoftyIDXListingHelper::filterMetaTags($processed_tags);
               foreach ($filtered_tags as $tag) {
                   if (!empty(trim($tag))) {
-                      echo $tag . "\n";
+                      // Same allowlist as every other page (LoftyIDXPage::$allowedTags).
+                      echo wp_kses($tag, $this->allowedTags) . "\n";
                   }
               }
           }
       }
+  }
+
+  /**
+   * Runs wp_kses_post on the string values of a listing field group.
+   */
+  private static function kses_group_values($group)
+  {
+    if (!is_array($group) || !isset($group['fields']) || !is_array($group['fields'])) {
+      return $group;
+    }
+    foreach ($group['fields'] as $key => $field) {
+      if (is_array($field) && isset($field['value']) && is_string($field['value'])) {
+        $group['fields'][$key]['value'] = wp_kses_post($field['value']);
+      }
+    }
+    return $group;
+  }
+
+  /**
+   * Only http(s) and protocol-relative links become the virtual tour button. Anything else
+   * (javascript:, data:, the string "null" ...) hides the button.
+   */
+  private static function safe_link($link)
+  {
+    if (!is_string($link)) {
+      return '';
+    }
+    $link = trim($link);
+    return preg_match('#^(https?:)?//#i', $link) === 1 ? $link : '';
   }
 
   public function getContextData()
@@ -257,10 +308,15 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
             $info['marketInfo'] = is_array($original_info) ? LoftyIDXListingDetailHelper::createTime($original_info, $mls_list) : null;
         $info['mlsInfo'] = LoftyIDXHouseHelper::get_provider_html(isset($original_info['mlsOrg']['template']) ? $original_info['mlsOrg']['template'] : null, $original_info);
         $info['bedInfo'] = LoftyIDXHouseHelper::get_bed_bath_sqft_text($original_info);
-        $info['firstGroup'] = $first_groups;
-        $info['otherGroup'] = $other_groups;
-        $info['detailsDescribe'] = $original_info['detailsDescribe'] ?? '';
-        $info['tourLink'] = $original_info['link'] ?? '';
+        // Field values and the description come from MLS feeds / agent input and are printed
+        // with |raw, because they legitimately carry markup (<br>, <a>, <p> ...). wp_kses_post
+        // keeps that markup and drops scripts and event handlers.
+        $info['firstGroup'] = self::kses_group_values($first_groups);
+        $info['otherGroup'] = is_array($other_groups) ? array_map([self::class, 'kses_group_values'], $other_groups) : $other_groups;
+        $info['detailsDescribe'] = is_string($original_info['detailsDescribe'] ?? null)
+            ? wp_kses_post($original_info['detailsDescribe'])
+            : ($original_info['detailsDescribe'] ?? '');
+        $info['tourLink'] = self::safe_link($original_info['link'] ?? '');
         $info['updateTimeLong'] = $original_info['updateTimeLong'] ?? 0;
         $info['mlsOrg'] = isset($original_info['mlsOrg']) ? $original_info['mlsOrg'] : [];
     $data['data']['info'] = $info;
@@ -280,7 +336,8 @@ class LoftyIDXListingDetailPage extends LoftyIDXPage
       'json_data'=> $json,
       'moduleId'=> $this->moduleId,
       'sold'=> $this->sold,
-      'mls_list'=> $mls_list
+      'mls_list'=> $mls_list,
+      'disclaimer_mls_list'=> LoftyIDXListingHelper::get_disclaimer_mls_info($mls_list)
     ];
   }
 }

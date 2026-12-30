@@ -1,7 +1,7 @@
 {
   "name": "lofty-idx-web",
   "private": true,
-  "version": "1.9.2",
+  "version": "2.1.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,9 +14,10 @@
     "clear":"docker-compose -f ./docker-compose.yml down -v"
   },
   "dependencies": {
-    "axios": "^1.7.7",
+    "axios": "^1.21.0",
+    "dompurify": "3.5.2",
     "echarts": "^5.5.1",
-    "lodash-es": "^4.17.21",
+    "lodash-es": "^4.18.1",
     "martinez-polygon-clipping": "^0.7.4",
     "swiper": "^11.1.14",
     "uuid": "^11.0.3",

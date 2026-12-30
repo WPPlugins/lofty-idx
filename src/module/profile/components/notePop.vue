@@ -7,7 +7,7 @@
       </div>
       <div class="note-pop-content">
         <div class="house-info">
-          <img v-if="house.previewPicture" :src="house.previewPicture" loading="lazy" :alt="house.address">
+          <img v-if="house.previewPicture" :src="resizeImg(house.previewPicture, THUMB_IMG_WIDTH)" loading="lazy" :alt="house.address">
           <img v-else :src="noImg" loading="lazy" :alt="house.address">
           <div v-for="tag in house.listingTags" :class="['lofty-status-tag', tag.style.className]">{{ tag.value }}</div>
           <div class="house-base-info">
@@ -46,6 +46,7 @@
 
 <script setup>
 import http from '@/api'
+import { resizeImg, THUMB_IMG_WIDTH } from '@/common/format/img-format.js';
 import EmptyImage from "@/static/feature-listing-slider.jpg";
 import Switch from "@/components/switch/index.vue";
 import pop from '@/components/pop/index.vue';

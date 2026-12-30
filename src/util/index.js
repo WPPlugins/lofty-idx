@@ -91,7 +91,8 @@ const util = {
     toast(text, delay = 1500) {
         let el = document.createElement('div');
         el.className = 'lofty-toast';
-        el.innerHTML = text;
+        // Plain text: several callers pass a message from the backend (VRP-1750).
+        el.textContent = text ?? '';
         document && document.body.appendChild(el);
         setTimeout(()=> {
             document.body.removeChild(el);
@@ -162,6 +163,13 @@ const util = {
                 document && document.body.appendChild(script);
             }
         }
+    },
+    /**
+     * getQueryParams 会把 "1" / "0" 这类值转成数字，比较 URL 开关参数时统一用本方法，
+     * 避免 1 !== '1' 永远为 true 的问题（AM-634984）
+     */
+    isQueryFlag(value, flag) {
+        return value !== undefined && value !== null && String(value) === String(flag);
     },
     getQueryParams() {
         const urlParams = new URLSearchParams(window.location.search);
@@ -375,6 +383,7 @@ export const {
     throttle,
     isObject,
     getQueryParams,
+    isQueryFlag,
     objectToQuery,
     setQueryField,
     safeReload

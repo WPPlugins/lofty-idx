@@ -95,6 +95,9 @@ class LoftyIDXListingPage extends LoftyIDXPage
     } else {
       $listingResult = LoftyIDXListingHelper::getActiveListing(null, $extra);
     }
+    // 上游失败时 get_data() 返回 false，在取值源头归一化一次，
+    // 下面所有下标读取就不必各自判空。
+    $listingResult = is_array($listingResult) ? $listingResult : [];
     if (!empty($listingResult['listings'])) {
         foreach ($listingResult['listings'] as &$item) {
             LoftyIDXHouseHelper::format_house_card($item, $mls_list);
@@ -110,11 +113,11 @@ class LoftyIDXListingPage extends LoftyIDXPage
         ];
     }
 
-    $layout = $this->options['shortcode_config']['layout'] ?? $this->siteInfo['layout'];
+    $layout = $this->options['shortcode_config']['layout'] ?? ($this->siteInfo['layout'] ?? null);
     $data = wp_json_encode([
-      'counts' => $listingResult['counts'],
-      'totalPage' => $listingResult['totalPage'],
-      'searchType' => $listingResult['searchType'],
+      'counts' => $listingResult['counts'] ?? 0,
+      'totalPage' => $listingResult['totalPage'] ?? 0,
+      'searchType' => $listingResult['searchType'] ?? null,
       'mls_list' => array_column($mls_list, 'id'),
       'sold' => $this->sold,
       'hasMap'=> $layout === 'map-grid' || $layout === '',
@@ -126,8 +129,9 @@ class LoftyIDXListingPage extends LoftyIDXPage
 
     return [
       'moduleId'=> $this->moduleId,
-      'list'=> $listingResult['listings'],
+      'list'=> $listingResult['listings'] ?? [],
       'mls_list'=> $mls_list,
+      'disclaimer_mls_list'=> LoftyIDXListingHelper::get_disclaimer_mls_info($mls_list),
       'data'=> $data,
       'site_config'=> $this->siteInfo,
       'hasMap'=> $layout === 'map-grid' || $layout === '',

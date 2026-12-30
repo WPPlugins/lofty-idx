@@ -1,6 +1,6 @@
 import http from '@/api';
 import axios from 'axios';
-import util, { debounce, getQueryParams, objectToQuery } from '@/util';
+import util, { debounce, getQueryParams, isQueryFlag, objectToQuery } from '@/util';
 import { isValidValue } from '@/components/search-bar/util.js';
 import { showLoading } from '@/common/loading.js';
 import mapUtil from '@/components/map-here/js/mapUtil.js';
@@ -546,7 +546,9 @@ function createStore(module) {
                 state.currPage.value = +url.currPage || 1;
                 state.pageSize.value = +url.pageSize || 12;
                 state.zoom.value = +url.zoom || 14;
-                state.showMap.value = url.hideMap !== '1';
+                if (url.hideMap !== undefined) {
+                    state.showMap.value = !isQueryFlag(url.hideMap, 1);
+                }
             }
         },
         dealAggregationData(list) {

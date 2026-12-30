@@ -2,6 +2,8 @@
 namespace LoftyIDX\includes\pages;
 
 use LoftyIDX\includes\LoftyIDXFacades;
+use LoftyIDX\includes\LoftyIDXHelpers;
+use LoftyIDX\includes\common\LoftyIDXBlockTheme;
 use LoftyIDX\includes\common\LoftyIDXCustomizationHelper;
 
 defined('ABSPATH') || exit;
@@ -33,7 +35,7 @@ abstract class LoftyIDXPage
 
   public function __construct($template='', $options=[])
   {
-    $this->isLogin = isset($_COOKIE['lofty_idx_lead_id']);
+    $this->isLogin = LoftyIDXHelpers::is_lead_logged_in();
     $this->template = $template;
     $this->moduleId = 'module'.random_int(1, 99999);
     $this->options = $options;
@@ -101,9 +103,44 @@ abstract class LoftyIDXPage
   public function render()
   {
       $ctx_data = $this->getContextData();
+      if (LoftyIDXBlockTheme::should_use_template_parts()) {
+          $this->renderWithBlockTheme($ctx_data);
+          return;
+      }
       get_header();
       LoftyIDXFacades::view($this->template, $ctx_data);
       get_footer();
+  }
+
+  /**
+   * block theme 下输出整页，结构与 core 的 template-canvas.php 保持一致
+   */
+  private function renderWithBlockTheme($ctx_data)
+  {
+      // 必须先于 wp_head() 渲染，区块样式和脚本才能进入 <head>
+      $header = LoftyIDXBlockTheme::render_template_part('header');
+      $footer = LoftyIDXBlockTheme::render_template_part('footer');
+      ?><!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+  <meta charset="<?php bloginfo('charset'); ?>" />
+  <?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
+<div class="wp-site-blocks">
+<?php
+      echo $header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- do_blocks() 输出
+      echo '<main>';
+      LoftyIDXFacades::view($this->template, $ctx_data);
+      echo '</main>';
+      echo $footer; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- do_blocks() 输出
+?>
+</div>
+<?php wp_footer(); ?>
+</body>
+</html>
+<?php
   }
 
   public function renderShortCode()
@@ -117,11 +154,14 @@ abstract class LoftyIDXPage
   public function changePageTitle()
   {
       if ($this->title !== null) {
+          // WordPress prints a pre_get_document_title result as is, so escape it here.
+          // esc_html() leaves existing entities alone, titles that already carry &amp; stay
+          // the same. See VRP-1746.
           add_filter('pre_get_document_title', function () {
-              return $this->title;
+              return esc_html($this->title);
           });
           add_filter('wp_title', function () {
-              return $this->title;
+              return esc_html($this->title);
           }, 10, 2);
 
       }

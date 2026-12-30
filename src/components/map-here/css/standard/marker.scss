@@ -533,6 +533,18 @@ $color-hover: #03c9ff !default;
     .search-radius {
         z-index: 200!important;
     }
+
+    // HERE 每次重绘都会给 .marker-dom 写内联 z-index（按绘制顺序自增），
+    // 这里用 !important 盖掉内联值，保证 hover / active 的 marker 及其弹层始终在最上层
+    .marker-dom {
+        z-index: 0 !important;
+        &:hover, &.active {
+            z-index: 999 !important;
+        }
+        &.search-radius {
+            z-index: 10000 !important;
+        }
+    }
 }
 
 .gm-style-pbc {

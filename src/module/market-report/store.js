@@ -28,7 +28,7 @@ function createStore(module) {
         },
         async getReportByTitle(title) { // 原始title
             methods.syncUrl(title);
-            const { data } = await http.post(`/admin/report/getByTitle`, {
+            const { data } = await http.post(`/report/getByTitle`, {
                 data: {
                     title
                 }

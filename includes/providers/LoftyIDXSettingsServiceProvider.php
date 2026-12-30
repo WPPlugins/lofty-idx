@@ -5,6 +5,7 @@ namespace LoftyIDX\includes\providers;
 use LoftyIDX\includes\LoftyIDXHelpers;
 use LoftyIDX\includes\LoftyIDXFacades;
 use LoftyIDX\includes\common\LoftyIDXApiCache;
+use LoftyIDX\includes\common\LoftyIDXAssetBackup;
 defined('ABSPATH') || exit;
 
 class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
@@ -104,6 +105,14 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
       'lofty-idx-settings-admin', // page
       'lofty_idx_settings_section' // section
     );
+
+    add_settings_field(
+      LoftyIDXAssetBackup::SETTING_KEY, // id
+      'Keep Old Script Files', // title
+      array($this, 'lofty_idx_keep_old_assets_callback'), // callback
+      'lofty-idx-settings-admin', // page
+      'lofty_idx_settings_section' // section
+    );
     // Cache path is now only configurable through .env file by developers
     // No UI field needed for security reasons
   }
@@ -150,6 +159,12 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
     
     // Handle auto set primary menu setting
     $values['lofty_idx_auto_set_primary_menu'] = isset($input['lofty_idx_auto_set_primary_menu']) ? '1' : '0';
+
+    // Keep the previous version's script files after updates (off by default)
+    $values[LoftyIDXAssetBackup::SETTING_KEY] = isset($input[LoftyIDXAssetBackup::SETTING_KEY]) ? '1' : '0';
+    // Multisite: updates run in the network admin and cannot see each site's own setting,
+    // so keep a network-wide list of the sites that turned this on.
+    LoftyIDXAssetBackup::rememberSite($values[LoftyIDXAssetBackup::SETTING_KEY] === '1');
     
     // Cache path is now only configurable through .env file by developers
     // No user input validation needed
@@ -177,6 +192,27 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
     }
 
 
+
+    function lofty_idx_keep_old_assets_callback() {
+        $options = get_option('lofty_idx_settings', []);
+        $enabled = isset($options[LoftyIDXAssetBackup::SETTING_KEY]) ? esc_attr($options[LoftyIDXAssetBackup::SETTING_KEY]) : '0'; // Off by default
+        printf(
+            '<input type="checkbox" id="%1$s" name="lofty_idx_settings[%1$s]" value="1" %2$s />
+            <label for="%1$s">Keep previous version&#39;s script files after plugin updates (prevents 404s for visitors with cached pages)</label>',
+            esc_attr(LoftyIDXAssetBackup::SETTING_KEY),
+            checked($enabled, '1', false)
+        );
+        printf(
+            '<p class="description">Replaced files are kept for %d days. Applies to updates made through WordPress (dashboard, auto-update, WP-CLI), starting with the next update.</p>',
+            (int) (LoftyIDXAssetBackup::retentionSeconds() / DAY_IN_SECONDS)
+        );
+        if ($enabled === '1') {
+            $problem = LoftyIDXAssetBackup::problem();
+            if ($problem !== null) {
+                printf('<p class="description" style="color:#b32d2e;">%s</p>', esc_html($problem));
+            }
+        }
+    }
 
   public function settings_section_info()
   {
@@ -232,7 +268,7 @@ class LoftyIDXSettingsServiceProvider implements LoftyIDXBaseProvider
                         return;
                     }
                     // Use PHP to output the correct admin AJAX URL directly
-                    fetch(`<?php echo esc_url(admin_url('admin-ajax.php')); ?>?action=lofty_idx&path=${encodeURIComponent('/token/key/check')}`, {
+                    fetch(`<?php echo esc_url(admin_url('admin-ajax.php')); ?>?action=lofty_idx&path=${encodeURIComponent('/token/key/check')}&_ajax_nonce=<?php echo esc_js(wp_create_nonce('lofty-idx-ajax-nonce')); ?>`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({

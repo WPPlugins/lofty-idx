@@ -60,17 +60,21 @@ import util from "@/util"
 import { userState } from '@/common/sign-log/user.js';
 import getDefault from '@/admin/leadCaptureSetting/basicSetting/defaultSetting.js'
 import http from '@/api';
+import { recaptchaHeaders } from '@/common/recaptcha.js';
 import FacebookSvg from "@/static/facebook.svg";
 import GoogleSvg from "@/static/google.svg";
 import { useGoogle } from "@/hooks/useGoogle.js";
 import { useFacebook } from "@/hooks/useFacebook.js";
 import { isEmailValid, isPhoneValid, formatPhoneInput, toPhoneDigits } from '@/common/reg-verify.js';
+import { leadTypes } from '@/const';
+import { sanitizeDisclaimer } from '@/util/sanitize.js';
 const { callback, account, formType } = defineProps({ callback : Function, account: String, formType: String })
 const loginSetting = userState.commonData.loginSetting || getDefault()
 const type = ref(formType || 'register')
 const passwordType = ref('password')
 const title = computed(()=> type.value === 'login' ? 'SIGN IN': loginSetting.title);
-const disclaimer = userState.commonData.disclaimerHtml || ''
+// Rendered with v-html: keep links only (VRP-1750).
+const disclaimer = sanitizeDisclaimer(userState.commonData.disclaimerHtml || '')
 const disclaimerRequired = userState.commonData.disclaimerRequired ?? true
 const agreePolicy = ref(false)
 const disabledSubmit = computed(()=> !!disclaimer && disclaimerRequired && !agreePolicy.value && type.value === 'register')
@@ -122,7 +126,7 @@ async function register() {
         } : {}),
         ...(disclaimer ? { agreementInfo: { consentGiven: agreePolicy.value } } : {})
       }
-      const res = await http.post(`/register/leadRegister`, { data })
+      const res = await http.post(`/register/leadRegister`, { data, headers: await recaptchaHeaders() })
       if (res.data?.user) {
         userState.user.value = res.data.user
         let [msg,time] = ['Registered Successfully！',3000]
@@ -208,12 +212,12 @@ function verifyPassword() {
   return !!password
 }
 function getRole() {
-  let role = '2'
+  let role = leadTypes.Buyer
   if(window.__loftyCurrentListing__?.sold) {
-    role = '1'
+    role = leadTypes.Seller
   }
   if(isRenter()) {
-    role = '5'
+    role = leadTypes.Renter
   }
   return role
 }
@@ -239,7 +243,8 @@ function initThreePartyLogin() {
 
 async function threePartyLogin(user) {
   user.roles = getRole();
-  const res = await http.post(`/register/thirdParty/loginOrRegister`, { data: user })
+  // 新邮箱会走注册，homethy 注册链同样校验 reCAPTCHA token（VRP-320）
+  const res = await http.post(`/register/thirdParty/loginOrRegister`, { data: user, headers: await recaptchaHeaders() })
   if (res.data?.user) {
     userState.user.value = res.data.user
     util.toast(res.data.existUser ? 'Login Successfully' : 'Registered Successfully', 3000)

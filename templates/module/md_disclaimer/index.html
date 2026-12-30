@@ -1,5 +1,5 @@
 <div class="lofty-disclaimer-list lofty-reset-style">
-    {% for item in mls_list %}
+    {% for item in disclaimer_mls_list|default(mls_list) %}
         <div class="lofty-mls-info">
             {% if item.logo %}
                 <p class="lofty-mls-logo lofty-pc-mls-logo">

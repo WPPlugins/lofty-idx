@@ -23,7 +23,7 @@
             </div>
             <div class="contact-us">Contact Us: <a class="lofty-a-link" href="mailto:support@lofty.com"> support@lofty.com</a></div>
         </div>
-        <div class="footer"> Powered by <a href="https://lofty.com/" target="_blank">Lofty Inc.</a> Copyright {{ state.year }}. All
+        <div class="footer"> Powered by <a href="https://lofty.com/" target="_blank" rel="noopener">Lofty Inc.</a> Copyright {{ state.year }}. All
             Rights Reserved.</div>
     </div>
 </template>
@@ -72,7 +72,10 @@ const onSendEmail = async () => {
     if(state.loading) return;
     state.loading = true;
     try{
-        const res = await http.get(`/lead/password/reset/sendmail?account=${encodeURIComponent(email)}`);
+        // Send the email in the JSON body: the PHP proxy runs sanitize_text_field on query
+        // params, which strips %xx sequences ("@" / "+" in an encoded email) and leaves the
+        // email in access logs.
+        const res = await http.post('/lead/password/reset/sendmail', { data: { account: email } });
         if(res.status.code === 0){
             hasSendEmail.value = true;
             state.loading = false;

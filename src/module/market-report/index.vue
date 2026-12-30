@@ -80,7 +80,7 @@ async function getReportList() {
     pageSize: 300,
     onlyShowDisplay: true
   }
-  const res = await http.post('/admin/report/list', {data})
+  const res = await http.post('/report/list', {data})
   reportList.value = res.data.pluginReports || []
   const item = reportList.value[0]
   const obj = getQueryParams();

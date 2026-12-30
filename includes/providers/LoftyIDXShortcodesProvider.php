@@ -149,6 +149,31 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
       wp_enqueue_style('lofty-iconfont');
       return $page->renderShortCode();
     }
+    /**
+     * Whether submitJs written in this shortcode may run on the page (VRP-1383).
+     *
+     * A shortcode is plain text: anyone who can edit a post can type it, including Contributors
+     * and Authors, who WordPress does not let write JavaScript (no unfiltered_html). So submitJs
+     * only runs when the post's author could write scripts anyway: unfiltered_html, or
+     * manage_options for multisite site admins, who lack unfiltered_html. Shortcodes made with the
+     * admin generator are written by administrators and keep working.
+     *
+     * Outside post content (widgets, theme templates) there is no post author to check; placing
+     * those already needs edit_theme_options, so submitJs is kept.
+     */
+    private static function author_may_run_js()
+    {
+        if (!doing_filter('the_content')) {
+            return true;
+        }
+        $post = get_post();
+        if (!$post || empty($post->post_author)) {
+            return true;
+        }
+        $author_id = (int) $post->post_author;
+        return user_can($author_id, 'unfiltered_html') || user_can($author_id, 'manage_options');
+    }
+
     public function getHomeValuationPage($attrs=[], $content='')
     {
         $data = $this->getContentData($content);
@@ -161,7 +186,7 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
                    'step3'=> $data['step3'] ?? null,
                 ],
                 'meta'=> $data['meta'] ?? null,
-                'submitJs'=> isset($data['submitJs']) ? $data['submitJs'] : null,
+                'submitJs'=> isset($data['submitJs']) && self::author_may_run_js() ? $data['submitJs'] : null,
             ]
         ]);
         wp_enqueue_style('lofty-common');
@@ -193,6 +218,17 @@ class LoftyIDXShortcodesProvider implements LoftyIDXBaseProvider
         $decoded = json_decode($json_string, true);
         
         // Return empty array if JSON decoding failed
-        return is_array($decoded) ? $decoded : [];
+        if (!is_array($decoded)) {
+            return [];
+        }
+        // These two are strings in every shortcode the generator makes. The JSON is written by
+        // whoever edits the post, and an array or object here used to end in an uncaught
+        // TypeError (explode / strip_tags / preg_replace_callback) and a 500 page. See VRP-1747.
+        foreach (['meta', 'quick_listing_filters'] as $key) {
+            if (isset($decoded[$key]) && !is_string($decoded[$key])) {
+                unset($decoded[$key]);
+            }
+        }
+        return $decoded;
     }
 }

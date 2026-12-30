@@ -27,6 +27,7 @@ class LoftyIDXProfilePage extends LoftyIDXPage
         return [
             'moduleId'=> $this->moduleId,
             'mls_list'=> $mls_list,
+            'disclaimer_mls_list'=> LoftyIDXListingHelper::get_disclaimer_mls_info($mls_list),
             'data'=> $data
         ];
     }

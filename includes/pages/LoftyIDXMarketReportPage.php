@@ -42,7 +42,7 @@ class LoftyIDXMarketReportPage extends LoftyIDXPage
 
     public function getMetaTags() {
         $this->siteConfig = $this->getSiteConfig();
-        $site_info = $this->siteConfig['data']['pluginPage'];
+        $site_info = $this->siteConfig['data']['pluginPage'] ?? [];
         $this->metaTags = $site_info['metaTag'] ?? '';
         $valueMap = $this->siteConfig['data']['seoParamMap'] ?? [];
         if ($this->isShortCode) {

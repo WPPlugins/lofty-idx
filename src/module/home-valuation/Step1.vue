@@ -17,7 +17,7 @@
         <ul v-show="suggestList.length>0 && showSuggest" class="autocomplete">
           <li v-for="address in suggestList" :key="address" class="item" @click="changeLocation(address)">
             <i class="lofty_iconfont lofty-icon-location_02"></i>
-            <span v-html="address"></span>
+            <span>{{ address }}</span>
           </li>
         </ul>
       </div>
@@ -45,7 +45,7 @@ const searchSuggest = util.debounce(async function (e){
   }
   const data = {
     query: e.target.value,
-    country: 'usa',
+    country: 'usa,can',
     beginHighlight: encodeURIComponent('<mark>'),
     endHighlight: encodeURIComponent('</mark>')
   }

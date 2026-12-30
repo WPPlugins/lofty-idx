@@ -13,7 +13,19 @@
         </div>
       </div>
       <div class="report-info">
-        <div class="result-detail" v-if="step3.autoValuation">
+        <CanadaValuation
+          v-if="showCanadaValuation"
+          :valuation="canadaValuation"
+          :agentName="agent.fullName"
+          :estimating="estimating"
+          :estimateFailed="estimateFailed"
+          :requesting="requesting"
+          :requestFailed="requestFailed"
+          inlineRequest
+          @estimate="submitEstimate"
+          @request="requestCma"
+        />
+        <div class="result-detail" v-else-if="step3.autoValuation">
           <div class="step3-title">{{ step3.title}}</div>
           <div class="price-result">
             <div class="house-price">
@@ -81,6 +93,7 @@ import { getQueryParams } from '@/util';
 import numberFormat from "@/common/format/number-format.js";
 import Tooltip from "@/admin/ui/tooltip.vue";
 import Loading from "@/components/loading/index.vue";
+import CanadaValuation from "./CanadaValuation.vue";
 
 const { step3, submitJs } = defineProps({ step3: Object, submitJs: String });
 const obj = getQueryParams();
@@ -107,6 +120,16 @@ const priceChangePercentage = computed(()=>{
   return 0
 })
 const loading = ref(true)
+const canadaValuation = ref(null)
+const listing = ref({})
+const estimating = ref(false)
+const estimateFailed = ref(false)
+const requesting = ref(false)
+const requestFailed = ref(false)
+const showCanadaValuation = computed(() => {
+  const valuation = canadaValuation.value
+  return !!valuation && (valuation.editable || valuation.status === 'READY')
+})
 async function getReport() {
   const data = {
     address: address.value,
@@ -124,12 +147,63 @@ async function getReport() {
   city.value = res.data.listing.cityAddress;
   address.value = `${street.value}${city.value}`;
   agent.value = res.data.agentInfo
+  listing.value = res.data.listing
+  canadaValuation.value = res.data.canadaValuation || null
   if(res.data.hasReport) {
     report.value = res.data.report
   } else {
     step3.autoValuation = false
   }
   pushLocation()
+}
+async function submitEstimate(homeInfo) {
+  estimating.value = true
+  estimateFailed.value = false
+  try {
+    const res = await http.post('/evaluation/canada-estimate', { data: { evaluationId, ...homeInfo } })
+    if (res.status?.code !== 0 || !res.data) {
+      throw new Error('canada estimate failed')
+    }
+    canadaValuation.value = res.data
+  } catch (e) {
+    estimateFailed.value = true
+  } finally {
+    estimating.value = false
+  }
+}
+async function requestCma(payload = {}) {
+  if (requesting.value) {
+    return
+  }
+  requesting.value = true
+  requestFailed.value = false
+  try {
+    const unit = decodeURIComponent(obj.unit || '').trim()
+    let streetAddress = listing.value.streetAddress || address.value
+    if (unit && !streetAddress.includes('#')) {
+      streetAddress = `${streetAddress} #${unit}`
+    }
+    const data = {
+      streetAddress,
+      city: listing.value.city || '',
+      state: listing.value.state || '',
+      zipcode: listing.value.zipCode || '',
+      source: 'HomeEvaluation',
+      evaluationId
+    }
+    if (payload.propertyType) {
+      data.propertyType = payload.propertyType
+    }
+    const res = await http.post('/evaluation/cma-request', { data })
+    if (res.status?.code !== 0 || !res.data?.operateResult) {
+      throw new Error('cma request failed')
+    }
+    canadaValuation.value = { ...canadaValuation.value, cmaRequested: true }
+  } catch (e) {
+    requestFailed.value = true
+  } finally {
+    requesting.value = false
+  }
 }
 async function track() {
   const data = {

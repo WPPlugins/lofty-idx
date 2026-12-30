@@ -77,6 +77,13 @@ class LoftyIDXTwigScriptExtension extends \Twig\Extension\AbstractExtension
   {
     // Only remove default scripts when we're actually using vite scripts
     $this->removeDefaultScripts();
+
+    // Default to the plugin version so the entry script / css URL changes on every plugin update.
+    // Without this, WordPress falls back to its own version (e.g. ?ver=7.1.4), which stays the same
+    // across plugin upgrades and lets browsers keep a long-cached old entry that imports deleted chunks.
+    if ($version === '' || $version === null) {
+      $version = LOFTY_IDX_VERSION;
+    }
     
     // Generate a unique handle for the style
     $handle = 'twig-vite-' . ++$this->handle_counter;

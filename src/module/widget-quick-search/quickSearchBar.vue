@@ -71,6 +71,7 @@ function search() {
     a.href = `/listing/?pageKey=search&featureListingName=${config.featureListingName}&condition=${encodeURIComponent(JSON.stringify(condition))}`
   }
   a.target = isMobile ? '_self' : '_blank';
+  a.rel = 'noopener';
   document.body.appendChild(a)
   a.click()
   document.body.removeChild(a)

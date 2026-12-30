@@ -81,7 +81,8 @@ function openCenteredWindow(url) {
         `left=${left}`,
         `top=${top}`,
         'resizable=yes',
-        'scrollbars=yes'
+        'scrollbars=yes',
+        'noopener'
     ].join(',');
     window.open(url, 'CenteredWindow', features);
 }
@@ -93,6 +94,7 @@ function openEmail(){
   // you should setup local default mail client, otherwise can't open mailto link
   link.href = `mailto:?subject=${subject}&body=${body}`;
   link.target = '_blank'
+  link.rel = 'noopener'
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
